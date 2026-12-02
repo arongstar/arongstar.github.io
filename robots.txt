@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arongstar.github.io/sitemap-index.xml

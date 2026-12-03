@@ -9,7 +9,7 @@
 
   // 허브 주소는 이 스크립트가 실린 주소에서 얻는다 → 도메인을 바꿔도 그대로 동작.
   var script = document.currentScript;
-  var HUB_URL = 'https://arongstar.github.io/';
+  var HUB_URL = 'https://arongstar.kr/';
   try {
     var base = new URL('./', script.src);
     if (/^https?:$/.test(base.protocol)) HUB_URL = base.href;
@@ -17,8 +17,8 @@
   var SCRIPT_CURRENT = (script && script.getAttribute('data-current')) || '';
 
   var LINKS = [
-    { id: 'lessons', label: '연수 교안', emoji: '📚', url: 'https://arongstar.github.io/-/' },
-    { id: 'games', label: '수업 게임', emoji: '🎲', url: 'https://arongstar.github.io/arongstar-game-site/' },
+    { id: 'lessons', label: '연수 교안', emoji: '📚', url: 'https://arongstar.kr/-/' },
+    { id: 'games', label: '수업 게임', emoji: '🎲', url: 'https://arongstar.kr/arongstar-game-site/' },
     // 교사용 띠이므로 교사 화면으로 연결. 현재 사이트 판별은 도메인 전체(match)로 한다.
     { id: 'ai-tamheom', label: 'AI 탐험 기지', emoji: '🧭', url: 'https://ai-tamheom-giji.web.app/teacher.html', match: 'https://ai-tamheom-giji.web.app/' }
   ];

@@ -1,6 +1,6 @@
 # 아롱별 교실 (Arongstar class)
 
-https://arongstar.github.io/
+https://arongstar.kr/
 
 이 저장소는 사이트 **결과물**만 담고 있어요. 직접 고치지 마세요.
-원본 커밋: 40f42c3
+원본 커밋: 2aa0a30

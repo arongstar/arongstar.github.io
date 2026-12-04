@@ -7,6 +7,14 @@
     <description>선생님이 직접 만든 교실 앱·교안·수업게임 모음</description>
     <language>ko-KR</language>
     <item>
+      <title>[새 교실 도구] 생기부 점검기</title>
+      <link>https://arongstar.kr/tools/records/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/records/#tool-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>바이트 수·반 안의 겹치는 문장·주의할 표현을 한 번에 점검해요. 글은 이 기기 밖으로 나가지 않아요.</description>
+    </item>
+    <item>
       <title>[알림] 「쉬운 화면」이 생겼어요</title>
       <link>https://arongstar.kr/</link>
       <guid isPermaLink="false">https://arongstar.kr/#notice-2026-12-04</guid>
@@ -317,14 +325,6 @@
       <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
       <category>새 교안</category>
       <description>AI 이미지 생성, 활동지 만들기, 퀴즈 제작까지 수업 자료를 빠르게 만드는 방법을 실습해요.</description>
-    </item>
-    <item>
-      <title>[새 교안] 생성형 AI 첫걸음 — 교사 업무에 바로 쓰는 대화형 AI</title>
-      <link>https://arongstar.kr/-/lessons/ai-first-steps/</link>
-      <guid isPermaLink="false">https://arongstar.kr/-/lessons/ai-first-steps/#lesson-2026-11-10</guid>
-      <pubDate>Tue, 10 Nov 2026 00:00:00 GMT</pubDate>
-      <category>새 교안</category>
-      <description>대화형 AI가 무엇인지 알아보고, 가정통신문·수업 아이디어·평가 문항 만들기에 바로 쓰는 프롬프트 작성법을 익혀요.</description>
     </item>
   </channel>
 </rss>

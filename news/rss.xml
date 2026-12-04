@@ -111,6 +111,14 @@
       <description>오늘의 주인공에게 친구들이 칭찬 낱말을 보내요. 많이 받은 칭찬일수록 크게 자라는 구름이 되고, A4 카드로 인쇄해요.</description>
     </item>
     <item>
+      <title>[새 교실 도구] 쉬는 시간 오락실</title>
+      <link>https://arongstar.kr/tools/arcade/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/arcade/#tool-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>전자칠판에서 바로 하는 짧은 놀이 3가지. 반응 속도 대결, 1→25 숫자 찾기, 모둠 짝 맞추기.</description>
+    </item>
+    <item>
       <title>[알림] 「쉬운 화면」이 생겼어요</title>
       <link>https://arongstar.kr/</link>
       <guid isPermaLink="false">https://arongstar.kr/#notice-2026-12-04</guid>
@@ -317,14 +325,6 @@
       <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
       <category>새 교안</category>
       <description>로그인한 사이트에서 직접 클릭하고 입력하며 일을 끝내 주는 AI 브라우저 Aside를 함께 설치하고, 글자 요약·사이드 패널·여러 사이트 조사·파일 정리·반복 루틴까지 실습해요. 작업 권한·비밀번호 금고·승인 같은 안전 설정을 먼저 익혀요.</description>
-    </item>
-    <item>
-      <title>[새 교안] 모션 그래픽 만드는 법 — 밋밋한 영상을 살아 있는 영상으로 고치는 7가지</title>
-      <link>https://arongstar.kr/-/lessons/motion-graphics/</link>
-      <guid isPermaLink="false">https://arongstar.kr/-/lessons/motion-graphics/#lesson-2026-11-17</guid>
-      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
-      <category>새 교안</category>
-      <description>학년 말 「숫자로 보는 우리 반 1년」 영상을 클로드 코드와 HyperFrames로 만들어요. 먼저 밋밋한 첫 버전을 만들고, 숫자 하나씩 · 숫자를 사물로 · 움직임의 속도 · 차례와 멈춤 · 이유 있는 전환 · 소리 · 점검까지 7가지 방법으로 고쳐 보며 모션 그래픽 보는 눈을 길러요.</description>
     </item>
   </channel>
 </rss>

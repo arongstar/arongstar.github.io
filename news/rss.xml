@@ -119,6 +119,14 @@
       <description>전자칠판에서 바로 하는 짧은 놀이 3가지. 반응 속도 대결, 1→25 숫자 찾기, 모둠 짝 맞추기.</description>
     </item>
     <item>
+      <title>[새 교실 도구] 명렬표·체크표</title>
+      <link>https://arongstar.kr/tools/roll/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/roll/#tool-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>우리 반 명단으로 과제 확인표·날짜별 체크표·빈 명렬표를 A4 한 장에 꼭 맞게 인쇄해요.</description>
+    </item>
+    <item>
       <title>[알림] 「쉬운 화면」이 생겼어요</title>
       <link>https://arongstar.kr/</link>
       <guid isPermaLink="false">https://arongstar.kr/#notice-2026-12-04</guid>
@@ -317,14 +325,6 @@
       <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
       <category>새 교안</category>
       <description>모델과 앱, 챗봇과 에이전트부터 스킬·플러그인·커넥터·MCP·CLI까지, 요즘 자주 듣는 AI 낱말을 쉬운 비유로 풀고 제미나이·챗GPT·클로드에서 각각 무엇이라 부르고 어디에 있는지 한 표로 비교해요.</description>
-    </item>
-    <item>
-      <title>[새 교안] AI 브라우저 Aside로 웹 업무 맡기기 — 설정부터 작업·루틴·안전까지</title>
-      <link>https://arongstar.kr/-/lessons/aside-browser/</link>
-      <guid isPermaLink="false">https://arongstar.kr/-/lessons/aside-browser/#lesson-2026-11-17</guid>
-      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
-      <category>새 교안</category>
-      <description>로그인한 사이트에서 직접 클릭하고 입력하며 일을 끝내 주는 AI 브라우저 Aside를 함께 설치하고, 글자 요약·사이드 패널·여러 사이트 조사·파일 정리·반복 루틴까지 실습해요. 작업 권한·비밀번호 금고·승인 같은 안전 설정을 먼저 익혀요.</description>
     </item>
   </channel>
 </rss>

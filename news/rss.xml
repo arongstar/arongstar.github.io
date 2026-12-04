@@ -103,6 +103,14 @@
       <description>엑셀 점수표를 붙여 넣으면 매우잘함·잘함·보통·노력요함으로 바꾸고, 항목별 분포와 도움이 필요한 학생을 바로 보여 줘요.</description>
     </item>
     <item>
+      <title>[새 교실 도구] 칭찬 구름</title>
+      <link>https://arongstar.kr/tools/praise/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/praise/#tool-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>오늘의 주인공에게 친구들이 칭찬 낱말을 보내요. 많이 받은 칭찬일수록 크게 자라는 구름이 되고, A4 카드로 인쇄해요.</description>
+    </item>
+    <item>
       <title>[알림] 「쉬운 화면」이 생겼어요</title>
       <link>https://arongstar.kr/</link>
       <guid isPermaLink="false">https://arongstar.kr/#notice-2026-12-04</guid>
@@ -317,14 +325,6 @@
       <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
       <category>새 교안</category>
       <description>학년 말 「숫자로 보는 우리 반 1년」 영상을 클로드 코드와 HyperFrames로 만들어요. 먼저 밋밋한 첫 버전을 만들고, 숫자 하나씩 · 숫자를 사물로 · 움직임의 속도 · 차례와 멈춤 · 이유 있는 전환 · 소리 · 점검까지 7가지 방법으로 고쳐 보며 모션 그래픽 보는 눈을 길러요.</description>
-    </item>
-    <item>
-      <title>[새 교안] 피클(Pickle) — 전화·예약을 대신해 주는 휴대폰 AI 에이전트</title>
-      <link>https://arongstar.kr/-/lessons/pickle-agent/</link>
-      <guid isPermaLink="false">https://arongstar.kr/-/lessons/pickle-agent/#lesson-2026-11-17</guid>
-      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
-      <category>새 교안</category>
-      <description>휴대폰 앱 '피클'에게 말로 부탁하면 웹에서 예약·조사를 하고, 온라인이 안 되는 곳은 대신 전화해요. 50분 동안 시작하기, 일 맡기기, 확인 카드로 결제 막기, 반복 작업, 동료와 약속 잡기까지 해 보고 안전하게 쓰는 법을 정리해요.</description>
     </item>
   </channel>
 </rss>

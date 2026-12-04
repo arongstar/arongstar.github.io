@@ -87,6 +87,14 @@
       <description>원형(24시간) 하루 계획표를 만들어 A4로 인쇄해요. 손으로 채우는 빈 양식도 반 전체 수만큼 한 번에.</description>
     </item>
     <item>
+      <title>[새 교실 도구] 롤링페이퍼</title>
+      <link>https://arongstar.kr/tools/rolling/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/rolling/#tool-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>반 전체 롤링페이퍼 양식을 한 번에 인쇄하고, 돌려 쓰는 시간은 화면 타이머로 맞춰요. 칸마다 쓸거리 힌트, 안 쓴 친구를 찾는 체크 줄까지.</description>
+    </item>
+    <item>
       <title>[알림] 「쉬운 화면」이 생겼어요</title>
       <link>https://arongstar.kr/</link>
       <guid isPermaLink="false">https://arongstar.kr/#notice-2026-12-04</guid>
@@ -317,14 +325,6 @@
       <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
       <category>새 교안</category>
       <description>웨일 스페이스 계정 하나로 우리 반 클래스를 열고, 단원·차시별 수업과 복습 퀴즈, 성취기준을 붙인 과제와 피드백까지 직접 만들어 봐요. 팀보드·웨일온·온라인 조종례 같은 학급 운영 기능과 학년 말 정리법도 함께 다뤄요.</description>
-    </item>
-    <item>
-      <title>[새 앱] 디지털·AI 연수 교안</title>
-      <link>https://arongstar.kr/-/</link>
-      <guid isPermaLink="false">https://arongstar.kr/-/#app-2026-11-17</guid>
-      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
-      <category>새 앱</category>
-      <description>연수에서 다룬 교안을 다시 보고, 예시 프롬프트와 실습 자료를 내려받아요. 소개한 사이트 모음도 있어요.</description>
     </item>
   </channel>
 </rss>

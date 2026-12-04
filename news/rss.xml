@@ -15,6 +15,14 @@
       <description>바이트 수·반 안의 겹치는 문장·주의할 표현을 한 번에 점검해요. 글은 이 기기 밖으로 나가지 않아요.</description>
     </item>
     <item>
+      <title>[새 교실 도구] 학급 상장</title>
+      <link>https://arongstar.kr/tools/awards/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/awards/#tool-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>반 전원에게 겹치지 않는 상을 골고루 나눠 주고 한꺼번에 인쇄해요. 상 40가지·디자인 3가지.</description>
+    </item>
+    <item>
       <title>[알림] 「쉬운 화면」이 생겼어요</title>
       <link>https://arongstar.kr/</link>
       <guid isPermaLink="false">https://arongstar.kr/#notice-2026-12-04</guid>
@@ -317,14 +325,6 @@
       <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
       <category>새 교안</category>
       <description>교사를 위한 교실 웹도구·설치형 프로그램·커뮤니티 플랫폼 티픽스에서 수업 도구를 찾아 바로 쓰고, PICK BOT·계기교육 모아보기·학부모 답장 AI를 활용한 뒤, 내가 만든 도구를 나누는 메이커가 되어 봐요.</description>
-    </item>
-    <item>
-      <title>[새 교안] AI로 수업 자료 만들기 — 이미지·활동지·퀴즈</title>
-      <link>https://arongstar.kr/-/lessons/ai-class-materials/</link>
-      <guid isPermaLink="false">https://arongstar.kr/-/lessons/ai-class-materials/#lesson-2026-11-14</guid>
-      <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
-      <category>새 교안</category>
-      <description>AI 이미지 생성, 활동지 만들기, 퀴즈 제작까지 수업 자료를 빠르게 만드는 방법을 실습해요.</description>
     </item>
   </channel>
 </rss>

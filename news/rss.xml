@@ -63,6 +63,22 @@
       <description>학년 명단을 붙여 넣으면 반 인원·남녀·점수 평균·지금 반을 고루 맞춰 나누고, 떨어뜨릴 학생 조건도 지켜요.</description>
     </item>
     <item>
+      <title>[새 교실 도구] 스피드 퀴즈</title>
+      <link>https://arongstar.kr/tools/speed/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/speed/#tool-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>제한 시간 동안 제시어를 하나씩 크게 띄워요. 몸으로 말해요·그림으로 말해요에도 쓰고, 모둠 점수가 쌓여요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 칠판 퀴즈쇼</title>
+      <link>https://arongstar.kr/tools/quiz/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/quiz/#tool-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>OX·넌센스·객관식 문제를 한 문제씩 크게 띄워요. 우리 반 문제를 한 줄씩 적어 바로 퀴즈쇼로.</description>
+    </item>
+    <item>
       <title>[알림] 「쉬운 화면」이 생겼어요</title>
       <link>https://arongstar.kr/</link>
       <guid isPermaLink="false">https://arongstar.kr/#notice-2026-12-04</guid>
@@ -309,22 +325,6 @@
       <pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate>
       <category>새 교안</category>
       <description>학생은 태블릿으로 미션을 풀며 도장·배지를 모으고, 교사는 한 화면에서 진도·공지·결과를 관리하는 실시간 수업 웹앱 「AI 탐험 기지」로 5~6학년 「AI 탐정단」 80분 수업을 따라가 보고, 우리 반 버전으로 바꾸는 방법까지 익혀요.</description>
-    </item>
-    <item>
-      <title>[새 교안] 클로드로 수업 영상 만들기 — 개념 설명·도입·활동 영상을 말로 만들어요</title>
-      <link>https://arongstar.kr/-/lessons/claude-class-video/</link>
-      <guid isPermaLink="false">https://arongstar.kr/-/lessons/claude-class-video/#lesson-2026-11-16</guid>
-      <pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate>
-      <category>새 교안</category>
-      <description>클로드 코드와 무료 오픈소스 HyperFrames로 4학년 과학 「물의 상태 변화」 설명 영상처럼 교실 TV에 바로 띄울 짧은 수업 영상을 만들어요. 장면 설계 → 요청 → 말로 고치기 → MP4까지 따라 하고, Remotion·OpenMontage로 넓혀 봐요.</description>
-    </item>
-    <item>
-      <title>[새 교안] 제미나이와 Apps Script로 우리 반 웹앱 만들기 — 코딩 몰라도 10단계로</title>
-      <link>https://arongstar.kr/-/lessons/gemini-apps-script/</link>
-      <guid isPermaLink="false">https://arongstar.kr/-/lessons/gemini-apps-script/#lesson-2026-11-16</guid>
-      <pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate>
-      <category>새 교안</category>
-      <description>제미나이(유료)에게 설계와 코드를 받아 구글 시트에 붙여 넣고, 휴대폰으로 열리는 '우리 반 복습 퀴즈 앱'을 10단계로 만들어요. 오류 고치기, 기능 더하기, 나만의 Gem까지 프롬프트를 복사해 그대로 따라 할 수 있어요.</description>
     </item>
   </channel>
 </rss>

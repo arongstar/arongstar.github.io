@@ -55,6 +55,14 @@
       <description>반 전체가 한 바퀴로 이어지게 마니또를 정하고, 비밀 확인·접는 쪽지 인쇄·오늘의 미션·공개 날까지 한 곳에서.</description>
     </item>
     <item>
+      <title>[새 교실 도구] 반편성 도우미</title>
+      <link>https://arongstar.kr/tools/classmix/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/classmix/#tool-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>학년 명단을 붙여 넣으면 반 인원·남녀·점수 평균·지금 반을 고루 맞춰 나누고, 떨어뜨릴 학생 조건도 지켜요.</description>
+    </item>
+    <item>
       <title>[알림] 「쉬운 화면」이 생겼어요</title>
       <link>https://arongstar.kr/</link>
       <guid isPermaLink="false">https://arongstar.kr/#notice-2026-12-04</guid>
@@ -317,14 +325,6 @@
       <pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate>
       <category>새 교안</category>
       <description>제미나이(유료)에게 설계와 코드를 받아 구글 시트에 붙여 넣고, 휴대폰으로 열리는 '우리 반 복습 퀴즈 앱'을 10단계로 만들어요. 오류 고치기, 기능 더하기, 나만의 Gem까지 프롬프트를 복사해 그대로 따라 할 수 있어요.</description>
-    </item>
-    <item>
-      <title>[새 앱] AI 탐험 기지</title>
-      <link>https://arongstar.kr/apps/ai-tamheom/</link>
-      <guid isPermaLink="false">https://arongstar.kr/apps/ai-tamheom/#app-2026-11-16</guid>
-      <pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate>
-      <category>새 앱</category>
-      <description>학생은 태블릿으로 미션을 풀며 배지를 모으고, 교사는 한 화면에서 진도·공지·결과를 관리해요.</description>
     </item>
   </channel>
 </rss>

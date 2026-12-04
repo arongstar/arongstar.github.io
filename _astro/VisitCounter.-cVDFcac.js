@@ -1,0 +1,1 @@
+import{t as e}from"./react.BRuyTisD.js";import{t}from"./jsx-runtime.CoNu3EF9.js";var n=e(),r=t();function i(){let[e,t]=(0,n.useState)(null);return(0,n.useEffect)(()=>{},[]),!e||e.total==null?null:(0,r.jsxs)(`span`,{className:`tabular-nums`,children:[`👀 오늘 `,e.today?.toLocaleString(`ko-KR`),` · 전체 `,e.total.toLocaleString(`ko-KR`)]})}export{i as default};

@@ -23,6 +23,14 @@
       <description>반 전원에게 겹치지 않는 상을 골고루 나눠 주고 한꺼번에 인쇄해요. 상 40가지·디자인 3가지.</description>
     </item>
     <item>
+      <title>[새 교실 도구] 초성 퀴즈</title>
+      <link>https://arongstar.kr/tools/chosung/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/chosung/#tool-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>낱말 초성을 칠판에 크게 띄워요. 힌트·한 글자 열기·제한 시간·모둠 점수까지.</description>
+    </item>
+    <item>
       <title>[알림] 「쉬운 화면」이 생겼어요</title>
       <link>https://arongstar.kr/</link>
       <guid isPermaLink="false">https://arongstar.kr/#notice-2026-12-04</guid>
@@ -317,14 +325,6 @@
       <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
       <category>새 교안</category>
       <description>Claude가 기획·대본을 쓰고 힉스필드가 이미지·영상을 만들도록 MCP로 연결해, 과학 설명 영상·학급 마스코트 쇼츠·행사 포스터까지 크레딧을 아끼며 만드는 방법을 익혀요.</description>
-    </item>
-    <item>
-      <title>[새 교안] 티픽스(TPICKS) — 선생님이 만든 교실 도구, 찾고 쓰고 나누기</title>
-      <link>https://arongstar.kr/-/lessons/tpicks/</link>
-      <guid isPermaLink="false">https://arongstar.kr/-/lessons/tpicks/#lesson-2026-11-15</guid>
-      <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
-      <category>새 교안</category>
-      <description>교사를 위한 교실 웹도구·설치형 프로그램·커뮤니티 플랫폼 티픽스에서 수업 도구를 찾아 바로 쓰고, PICK BOT·계기교육 모아보기·학부모 답장 AI를 활용한 뒤, 내가 만든 도구를 나누는 메이커가 되어 봐요.</description>
     </item>
   </channel>
 </rss>

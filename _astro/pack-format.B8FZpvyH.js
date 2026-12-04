@@ -1,0 +1,1 @@
+function e(e){if(!e.length)return`전 학년`;let t=[...e].sort((e,t)=>e-t);return t.every((e,n)=>n===0||e===t[n-1]+1)&&t.length>1?`${t[0]}~${t[t.length-1]}학년`:`${t.join(`·`)}학년`}function t(e,t){return[e&&`${e}차시`,t&&`${t}분`].filter(Boolean).join(` · `)}export{t as n,e as t};

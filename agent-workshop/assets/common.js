@@ -87,6 +87,8 @@
     const bar = document.createElement('header');
     bar.className = 'topbar';
     bar.innerHTML =
+      // 아롱별 교실(arongstar.kr)로 돌아가는 길
+      `<a class="hub-back no-print" href="https://arongstar.kr/" title="아롱별 교실 첫 화면으로 돌아가기"><span aria-hidden="true">⭐</span><span class="hub-back-t"> 아롱별 교실</span></a><span class="crumb no-print" aria-hidden="true">›</span>` +
       `<a class="home" href="${pre}index.html">🛠 AI 에이전트 공방</a>` +
       (s ? `<span class="badge" style="background:${s.color}">${no}회차</span>` : '') +
       `<span class="title">${esc(title || (s && s.name) || '')}</span><span class="spacer"></span>` +

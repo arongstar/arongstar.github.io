@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3회차 꼬마 언어모델 공방 — AI 에이전트 공방</title>
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  textarea#corpus { min-height: 260px; font-size: 0.95rem; line-height: 1.6; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stats div { background: #f3f5fa; border-radius: 10px; padding: 8px 14px; }
+  .stats b { font-size: 1.3rem; display: block; }
+  .freq { display: grid; grid-template-columns: 120px 1fr 70px; gap: 6px; align-items: center; margin: 3px 0; }
+  .sent { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; background: #fff; }
+  .sent .txt { flex: 1; font-size: 1.05rem; }
+  .tag { font-size: 0.78rem; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .tag.copy { background: #eef1f7; color: var(--muted); }
+  .tag.new { background: var(--accent-soft); color: #8a3d00; }
+  .sent .judge button { padding: 3px 8px; font-size: 0.8rem; background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .sent .judge button.on { background: var(--ink); color: #fff; }
+  .building { font-size: 1.35rem; font-weight: 700; padding: 14px; border-radius: 12px; background: var(--brand-soft); min-height: 58px; }
+  .building .w { display: inline-block; margin-right: 6px; }
+  .building .w.last { color: var(--s3); text-decoration: underline; }
+  .choice { display: grid; grid-template-columns: 110px 1fr 56px; gap: 6px; align-items: center; margin: 3px 0; padding: 2px 4px; border-radius: 6px; }
+  .choice.pick { background: var(--ok-soft); font-weight: 700; }
+  .ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  pre.code { max-height: 430px; overflow: auto; }
+  .venn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 720px) { .venn { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="privacy no-print">🔒 이 언어모델은 이 브라우저 안에서만 계산해요. 인터넷의 AI에 글을 보내지 않아요. 말뭉치에 실명·전화번호는 쓰지 말아요.</div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="corpus">① 말뭉치·학습</button>
+    <button data-tab="freq">② 다음 단어 빈도표</button>
+    <button data-tab="gen">③ 문장 만들기</button>
+    <button data-tab="step">④ 한 단어씩 🎲</button>
+    <button data-tab="exp">⑤ 실험 기록</button>
+    <button data-tab="code">⑥ 코드 보기(도전)</button>
+  </nav>
+
+  <section data-panel="corpus">
+    <div class="grid c2">
+      <div class="card">
+        <h2>① 말뭉치(학습할 글) 넣기</h2>
+        <p class="muted">한 줄에 한 문장씩 써요. 마침표(.)로 끝내요. 모둠이 만든 「우리 마을 소개 문장」을 넣어도 좋아요.</p>
+        <div class="row" style="margin-bottom:8px"><select id="corpusType" aria-label="예시 마을 종류" style="width:auto"></select><button class="ghost small" id="useSmall">예시 10문장</button><button class="ghost small" id="useLarge">예시 100문장</button><button class="ghost small" id="useMine">우리 모둠 글 불러오기</button></div>
+        <textarea id="corpus" spellcheck="false"></textarea>
+        <div class="row" style="margin-top:8px"><button id="trainLm" style="background:var(--s3)">🧠 학습하기</button><button class="ghost" id="saveMine">💾 우리 모둠 글로 저장</button></div>
+      </div>
+      <div class="card">
+        <h3>학습 결과</h3>
+        <div class="stats" id="lmStats"></div>
+        <div class="hint" style="margin-top:12px">💡 <b>학습</b>이란? 이 꼬마 언어모델은 글을 읽으며 <b>"이 단어 다음에 어떤 단어가 몇 번 나왔나"</b>를 세어 둬요. 이것이 ② 빈도표예요. 진짜 생성형 AI는 이런 계산을 <b>책 수백만 권</b> 분량의 글로, 훨씬 복잡한 방법(신경망)으로 해요.</div>
+        <div id="lmWarn" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="freq">
+    <div class="card">
+      <h2>② 다음 단어 빈도표</h2>
+      <p class="muted">앞 단어를 고르면, 말뭉치에서 그 다음에 나온 단어와 횟수를 보여 줘요. 활동지의 빈도표와 비교해 봐요.</p>
+      <div class="row"><label for="prevSel"><b>앞 단어</b></label><select id="prevSel" style="width:auto;min-width:200px"></select><span class="muted" id="freqTotal"></span></div>
+      <div id="freqBox" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section data-panel="gen">
+    <div class="card">
+      <h2>③ 문장 만들기 실험</h2>
+      <div class="ctl">
+        <div class="field"><label for="temp">🌡 온도: <b id="tempVal"></b></label><input type="range" id="temp" min="0.1" max="2" step="0.1"><small class="muted">낮음 = 가장 흔한 단어만 / 높음 = 드문 단어도 과감하게</small></div>
+        <div class="field"><label>👀 문맥 길이(앞 단어 몇 개를 볼까?)</label><div class="row"><label><input type="radio" name="ctx" value="1" style="width:auto"> 1개</label><label><input type="radio" name="ctx" value="2" style="width:auto"> 2개</label></div></div>
+        <div class="field"><label for="startWord">시작 단어(비우면 아무거나)</label><input type="text" id="startWord" maxlength="12" placeholder="예) 할머니는"></div>
+      </div>
+      <div class="row"><button id="genBtn" style="background:var(--s3)">✨ 문장 5개 만들기</button><button class="ghost" id="recBtn">📝 이 결과를 실험 기록에 남기기</button><span class="muted" id="genInfo"></span></div>
+      <div id="genBox" style="margin-top:10px"></div>
+      <div id="genSummary"></div>
+      <div class="hint" style="margin-top:10px">🔍 <b>탐정 임무</b>: 「새 문장」 가운데 <b>사실이 아닌 문장</b>을 찾아 ✗를 눌러요. 말뭉치에는 없던 단어 조합이 만들어지면 그럴듯하지만 틀린 문장, 곧 <b>환각</b>이 생겨요.</div>
+    </div>
+  </section>
+
+  <section data-panel="step">
+    <div class="grid c2">
+      <div class="card">
+        <h2>④ 한 단어씩 만들기 — 언어모델의 속마음</h2>
+        <div class="building" id="building"></div>
+        <div class="row" style="margin-top:10px"><button id="stepRoll" style="background:var(--s3)">🎲 다음 단어 뽑기</button><button class="ghost" id="stepReset">처음부터</button></div>
+        <p class="muted" style="margin-top:8px">언어모델은 문장 전체를 한 번에 생각하지 않아요. <b>지금까지의 단어</b>를 보고 <b>다음 단어 하나</b>를 확률에 따라 뽑는 일을 되풀이해요.</p>
+      </div>
+      <div class="card">
+        <h3>다음 단어 후보와 확률</h3>
+        <p class="muted" id="stepCtx"></p>
+        <div id="stepDist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="exp">
+    <div class="card">
+      <h2>⑤ 실험 결과표</h2>
+      <p class="muted">③에서 「실험 기록에 남기기」를 누르면 쌓여요. <b>한 번에 한 가지만 바꾸고</b> 비교해야 공정한 실험이에요.</p>
+      <div id="expBox"></div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <h3>🛡 (심화) 환각을 줄이는 방법 3가지</h3>
+        <div class="field"><input type="text" id="fix1" maxlength="80" placeholder="1. 예) 말뭉치를 더 많이, 정확한 글로"></div>
+        <div class="field"><input type="text" id="fix2" maxlength="80" placeholder="2."></div>
+        <div class="field"><input type="text" id="fix3" maxlength="80" placeholder="3."></div>
+        <div class="field"><label for="fixTest">웹앱에서 직접 검증한 방법과 결과</label><textarea id="fixTest" maxlength="300"></textarea></div>
+      </div>
+      <div class="card">
+        <h3>⚖ 꼬마 언어모델 vs 진짜 생성형 AI</h3>
+        <div class="venn">
+          <div class="field"><label for="vSmall">꼬마 모델만</label><textarea id="vSmall" maxlength="200"></textarea></div>
+          <div class="field"><label for="vBoth">둘 다(공통점)</label><textarea id="vBoth" maxlength="200"></textarea></div>
+          <div class="field"><label for="vBig">진짜 AI만</label><textarea id="vBig" maxlength="200"></textarea></div>
+        </div>
+        <p class="muted">힌트: 학습한 글의 양, 앞을 보는 길이(문맥), 사람의 피드백으로 다듬기, 확률로 뽑기</p>
+      </div>
+    </div>
+    <button id="saveExp">저장</button>
+  </section>
+
+  <section data-panel="code">
+    <div class="grid c2">
+      <div class="card">
+        <h2>⑥ 파이썬으로 본 꼬마 언어모델</h2>
+        <p class="muted">이 웹앱이 하는 일을 파이썬 20여 줄로 쓰면 이래요. 한 줄씩 읽으며 웹앱의 어느 부분인지 찾아봐요.</p>
+        <pre class="code" id="pyCode"></pre>
+        <button class="ghost small" id="copyPy">📋 코드 복사</button>
+      </div>
+      <div class="card">
+        <h3>🧩 도전 과제</h3>
+        <ol class="stack">
+          <li><b>읽기</b>: <span class="kbd">counts[prev][nxt] += 1</span> 줄은 ② 빈도표의 어느 부분을 만드나요?</li>
+          <li><b>고치기 ①</b>: 앞 단어 <b>2개</b>를 보도록 바꾸려면 <span class="kbd">prev</span>를 어떻게 바꿔야 할까요? (힌트: 단어 두 개를 묶은 튜플)</li>
+          <li><b>고치기 ②</b>: 만든 문장이 <b>말뭉치의 어느 문장에서 왔는지</b> 표시하려면 무엇을 더 기억해야 할까요?</li>
+          <li><b>생각하기</b>: <span class="kbd">random.choices</span>의 <span class="kbd">weights</span>에 온도를 적용하려면? (힌트: 횟수 ** (1/온도))</li>
+        </ol>
+        <div class="field" style="margin-top:12px"><label for="codeAns">나의 답</label><textarea id="codeAns" maxlength="600" style="min-height:140px"></textarea></div>
+        <button id="saveCode">저장</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js"></script>
+<script src="corpus.js"></script>
+<script src="lm.js"></script>
+</body>
+</html>

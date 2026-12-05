@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4회차 · 에이전트 조립 카드 키트 — AI 에이전트 공방</title><style>
+@page { size: A4; margin: 7mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: #1d2433; background: #e9edf5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.toolbar { position: sticky; top: 0; display: flex; gap: 10px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid #d9dee8; z-index: 5; }
+.toolbar a { color: #2f5bea; font-weight: 700; text-decoration: none; }
+.toolbar button { margin-left: auto; background: #2f5bea; color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+.page { width: 196mm; min-height: 283mm; margin: 10px auto; background: #fff; padding: 2mm 0; page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.ptitle { font-weight: 800; font-size: 11pt; margin: 0 0 2mm 1mm; }
+.ptitle small { font-weight: 400; color: #5b6475; }
+.grid { display: grid; justify-content: center; }
+.card { border: 0.3mm dashed #9aa3b2; display: flex; flex-direction: column; overflow: hidden; }
+.card .band { background: var(--c); color: #fff; font-weight: 700; font-size: 8.5pt; padding: 1.6mm 2.4mm; }
+.card.warn .band { background: #c2410c; }
+.card .body { flex: 1; padding: 2mm 3mm; display: flex; flex-direction: column; justify-content: center; gap: 1.5mm; }
+.card .foot { font-size: 5.5pt; color: #9aa3b2; text-align: right; padding: 0 2mm 1mm; }
+.card p { margin: 0; font-size: 9pt; line-height: 1.4; }
+.emoji { font-size: 20pt; text-align: center; line-height: 1.1; }
+.emoji.xl { font-size: 30pt; }
+.title { font-weight: 800; font-size: 12pt; text-align: center; }
+.title.xl { font-size: 22pt; }
+.text { font-size: 10pt; line-height: 1.45; text-align: center; font-weight: 600; }
+.text.lg { font-size: 11pt; }
+.small { font-size: 8pt !important; color: #5b6475; }
+.center { text-align: center; }
+.big .body p { font-size: 11pt; }
+.checks { display: flex; flex-wrap: wrap; justify-content: center; gap: 1mm 3mm; font-size: 9pt; }
+.lines i { display: block; border-bottom: 0.3mm solid #b8c0cc; height: 6.5mm; }
+.fill { font-size: 8.5pt; display: grid; gap: 1.2mm; }
+.fill i { display: inline-block; width: 30mm; border-bottom: 0.3mm solid #b8c0cc; }
+.scene { width: 100%; height: auto; border-radius: 2mm; }
+.token { border: 0.3mm dashed #9aa3b2; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.token b { font-size: 22pt; line-height: 1; }
+.token small { font-size: 6pt; color: #5b6475; margin-top: 1mm; }
+table.board6 { border-collapse: collapse; margin: 6mm auto 4mm; }
+table.board6 td { width: 29mm; height: 29mm; border: 0.5mm solid #1d2433; }
+table.board6 th { font-size: 13pt; padding: 1mm 2mm; }
+table.cm2 { border-collapse: collapse; margin: 14mm auto 8mm; }
+table.cm2 th, table.cm2 td { border: 0.6mm solid #1d2433; text-align: center; }
+table.cm2 th { background: #eef3fa; padding: 4mm; font-size: 13pt; }
+table.cm2 td { width: 72mm; height: 88mm; font-size: 18pt; font-weight: 800; color: #5b6475; vertical-align: top; padding-top: 4mm; }
+table.key { width: 100%; border-collapse: collapse; font-size: 9pt; }
+table.key th, table.key td { border: 0.3mm solid #b8c0cc; padding: 1.6mm 2mm; vertical-align: top; text-align: left; }
+table.key th { background: #f0f3f9; }
+.strips { display: grid; grid-template-columns: repeat(2, 97mm); grid-auto-rows: 25mm; justify-content: center; }
+.strip { border: 0.3mm dashed #9aa3b2; border-left: 2.5mm solid var(--c); display: flex; align-items: center; gap: 3mm; padding: 0 3mm; font-size: 12.5pt; font-weight: 600; }
+.strip .no { font-size: 8pt; color: #9aa3b2; }
+.light { border: 0.3mm dashed #9aa3b2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3mm; }
+.light span { width: 40mm; height: 40mm; border-radius: 50%; display: block; }
+.light b { font-size: 18pt; }
+@media print { body { background: #fff; } .toolbar { display: none; } .page { margin: 0; padding: 0; min-height: 0; height: 282mm; overflow: hidden; } }
+</style></head>
+<body><div class="toolbar"><a href="index.html">← 카드 키트 목록</a><b>4회차 · 에이전트 조립 카드 키트</b><button onclick="print()">🖨 인쇄 / PDF로 저장</button></div>
+<section class="page"><div class="ptitle">✂ 테스트 상황 카드 — 정상 · 경계 · 예외 <small>(문턱−1)은 우리 팀 판단 설계서의 숫자로 바꿔 넣어요</small></div>
+      <div class="grid" style="grid-template-columns:repeat(3,64mm);grid-auto-rows:68mm"><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 1 · 🟢 정상</div><div class="body"><div class="title">연기가 또렷하게 계속 보인다</div><p class="small center">감지: 연기 · 확신도 95% · 3번 연속</p><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 2 · 🟢 정상</div><div class="body"><div class="title">맑은 하늘이 보인다</div><p class="small center">감지: 맑은 하늘 · 확신도 92% · 1번</p><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 3 · 🟢 정상</div><div class="body"><div class="title">연기가 한 번 스쳐 지나간다</div><p class="small center">감지: 연기 · 확신도 90% · 1번</p><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 4 · 🟡 경계</div><div class="body"><div class="title">확신도가 「확신 문턱」보다 딱 1% 낮다</div><p class="small center">감지: 연기 · 확신도 (문턱−1)% · 3번 연속</p><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 5 · 🟡 경계</div><div class="body"><div class="title">확신도가 규칙 기준과 똑같다</div><p class="small center">감지: 연기 · 확신도 (규칙 기준)% · 3번 연속</p><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 6 · 🟡 경계</div><div class="body"><div class="title">확신도가 규칙 기준보다 딱 1% 낮다</div><p class="small center">감지: 연기 · 확신도 (규칙 기준−1)% · 3번 연속</p><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 7 · 🔴 예외</div><div class="body"><div class="title">아무것도 안 보이는 빈 화면</div><p class="small center">빈 종이나 벽을 비추기</p><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 8 · 🔴 예외</div><div class="body"><div class="title">연기와 안개가 함께 보인다</div><p class="small center">두 그림 카드를 반씩 겹쳐 비추기</p><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 9 · 🔴 예외</div><div class="body"><div class="title">카메라가 손에 가려져 어둡다</div><p class="small center">손으로 카메라를 반쯤 가리기</p><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 · 우리 팀</div><div class="body"><div class="title">상황:</div><div class="lines"><i></i><i></i></div><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 · 우리 팀</div><div class="body"><div class="title">상황:</div><div class="lines"><i></i><i></i></div><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div><div class="card " style="--c:#e8590c"><div class="band">테스트 상황 · 우리 팀</div><div class="body"><div class="title">상황:</div><div class="lines"><i></i><i></i></div><div class="fill"><div>예상 행동: <i></i></div><div>실제 행동: <i></i></div><div>통과: ○ / ×</div></div></div><div class="foot">AI 에이전트 공방 · CC BY-NC-SA 4.0</div></div></div></section>
+</body></html>

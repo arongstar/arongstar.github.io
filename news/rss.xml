@@ -7,6 +7,14 @@
     <description>선생님이 직접 만든 교실 앱·교안·수업게임 모음</description>
     <language>ko-KR</language>
     <item>
+      <title>[새 앱] AI 에이전트 공방</title>
+      <link>https://arongstar.kr/apps/agent-workshop/</link>
+      <guid isPermaLink="false">https://arongstar.kr/apps/agent-workshop/#app-2026-12-05</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 앱</category>
+      <description>5~6학년 영재 학생들이 5회에 걸쳐 「우리 마을을 지키는 AI 에이전트」를 직접 만들어요. 감지 모델 학습부터 판단 설계, 조립, 레드팀 점검까지 한 웹앱에서 해요.</description>
+    </item>
+    <item>
       <title>[새 교실 도구] 생기부 점검기</title>
       <link>https://arongstar.kr/tools/records/</link>
       <guid isPermaLink="false">https://arongstar.kr/tools/records/#tool-2026-12-05</guid>
@@ -317,14 +325,6 @@
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
       <description>발표 순서를 공정하게 섞고, 지금·다음 차례를 크게 띄워요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 소리 크기 신호등</title>
-      <link>https://arongstar.kr/tools/noise/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/noise/#tool-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>교실 소리 크기를 초록·노랑·빨강 신호등으로 보여 줘요.</description>
     </item>
   </channel>
 </rss>

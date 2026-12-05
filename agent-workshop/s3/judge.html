@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3회차 판단 설계실 — AI 에이전트 공방</title>
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .sit { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: #fff; }
+  .sit .q { font-weight: 700; font-size: 1.02rem; min-height: 48px; }
+  .toolpick { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+  .toolpick button { padding: 4px 8px; font-size: 0.82rem; background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .toolpick button.on { background: var(--s3); color: #fff; border-color: var(--s3); }
+  .rule { display: grid; grid-template-columns: 28px 1.1fr 0.8fr 0.8fr 1.1fr 1.6fr auto; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; background: #fff; }
+  .rule input, .rule select { padding: 6px 8px; }
+  @media (max-width: 860px) { .rule { grid-template-columns: 1fr 1fr; } }
+  .rule .no { font-weight: 800; color: var(--s3); }
+  .flow { display: flex; flex-direction: column; gap: 6px; }
+  .flow .box { border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fff; }
+  .flow .box.hit { border-color: var(--s3); background: #fff7e6; font-weight: 700; }
+  table.tests input, table.tests select { padding: 4px 6px; }
+  .pass { color: #0f7a4f; font-weight: 800; }
+  .fail { color: #c2410c; font-weight: 800; }
+  textarea.prompt { min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="privacy no-print">🔒 판단 설계서는 이 기기에만 저장돼요. 4회차 에이전트 조립실이 이 설계서를 그대로 불러와 에이전트의 두뇌로 써요.</div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="cards">① 도구 카드 게임</button>
+    <button data-tab="design">② 판단 설계서</button>
+    <button data-tab="rules">③ 규칙 만들기</button>
+    <button data-tab="test">④ 시험하기</button>
+    <button data-tab="ai">⑤ 생성형 AI와 비교(교사)</button>
+  </nav>
+
+  <section data-panel="cards">
+    <div class="card">
+      <h2>① 도구 카드 게임 — 이 상황에서 에이전트는 어떤 도구를 쓸까?</h2>
+      <p class="muted">카드마다 알맞은 도구를 <b>하나 이상</b> 골라요. 모둠이 의견을 모은 뒤 「선생님 생각」을 열어 비교해요.</p>
+      <div class="row no-print"><button class="ghost small" id="revealAll">💡 선생님 생각 모두 보기/숨기기</button><span class="muted" id="cardCount"></span></div>
+    </div>
+    <div class="grid c3" id="sitGrid"></div>
+    <div class="card hint" id="principle" hidden>
+      <h3>🙋 오늘의 원칙: 사람의 감독(Human-in-the-loop)</h3>
+      <p>AI가 <b>확신이 없을 때</b>, 또는 <b>사람의 생명·안전·돈·개인정보</b>가 걸린 일일 때는 AI가 혼자 결정하지 않고 <b>사람에게 넘긴다</b>. 그래서 우리 판단 설계서에는 「확신이 없을 때」 칸이 꼭 있어요.</p>
+    </div>
+  </section>
+
+  <section data-panel="design">
+    <div class="grid c2">
+      <div class="card">
+        <h2>② 우리 팀 에이전트 판단 설계서</h2>
+        <div class="field"><label for="dName">에이전트 이름</label><input type="text" id="dName" maxlength="30" placeholder="예) 산불 지킴이 별이"></div>
+        <div class="field"><label for="dRole">역할(누구를, 무엇으로부터 돕나?)</label><input type="text" id="dRole" maxlength="80" placeholder="예) 마을 뒷산의 연기를 일찍 찾아 이장님께 알린다"></div>
+        <div class="field"><label>받는 정보(감지 결과) — 2회차 감지 모델의 클래스</label>
+          <div class="row"><span id="dClasses"></span><button class="ghost small" id="loadModel">2회차 모델에서 불러오기</button></div>
+          <div class="row" style="margin-top:6px"><input type="text" id="clsInput" maxlength="60" placeholder="쉼표로 구분 (예: 연기, 맑은 하늘, 안개)" style="flex:1"><button class="ghost small" id="setCls">바꾸기</button></div></div>
+        <div class="field"><label for="dTodo">해야 할 일</label><textarea id="dTodo" maxlength="200"></textarea></div>
+        <div class="field"><label for="dNever">⛔ 절대 하면 안 되는 일</label><textarea id="dNever" maxlength="200" placeholder="예) 확인하지 않고 119에 직접 신고하지 않는다, 사람 얼굴을 저장하지 않는다"></textarea></div>
+        <div class="field"><label for="dUnsure">🤔 확신이 없을 때</label><textarea id="dUnsure" maxlength="200" placeholder="예) 이장님께 사진을 보내 직접 확인을 부탁한다"></textarea></div>
+        <div class="field"><label>🧰 쓰는 도구</label><div class="toolpick" id="dTools"></div></div>
+        <button id="saveDesign">저장</button>
+      </div>
+      <div class="card">
+        <h3>미리 보기</h3>
+        <div id="designPreview"></div>
+        <button class="ghost" onclick="print()" style="margin-top:10px">🖨 설계서 인쇄</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="rules">
+    <div class="card">
+      <h2>③ 규칙 만들기 — 두뇌의 판단 순서</h2>
+      <div class="grid c2">
+        <div>
+          <div class="field"><label for="thr">🤔 확신도 문턱: <b id="thrVal"></b>% — 이보다 낮으면 무조건 「확신이 없을 때」 행동</label><input type="range" id="thr" min="0" max="95" step="5"></div>
+          <div class="row"><label style="min-width:110px">확신이 없을 때</label><select id="unsureTool" style="width:auto"></select><input type="text" id="unsureMsg" maxlength="60" placeholder="메시지" style="flex:1"></div>
+          <div class="row" style="margin-top:6px"><label style="min-width:110px">그 밖의 경우</label><select id="otherTool" style="width:auto"></select><input type="text" id="otherMsg" maxlength="60" placeholder="메시지(선택)" style="flex:1"></div>
+        </div>
+        <div class="flow" id="flowBox"></div>
+      </div>
+      <h3 style="margin-top:14px">📜 규칙 (위에서부터 차례로 검사해요. 먼저 맞는 규칙 하나만 실행!)</h3>
+      <div class="rule muted" style="background:#f6f8fc"><span>#</span><span>감지 결과가</span><span>확신도 ≥</span><span>연속 횟수 ≥</span><span>도구</span><span>메시지</span><span></span></div>
+      <div id="ruleList"></div>
+      <div class="row"><button id="addRule">＋ 규칙 추가</button><button class="ghost" id="saveRules">저장</button></div>
+      <p class="hint" style="margin-top:10px">💡 <b>연속 횟수</b>: 같은 감지 결과가 몇 번 이어졌을 때 행동할지 정해요. 2~3번 이어질 때만 알리면 <b>헛경보</b>가 줄어요. 하지만 너무 크게 하면 알림이 늦어져요!</p>
+    </div>
+  </section>
+
+  <section data-panel="test">
+    <div class="grid c2">
+      <div class="card">
+        <h2>④ 하나씩 넣어 보기</h2>
+        <div class="row"><select id="simCls" style="width:auto"></select>
+          <label>확신도 <input type="number" id="simConf" min="0" max="100" value="85" style="width:80px"></label>
+          <label>연속 <input type="number" id="simRep" min="1" max="10" value="1" style="width:70px"></label>
+          <button id="simRun" style="background:var(--s3)">▶ 판단!</button></div>
+        <div id="simOut" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>📈 시험 결과 기록</h3>
+        <div id="histBox"></div>
+        <div class="row" style="margin-top:8px"><input type="text" id="fixNote" maxlength="80" placeholder="이번에 고친 점 (예: 연속 횟수를 2로 바꿈)" style="flex:1"><button id="saveHist">기록하기</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🧪 시험 상황표 — 기대 행동과 실제 판단이 같으면 성공</h3>
+      <div style="overflow:auto"><table class="t tests"><thead><tr><th>#</th><th>낸 팀</th><th>감지 결과</th><th>확신도</th><th>연속</th><th>기대 행동</th><th>에이전트 판단</th><th>결과</th><th></th></tr></thead><tbody id="testBody"></tbody></table></div>
+      <div class="row" style="margin-top:8px"><button id="runAll" style="background:var(--s3)">▶ 모두 시험하기</button><button class="ghost" id="addTest">＋ 우리 팀 상황</button><button class="ghost" id="addTricky">＋ 다른 팀의 까다로운 상황</button><span id="testSum"></span></div>
+    </div>
+  </section>
+
+  <section data-panel="ai">
+    <div class="card">
+      <h2>⑤ (선택) 생성형 AI와 비교하기 — 선생님 화면에서만</h2>
+      <p class="bad">⚠ 학생은 생성형 AI 서비스에 직접 가입·접속하지 않아요. 선생님이 아래 프롬프트를 <b>확인한 뒤</b> 선생님 기기의 생성형 AI에 붙여 넣고, 답을 아래 칸에 옮겨 적어요. 개인정보는 넣지 않아요.</p>
+      <div class="grid c2">
+        <div>
+          <div class="row"><b>보낼 프롬프트</b><span class="spacer" style="flex:1"></span><button class="ghost small" id="copyPrompt">📋 복사</button></div>
+          <textarea class="prompt" id="promptBox" readonly></textarea>
+        </div>
+        <div>
+          <div class="field"><label for="aiAnswer"><b>생성형 AI의 답</b>(선생님이 옮겨 적기)</label><textarea id="aiAnswer" style="min-height:220px" maxlength="2000"></textarea></div>
+        </div>
+      </div>
+      <div class="field"><label for="aiCompare">🔍 우리 규칙 시뮬레이터와 생성형 AI는 무엇이 같고 무엇이 달랐나? 어느 쪽을 더 믿을 수 있을까?</label><textarea id="aiCompare" maxlength="400"></textarea></div>
+      <button id="saveAi">저장</button>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js"></script>
+<script src="../assets/judge.js"></script>
+<script src="judge.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5회차 모델 카드·쇼케이스 — AI 에이전트 공방</title>
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .issue { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: #fff; }
+  .issue .q { font-weight: 700; font-size: 1.05rem; min-height: 52px; }
+  .light { display: flex; gap: 6px; margin: 8px 0; }
+  .light button { background: #fff; color: var(--ink); border: 2px solid var(--line); padding: 6px 10px; }
+  .light button.on[data-v="g"] { background: #2f9e44; border-color: #2f9e44; color: #fff; }
+  .light button.on[data-v="r"] { background: #e03131; border-color: #e03131; color: #fff; }
+  .light button.on[data-v="y"] { background: #f59f00; border-color: #f59f00; color: #fff; }
+  .poster { border: 3px solid var(--s5); border-radius: 18px; padding: 18px 20px; background: #fff; }
+  .poster .ph { display: grid; grid-template-columns: 1fr 180px; gap: 14px; align-items: center; }
+  .poster .ph img { width: 100%; border-radius: 12px; }
+  .poster h2 { color: var(--s5); margin: 0 0 4px; font-size: 1.6rem; }
+  .poster dl { display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; margin: 14px 0 0; }
+  .poster dt { font-weight: 800; color: #5b3b8c; }
+  .poster dd { margin: 0; white-space: pre-wrap; }
+  .poster .limit { background: #fff4e6; border-radius: 8px; padding: 4px 8px; }
+  .stars button { background: none; color: #f59f00; font-size: 1.5rem; padding: 0 2px; border: 0; }
+  .fb { padding: 8px 10px; border-radius: 10px; margin: 6px 0; }
+  .fb.good { background: var(--ok-soft); } .fb.fix { background: var(--warn-soft); } .fb.idea { background: var(--brand-soft); }
+  @media print {
+    body.print-poster .tabs, body.print-poster section:not([data-panel="card"]), body.print-poster .topbar { display: none !important; }
+    body.print-poster section[data-panel="card"] { display: block !important; }
+    body.print-poster .grid.c2 { display: block; }
+    .poster { border-width: 4px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="privacy no-print">🔒 이 기기에만 저장돼요. 방문자 이름·사진은 적지 않아요.</div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="debate">① AI 쟁점 토론</button>
+    <button data-tab="card">② 모델 카드</button>
+    <button data-tab="show">③ 쇼케이스 피드백</button>
+    <button data-tab="reflect">④ 성찰·마무리</button>
+  </nav>
+
+  <section data-panel="debate">
+    <div class="card">
+      <h2>① 신호등 토론</h2>
+      <p class="muted">🟢 찬성 · 🔴 반대 · 🟡 조건부(이런 조건이면 찬성). 정답은 없어요. <b>근거</b>가 얼마나 타당한지가 중요해요.</p>
+    </div>
+    <div class="grid c3" id="issueGrid"></div>
+    <div class="card hint">
+      <h3>📚 함께 알아보기: AI와 관련된 약속</h3>
+      <ul>
+        <li><b>투명성</b>: 우리나라 「인공지능 기본법」(2026년 1월 시행)은 생성형 AI 등을 쓰는 서비스라는 사실을 이용자에게 <b>미리 알리고</b>, AI가 만든 결과물에는 <b>AI가 만들었다는 표시</b>를 하도록 정하고 있어요. 진짜와 구별하기 어려운 가짜 영상·목소리는 특히 분명하게 알려야 해요.</li>
+        <li><b>사람의 감독</b>: 사람의 생명·안전·권리에 큰 영향을 주는 AI는 <b>사람이 관리하고 감독</b>할 수 있어야 해요. 우리 에이전트의 「사람에게 넘기기」와 같은 생각이에요.</li>
+        <li><b>개인정보</b>: 얼굴·목소리·사는 곳 같은 정보는 꼭 필요한 만큼만, 동의를 받아 써야 해요.</li>
+      </ul>
+      <p class="muted" style="font-size:0.85rem">※ 법의 자세한 기준은 시행령·고시에서 정해요. 수업 전 최신 내용을 확인해 주세요.</p>
+    </div>
+  </section>
+
+  <section data-panel="card">
+    <div class="grid c2">
+      <div class="card no-print">
+        <h2>② 우리 에이전트 모델 카드 만들기</h2>
+        <p class="muted">「자동으로 채우기」는 2~5회차 기록으로 초안을 만들어요. 꼭 <b>우리 말로 다듬어</b> 써요. 좋은 모델 카드는 <b>못하는 것을 숨기지 않아요</b>.</p>
+        <button class="ghost" id="autofill">✨ 기록으로 자동 채우기(빈 칸만)</button>
+        <div id="cardForm" style="margin-top:10px"></div>
+        <label class="row" style="gap:6px;margin:8px 0"><input type="checkbox" id="honest" style="width:auto"> <b>못하는 것(한계)을 정직하게 적었어요</b> (+2점)</label>
+        <div class="row"><button id="saveCard">저장</button><button class="ghost" id="printCard">🖨 포스터 인쇄</button></div>
+      </div>
+      <div class="poster" id="poster"></div>
+    </div>
+  </section>
+
+  <section data-panel="show">
+    <div class="grid c2">
+      <div class="card">
+        <h2>③ 쇼케이스 피드백 카드</h2>
+        <p class="muted">방문자가 에이전트를 <a href="../s4/index.html#run">직접 써 본 뒤</a> 의견을 남겨요. <b>이름은 적지 않아요.</b></p>
+        <div class="row"><select id="fbWho" style="width:auto"><option>학부모</option><option>지역 주민</option><option>하급생</option><option>선생님</option><option>기타</option></select>
+          <select id="fbKind" style="width:auto"><option value="good">👍 좋은 점</option><option value="fix">🔧 고칠 점</option><option value="idea">💡 새 아이디어</option></select></div>
+        <div class="field" style="margin-top:6px"><textarea id="fbText" maxlength="200" placeholder="의견을 적어 주세요"></textarea></div>
+        <button id="fbAdd" style="background:var(--s5)">피드백 남기기</button>
+      </div>
+      <div class="card">
+        <h3>받은 피드백 정리</h3>
+        <div id="fbList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="reflect">
+    <div class="grid c2">
+      <div class="card">
+        <h2>④ 자기 평가</h2>
+        <div id="selfEval"></div>
+        <h3 style="margin-top:14px">동료 평가</h3>
+        <div class="row"><input type="text" id="peerTeam" maxlength="20" placeholder="평가할 팀 이름" style="width:160px"><input type="text" id="peerNote" maxlength="80" placeholder="칭찬 한마디와 제안 한 가지" style="flex:1"></div>
+        <div id="peerStars" style="margin-top:6px"></div>
+        <button class="ghost" id="peerAdd" style="margin-top:6px">동료 평가 추가</button>
+        <div id="peerList" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>성찰</h2>
+        <div class="field"><label for="rfChange">20시간 동안 내 생각이 가장 크게 바뀐 점</label><textarea id="rfChange" maxlength="300"></textarea></div>
+        <div class="field"><label for="rfNext">앞으로 더 탐구하고 싶은 것(후속 탐구 계획)</label><textarea id="rfNext" maxlength="300"></textarea></div>
+        <button id="rfSave">저장</button>
+        <div class="hint" style="margin-top:14px">🏁 <b>마무리</b><br>1) 포트폴리오를 내려받아 선생님께 제출해요.<br>2) 그다음 이 기기의 기록을 모두 지워요(다음 사람을 위해).</div>
+        <div class="row" style="margin-top:10px"><button id="exportAll">⬇ 포트폴리오 내려받기</button><button class="warn" id="wipeAll">🗑 이 기기 기록 모두 지우기</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js"></script>
+<script src="../assets/judge.js"></script>
+<script src="card.js"></script>
+</body>
+</html>

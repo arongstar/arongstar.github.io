@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3회차 AI의 두뇌 — AI 에이전트 공방</title>
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .banner { width: 100%; max-height: 300px; object-fit: cover; border-radius: 16px; display: block; margin-bottom: 14px; }
+  .door { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--ink); border-top: 6px solid var(--s3); }
+  .door:hover { transform: translateY(-2px); }
+  .door h2 { margin: 0; }
+  .door .go { margin-top: auto; align-self: flex-start; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="card hint" style="border-radius:16px">
+    <p>[활동1] 인간 언어모델 게임(언플러그드) → <b>[활동2] 꼬마 언어모델 공방</b> → <b>[활동3] 판단 설계실</b> 순서로 진행해요.</p>
+  </div>
+  <div class="grid c2">
+    <a class="card door" href="lm.html">
+      <span class="muted">활동 2 · 40분</span>
+      <h2>🎲 꼬마 언어모델 공방</h2>
+      <p>우리 마을 문장으로 언어모델을 학습시키고, 말뭉치 양·온도·문맥 길이를 바꾸며 <b>환각</b>이 생기는 까닭을 실험해요.</p>
+      <span class="btn go" style="background:var(--s3)">들어가기 →</span>
+    </a>
+    <a class="card door" href="judge.html">
+      <span class="muted">활동 3 · 50분</span>
+      <h2>🧠 판단 설계실</h2>
+      <p>도구 카드 게임으로 「사람에게 넘기기」 원칙을 찾고, 판단 설계서와 규칙을 만들어 시뮬레이터로 시험하고 고쳐요.</p>
+      <span class="btn go" style="background:var(--s3)">들어가기 →</span>
+    </a>
+  </div>
+</main>
+<script src="../assets/common.js"></script>
+<script>AW.header(3);</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1회차 에이전트 해부실 — AI 에이전트 공방</title>
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .quiz .opt { display: block; width: 100%; text-align: left; margin: 6px 0; background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .quiz .opt.sel { border-color: var(--brand); background: var(--brand-soft); }
+  .acard { text-align: center; }
+  .acard .toggles { display: flex; justify-content: center; gap: 4px; margin: 8px 0; }
+  .acard .toggles button { padding: 4px 8px; font-size: 0.85rem; background: #fff; color: var(--muted); border: 1px solid var(--line); }
+  .acard .toggles button.on { background: var(--s1); color: #fff; border-color: var(--s1); }
+  .acard .verdict { display: flex; gap: 4px; justify-content: center; }
+  .acard .verdict button { padding: 4px 10px; font-size: 0.85rem; background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .acard .verdict button.on { background: var(--ink); color: #fff; }
+  .acard .ref { margin-top: 8px; font-size: 0.86rem; text-align: left; }
+  .loopsvg text { font-size: 13px; }
+  .mission { font-size: 1.25rem; font-weight: 700; padding: 18px; border-radius: 14px; background: var(--accent-soft); border: 2px dashed var(--accent); min-height: 90px; }
+  .timer { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .note { padding: 10px 12px; border-radius: 10px; font-size: 0.95rem; position: relative; min-height: 64px; box-shadow: var(--shadow); }
+  .note .tools { display: flex; gap: 4px; align-items: center; margin-top: 6px; font-size: 0.85rem; }
+  .note .tools button { padding: 2px 8px; font-size: 0.8rem; background: rgba(255,255,255,0.7); color: var(--ink); border: 1px solid rgba(0,0,0,0.12); }
+  .region-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; padding: 10px 12px; border-radius: 14px; background: var(--sx, #f1edff); }
+  .region-pick label { margin: 0; font-weight: 800; }
+  .region-pick select { width: auto; min-width: 150px; font-weight: 700; }
+  .region-pin { font-size: 1.3rem; }
+  .dcard .src { display: block; margin-top: 6px; font-size: 0.75rem; color: var(--muted); }
+  .databar { display: grid; grid-template-columns: 90px 1fr 70px; gap: 8px; align-items: center; margin: 4px 0; font-size: 0.9rem; }
+  .empathy { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .proposal-print h3 { margin-top: 14px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="privacy no-print">🔒 기록은 이 기기에만 저장돼요. 실명·학교 이름·사진은 넣지 말아요.</div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="quiz">① 사전 진단</button>
+    <button data-tab="sort">② 에이전트일까?</button>
+    <button data-tab="anatomy">③ 해부 도우미</button>
+    <button data-tab="game">④ 인간 에이전트 게임</button>
+    <button data-tab="board">⑤ 문제 보드</button>
+    <button data-tab="proposal">⑥ 팀 제안서</button>
+  </nav>
+
+  <!-- ① 사전 진단 -->
+  <section data-panel="quiz">
+    <div class="card quiz">
+      <h2>① 사전 진단 — 나는 어디서 시작할까?</h2>
+      <p class="muted">점수가 아니라 <b>나에게 맞는 과제(기본·심화·도전)</b>를 고르기 위한 문제예요. 모르면 솔직하게 골라요.</p>
+      <div id="quizBox"></div>
+      <button id="quizDone">결과 보기</button>
+      <div id="quizResult" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ② 에이전트 분류 -->
+  <section data-panel="sort">
+    <div class="card">
+      <h2>② 이 중에 스스로 일하는 AI 에이전트는?</h2>
+      <p>카드마다 <b>감지</b>(스스로 보고 듣나?)·<b>판단</b>(상황에 따라 스스로 정하나?)·<b>행동</b>(스스로 무언가 하나?)을 눌러 보고, 에이전트인지 정해 봐요. 모둠 친구와 의견이 다른 카드를 찾아 토론해요.</p>
+      <div class="row no-print"><button class="ghost small" id="showRef">💡 선생님 생각 보기/숨기기</button><span class="muted" id="sortCount"></span></div>
+    </div>
+    <div class="grid c4" id="sortGrid"></div>
+  </section>
+
+  <!-- ③ 해부 도우미 -->
+  <section data-panel="anatomy">
+    <div class="grid c2">
+      <div class="card">
+        <h2>③ AI 에이전트 해부하기</h2>
+        <div class="field"><label for="anaPick">해부할 에이전트</label>
+          <select id="anaPick"><option>로봇청소기</option><option>자율주행차</option><option>AI 비서(스피커·휴대폰)</option><option>직접 정하기</option></select></div>
+        <div class="field" id="anaCustomWrap" hidden><label for="anaCustom">에이전트 이름</label><input type="text" id="anaCustom" maxlength="30"></div>
+        <div class="field"><label for="anaSense">👀 감지 — 무엇을 보고 듣나?</label><textarea id="anaSense"></textarea></div>
+        <div class="field"><label for="anaThink">🧠 판단 — 무엇을 기준으로 정하나?</label><textarea id="anaThink"></textarea></div>
+        <div class="field"><label for="anaAct">🦾 행동 — 무엇을 하나? (어떤 도구를 쓰나?)</label><textarea id="anaAct"></textarea></div>
+        <div class="field"><label for="anaFeed">🔁 되먹임 — 행동한 결과를 다시 확인하나?</label><textarea id="anaFeed"></textarea></div>
+        <div class="row"><button id="anaHint" class="ghost">💡 힌트</button><button id="anaSave">저장</button></div>
+        <div id="anaHintBox" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>우리가 그린 에이전트 고리</h3>
+        <svg class="loopsvg" id="loopSvg" viewBox="0 0 420 380" width="100%" role="img" aria-label="감지 판단 행동 되먹임 고리"></svg>
+        <p class="hint">에이전트는 <b>감지 → 판단 → 행동</b>을 한 번만 하는 게 아니라, 행동한 결과를 <b>다시 감지</b>하며 계속 고리를 돌아요. 그리고 똑똑한 에이전트는 필요할 때 <b>도구</b>(검색·지도·알림 보내기)를 골라 써요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 인간 에이전트 게임 -->
+  <section data-panel="game">
+    <div class="grid c2">
+      <div class="card">
+        <h2>④ 인간 에이전트 게임</h2>
+        <p><b>👀 눈</b>: 미션·상황 카드만 보고 말로 전해요. <b>🧠 두뇌</b>: 규칙표만 보고 명령해요. <b>🦾 손</b>: 뒤돌아 앉아 명령만 듣고 격자판의 말을 움직여요.</p>
+        <div class="mission" id="missionCard">「미션 뽑기」를 눌러요</div>
+        <div class="row" style="margin-top:10px">
+          <button id="drawMission">🎴 미션 뽑기</button>
+          <button id="drawSurprise" class="warn">⚡ 규칙에 없는 상황!</button>
+        </div>
+        <h3 style="margin-top:16px">🧠 두뇌의 규칙표</h3>
+        <p class="muted">"만약 ~이면 ~한다" 꼴로 써요. 라운드가 끝나면 고쳐서 다시 도전해요.</p>
+        <div id="ruleList"></div>
+        <div class="row"><input type="text" id="ruleIf" placeholder="만약 (예: 앞에 쓰레기가 있으면)" style="flex:1"><input type="text" id="ruleThen" placeholder="그러면 (예: 한 칸 앞으로 가서 줍는다)" style="flex:1"><button id="ruleAdd" class="small">추가</button></div>
+      </div>
+      <div class="card">
+        <h3>⏱ 라운드 타이머</h3>
+        <div class="timer" id="timer">00:00</div>
+        <div class="row"><button id="tStart">시작</button><button id="tStop" class="ghost">멈춤</button><button id="tReset" class="ghost">처음으로</button></div>
+        <h3 style="margin-top:16px">📋 라운드 기록</h3>
+        <div class="row">
+          <input type="number" id="recMistake" min="0" placeholder="실수 수" style="width:110px">
+          <input type="text" id="recStuck" placeholder="멈추거나 틀린 상황" style="flex:1">
+        </div>
+        <div class="row" style="margin-top:6px"><input type="text" id="recFix" placeholder="고친 규칙" style="flex:1"><button id="recAdd">기록하기</button></div>
+        <table class="t" style="margin-top:10px"><thead><tr><th>라운드</th><th>시간</th><th>실수</th><th>멈춘 상황</th><th>고친 규칙</th><th></th></tr></thead><tbody id="recBody"></tbody></table>
+        <div class="hint" style="margin-top:12px">🤔 <b>생각해 보기</b>: 세상의 모든 상황을 규칙으로 미리 쓸 수 있을까? 그렇지 않다면 AI는 어떻게 처음 보는 상황에 대처할까? → 다음 시간: AI는 <b>데이터로 배운다</b>!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ 문제 보드 -->
+  <section data-panel="board">
+    <div class="card">
+      <h2>⑤ 우리 마을 문제 보드</h2>
+      <div class="region-pick">
+        <span class="region-pin" aria-hidden="true">📍</span>
+        <label for="rgSido">우리 지역</label>
+        <select id="rgSido" aria-label="시·도"></select>
+        <select id="rgSgg" aria-label="시·군·구"></select>
+      </div>
+      <p class="muted" id="regionNote"></p>
+      <div class="grid c3" id="dataCards"></div>
+      <p class="muted" id="regionSrc" style="font-size:0.8rem;margin-top:12px"></p>
+    </div>
+    <div class="card">
+      <h3>💬 포스트잇 — 우리 마을에서 힘든 점</h3>
+      <div class="row"><input type="text" id="noteText" maxlength="60" placeholder="예) 혼자 계신 할머니가 아프셔도 아무도 모른다" style="flex:1">
+        <select id="noteGroup" style="width:150px"><option>돌봄·건강</option><option>재난·안전</option><option>농사·일</option><option>학교·이동</option><option>환경</option><option>기타</option></select>
+        <button id="noteAdd">붙이기</button></div>
+      <div id="noteBoard" style="margin-top:12px"></div>
+      <h3 style="margin-top:14px">🏆 투표 상위 3개</h3>
+      <ol id="topNotes"></ol>
+    </div>
+    <div class="card">
+      <h3>❤️ 공감 지도 — 가장 표를 많이 받은 문제를 깊이 보기</h3>
+      <div class="empathy">
+        <div class="field"><label for="emWho">누가 힘든가?</label><textarea id="emWho"></textarea></div>
+        <div class="field"><label for="emWhen">언제, 어디서?</label><textarea id="emWhen"></textarea></div>
+        <div class="field"><label for="emWhy">왜 힘든가?</label><textarea id="emWhy"></textarea></div>
+        <div class="field"><label for="emNow">지금은 어떻게 하고 있나?</label><textarea id="emNow"></textarea></div>
+      </div>
+      <button id="emSave">저장</button>
+    </div>
+  </section>
+
+  <!-- ⑥ 팀 제안서 -->
+  <section data-panel="proposal">
+    <div class="grid c2">
+      <div class="card no-print">
+        <h2>⑥ 팀 프로젝트 제안서</h2>
+        <h3>질문 만들기 도우미</h3>
+        <p class="muted">어떻게 하면 <b>[누가]</b> <b>[어떤 상황일 때]</b> <b>[어떻게 되도록]</b> AI 에이전트가 도울 수 있을까?</p>
+        <div class="row"><input type="text" id="hmWho" placeholder="누가 (예: 혼자 사시는 어르신)" style="flex:1"><input type="text" id="hmWhen" placeholder="언제 (예: 밤에 갑자기 아플 때)" style="flex:1"><input type="text" id="hmWhat" placeholder="어떻게 되도록 (예: 빨리 도움을 받을 수 있도록)" style="flex:1"></div>
+        <button class="ghost small" id="hmMake" style="margin-top:6px">질문 만들기</button>
+        <div id="hmCheck" style="margin-top:8px"></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+        <div id="propForm"></div>
+        <div class="row"><button id="propSave">저장</button><button class="ghost" onclick="print()">🖨 제안서 인쇄</button></div>
+      </div>
+      <div class="card proposal-print" id="propPreview"></div>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js"></script>
+<script src="region-all.js"></script>
+<script src="region-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

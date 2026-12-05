@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4회차 에이전트 조립실 — AI 에이전트 공방</title>
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 820px) { .parts { grid-template-columns: 1fr; } }
+  .part { border: 2px solid var(--line); border-radius: 14px; padding: 12px; background: #fff; }
+  .part.ok { border-color: #34c38f; }
+  .part.no { border-color: #f59f00; border-style: dashed; }
+  .part h3 { margin: 0 0 6px; }
+  svg.blueprint text { font-size: 13px; }
+  .codebox { font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; background: #10172a; color: #e6edf7; border-radius: 12px; padding: 10px 0; overflow: auto; }
+  .codebox .ln { display: grid; grid-template-columns: 44px 1fr; cursor: pointer; padding: 1px 10px 1px 0; white-space: pre; }
+  .codebox .ln:hover { background: rgba(255,255,255,0.06); }
+  .codebox .ln .n { color: #7d8aa5; text-align: right; padding-right: 12px; user-select: none; }
+  .codebox .ln.mark { background: rgba(255, 159, 67, 0.25); }
+  .codebox .ln.fixed { background: rgba(52, 195, 143, 0.22); }
+  .codebox .cm { color: #8fd18f; }
+  .stage { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 820px) { .stage { grid-template-columns: 1fr; } }
+  .cam { position: relative; width: 280px; height: 280px; border-radius: 14px; overflow: hidden; background: #10172a; border: 2px solid #c9d2e3; }
+  .cam video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .cam canvas.pad { width: 100%; height: 100%; background: #fff; touch-action: none; cursor: crosshair; }
+  .manual { padding: 14px; background: #f6f8fc; border-radius: 14px; width: 280px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+  .seg button { border-radius: 0; background: #fff; color: var(--ink); padding: 6px 10px; font-weight: 600; }
+  .seg button.on { background: var(--s4); color: #fff; }
+  .pipe { display: grid; grid-template-columns: 1fr 24px 1fr 24px 1fr; gap: 6px; align-items: stretch; }
+  .pipe .st { border: 2px solid var(--line); border-radius: 12px; padding: 10px; background: #fff; min-height: 96px; }
+  .pipe .arrow { display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--muted); }
+  .pipe .st h4 { margin: 0 0 4px; }
+  .actionbig { font-size: 1.4rem; font-weight: 800; }
+  .banner { padding: 12px 14px; border-radius: 12px; font-weight: 700; margin-top: 10px; }
+  .banner.alert { background: #ffe3e3; color: #a51d1d; animation: flash 0.5s ease-in-out 3; }
+  .banner.human { background: #fff3bf; color: #7a5a00; }
+  @keyframes flash { 50% { opacity: 0.4; } }
+  .rule { display: grid; grid-template-columns: 28px 1.1fr 0.8fr 0.8fr 1.1fr 1.6fr auto; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; background: #fff; }
+  .rule input, .rule select { padding: 6px 8px; }
+  @media (max-width: 860px) { .rule { grid-template-columns: 1fr 1fr; } }
+  table.tests input, table.tests select { padding: 4px 6px; }
+  .pass { color: #0f7a4f; font-weight: 800; }
+  .fail { color: #c2410c; font-weight: 800; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="privacy no-print">🔒 카메라 영상은 이 브라우저 안에서만 계산하고 저장·전송하지 않아요. 얼굴 대신 <b>손·사물·그림 카드</b>를 비춰요.</div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="parts">① 부품·설계도</button>
+    <button data-tab="bugs">② 버그 찾기(AI 짝 코딩)</button>
+    <button data-tab="rules">③ 규칙 조립</button>
+    <button data-tab="run">④ 실행하기</button>
+    <button data-tab="code">⑤ 코드 보기</button>
+    <button data-tab="test">⑥ 테스트 기록</button>
+  </nav>
+
+  <section data-panel="parts">
+    <div class="card">
+      <h2>① 우리 팀 부품 확인</h2>
+      <div class="parts">
+        <div class="part" id="partEye"></div>
+        <div class="part" id="partBrain"></div>
+        <div class="part ok" id="partBody"><h3>🦾 몸(행동)</h3><p>화면 알림 · 경고음 · 음성(말하기) · 사람에게 넘기기 · 기록 · <b>마이크로비트</b>(LED·소리)</p><p class="muted">오늘 만드는 부품이에요!</p></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="btn ghost" style="margin:0">⬆ 감지 모델 파일 불러오기<input type="file" id="importModel" accept=".json" hidden></label>
+        <a class="btn ghost" href="../s2/index.html">2회차 실험실로</a><a class="btn ghost" href="../s3/judge.html">3회차 판단 설계실로</a>
+      </div>
+    </div>
+    <div class="card">
+      <h2>통합 설계도 — 감지 → 판단 → 행동</h2>
+      <p class="muted">화살표 위의 글자는 「무엇이 전달되는가」예요. 활동지에 옮겨 그려요.</p>
+      <svg class="blueprint" id="blueprint" viewBox="0 0 900 360" width="100%" role="img" aria-label="통합 설계도"></svg>
+    </div>
+  </section>
+
+  <section data-panel="bugs">
+    <div class="grid c2">
+      <div class="card">
+        <h2>② AI가 짠 코드에 숨은 버그 3개 찾기</h2>
+        <p class="muted">어떤 AI에게 아래 <b>명세</b>를 주고 코드를 짜 달라고 했어요. 그런데 버그가 <b>3개</b> 숨어 있대요! 테스트로 찾아낸 뒤, 버그가 있는 <b>줄을 눌러</b> 표시해요.</p>
+        <div class="hint" id="specBox"></div>
+        <div class="codebox" id="bugCode" style="margin-top:10px"></div>
+        <div class="row" style="margin-top:8px"><button id="checkBugs" style="background:var(--s4)">🔎 표시한 줄 확인</button><span id="bugResult"></span></div>
+        <div id="fixBox" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h3>🧪 테스트로 버그 잡기</h3>
+        <p class="muted">입력을 넣고 「AI 코드」와 「명세대로라면」을 비교해요. 다르면 버그가 있다는 뜻!</p>
+        <div style="overflow:auto"><table class="t tests"><thead><tr><th>감지</th><th>확신도</th><th>연속</th><th>마지막 알림 뒤(초)</th><th>AI 코드</th><th>명세대로라면</th><th></th></tr></thead><tbody id="bugTests"></tbody></table></div>
+        <div class="row" style="margin-top:8px"><button class="ghost" id="addBugTest">＋ 테스트 추가</button><button id="runBugTests" style="background:var(--s4)">▶ 모두 실행</button></div>
+        <h3 style="margin-top:14px">📝 버그 찾기 기록</h3>
+        <div id="bugNotes"></div>
+        <h3 style="margin-top:14px">✍ 우리 팀 명세서</h3>
+        <div class="field"><label for="spWhat">무엇을</label><input type="text" id="spWhat" maxlength="80"></div>
+        <div class="field"><label for="spWhen">언제</label><input type="text" id="spWhen" maxlength="80"></div>
+        <div class="field"><label for="spHow">어떻게</label><input type="text" id="spHow" maxlength="80"></div>
+        <div class="field"><label for="spNot">하면 안 되는 것</label><input type="text" id="spNot" maxlength="80"></div>
+        <button id="saveSpec">저장</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="rules">
+    <div class="card">
+      <h2>③ 규칙 조립 — 3회차 판단 설계서가 여기로 왔어요</h2>
+      <div class="grid c2">
+        <div>
+          <div class="field"><label for="thr">🤔 확신도 문턱: <b id="thrVal"></b>% — 이보다 낮으면 「확신이 없을 때」 행동</label><input type="range" id="thr" min="0" max="95" step="5"></div>
+          <div class="row"><label style="min-width:110px">확신이 없을 때</label><select id="unsureTool" style="width:auto"></select><input type="text" id="unsureMsg" maxlength="60" placeholder="메시지" style="flex:1"></div>
+          <div class="row" style="margin-top:6px"><label style="min-width:110px">그 밖의 경우</label><select id="otherTool" style="width:auto"></select><input type="text" id="otherMsg" maxlength="60" placeholder="메시지(선택)" style="flex:1"></div>
+          <div class="field" style="margin-top:10px"><label for="cooldown">⏲ 같은 행동을 다시 하기 전 쉬는 시간: <b id="cdVal"></b>초 (알림이 끝없이 울리지 않게!)</label><input type="range" id="cooldown" min="0" max="60" step="5"></div>
+        </div>
+        <div class="hint">💡 <b>그리고·또는 만들기</b><br>· <b>그리고</b>: 한 규칙 안의 조건(감지 결과, 확신도, 연속 횟수)은 모두 맞아야 해요.<br>· <b>또는</b>: 같은 행동을 하는 규칙을 두 줄 만들면 둘 중 하나만 맞아도 돼요.<br>· 위에 있는 규칙이 먼저! 순서를 ▲로 바꿔 봐요.<br>· ⑤ 코드 보기에서 규칙이 코드로 어떻게 바뀌는지 확인해요.</div>
+      </div>
+      <div class="rule muted" style="background:#f6f8fc"><span>#</span><span>감지 결과가</span><span>확신도 ≥</span><span>연속 횟수 ≥</span><span>도구(행동)</span><span>메시지</span><span></span></div>
+      <div id="ruleList"></div>
+      <div class="row"><button id="addRule">＋ 규칙 추가</button><span class="muted">바꾼 내용은 바로 저장되고 3회차 설계실에도 반영돼요.</span></div>
+    </div>
+  </section>
+
+  <section data-panel="run">
+    <div class="card">
+      <div class="stage">
+        <div>
+          <div class="seg" id="srcSeg" style="margin-bottom:8px"><button data-src="cam">📷 웹캠</button><button data-src="pad">✏️ 그림판</button><button data-src="manual">🎚 직접 입력</button></div>
+          <div class="cam" id="camBox"><video id="video" autoplay playsinline muted></video><canvas class="pad" id="pad" width="280" height="280" hidden></canvas></div>
+          <div class="manual" id="manualBox" hidden>
+            <div class="field"><label for="mCls">감지 결과</label><select id="mCls"></select></div>
+            <div class="field"><label for="mConf">확신도 <b id="mConfVal"></b>%</label><input type="range" id="mConf" min="0" max="100" step="1" value="85"></div>
+            <p class="muted">카메라 없이 감지 결과를 직접 넣어 시험해요. 에이전트는 0.5초마다 이 값을 「감지」해요.</p>
+          </div>
+          <div class="row" id="padTools" hidden style="margin-top:6px"><button class="ghost small" data-ink="#111">검정</button><button class="ghost small" data-ink="#888">회색</button><button class="ghost small" data-ink="#2f5bea">파랑</button><button class="ghost small" data-ink="#e8590c">주황</button><button class="ghost small padClear">지우기</button></div>
+          <p class="muted" id="camMsg" style="font-size:0.88rem"></p>
+        </div>
+        <div>
+          <div class="row" style="margin-bottom:10px"><button id="runBtn" style="background:var(--s4)">▶ 에이전트 켜기</button><label class="row" style="gap:4px"><input type="checkbox" id="useVoice" style="width:auto"> 💬 음성</label><label class="row" style="gap:4px"><input type="checkbox" id="useSound" style="width:auto" checked> 🔊 소리</label>
+            <span class="spacer" style="flex:1"></span><button class="ghost" id="mbBtn">🔌 마이크로비트 연결</button><span class="muted" id="mbState"></span></div>
+          <div class="pipe">
+            <div class="st"><h4>👀 감지</h4><div id="pSense" class="muted">꺼짐</div></div><div class="arrow">→</div>
+            <div class="st"><h4>🧠 판단</h4><div id="pJudge" class="muted">-</div></div><div class="arrow">→</div>
+            <div class="st"><h4>🦾 행동</h4><div id="pAct" class="muted">-</div></div>
+          </div>
+          <div id="banner"></div>
+          <h3 style="margin-top:14px">📜 행동 기록 <button class="ghost small" id="clearLog">지우기</button></h3>
+          <div style="max-height:240px;overflow:auto"><table class="t"><thead><tr><th>시각</th><th>감지</th><th>확신도</th><th>연속</th><th>행동</th><th>까닭</th></tr></thead><tbody id="actLog"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="code">
+    <div class="grid c2">
+      <div class="card">
+        <h2>⑤ 우리 규칙이 바뀐 코드</h2>
+        <p class="muted">③에서 규칙을 바꾸면 이 코드도 바뀌어요. <b>&&</b>는 「그리고」, <b>||</b>는 「또는」이에요.</p>
+        <pre class="code" id="genCode"></pre>
+      </div>
+      <div class="card">
+        <h3>🔌 (심화) 마이크로비트 받는 쪽 코드 — MakeCode 자바스크립트</h3>
+        <p class="muted">MakeCode(makecode.microbit.org)의 JavaScript 탭에 붙여 넣고 마이크로비트에 내려받아요. 조립실이 행동 이름(alert, sound, human…)을 한 줄씩 보내요.</p>
+        <pre class="code" id="mbCode"></pre>
+        <button class="ghost small" id="copyMb">📋 복사</button>
+        <p class="hint" style="margin-top:8px">마이크로비트 연결은 <b>크롬·엣지</b>에서만 돼요. 연결이 안 되면 화면·소리 행동으로 충분해요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="test">
+    <div class="card">
+      <h2>⑥ 테스트 기록 — 정상 · 경계 · 예외</h2>
+      <p class="muted"><b>정상</b>: 보통 상황 / <b>경계</b>: 확신도가 문턱 바로 근처 / <b>예외</b>: 아무것도 안 보이거나 두 가지가 함께 보일 때. 실패한 테스트도 지우지 말고 남겨요(5회차 모델 카드에 써요).</p>
+      <div style="overflow:auto"><table class="t tests"><thead><tr><th>종류</th><th>상황</th><th>감지</th><th>확신도</th><th>연속</th><th>예상 행동</th><th>실제 행동</th><th>통과</th><th>고친 점</th><th></th></tr></thead><tbody id="testBody"></tbody></table></div>
+      <div class="row" style="margin-top:8px"><button id="runTests" style="background:var(--s4)">▶ 규칙으로 모두 시험</button><button class="ghost" id="addTest">＋ 테스트 추가</button><span id="testSum"></span></div>
+    </div>
+    <div class="card">
+      <h3>💾 프로토타입 버전</h3>
+      <div class="row"><input type="text" id="verNote" maxlength="80" placeholder="이 버전에서 바뀐 점 (예: 연속 2번일 때만 알림)" style="flex:1"><button id="saveVer">현재 상태를 새 버전으로 저장</button></div>
+      <div id="verBox" style="margin-top:10px"></div>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js"></script>
+<script src="../assets/knn.js"></script>
+<script src="../assets/judge.js"></script>
+<script src="../assets/source.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

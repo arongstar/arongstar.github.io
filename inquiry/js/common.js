@@ -93,10 +93,47 @@
     saveSettings({ currentId: unit.id });
     return unit;
   }
+  /* 지운 단원은 이 기기의 「최근에 지운 단원」에 10개까지 남겨 두었다가 되살릴 수 있어요 */
+  const KEY_TRASH = 'ci.trash.v1', TRASH_MAX = 10;
+  function loadTrash() {
+    try { const a = JSON.parse(localStorage.getItem(KEY_TRASH) || '[]'); return Array.isArray(a) ? a.filter((t) => t && t.unit) : []; }
+    catch { return []; }
+  }
+  function saveTrash(list) { try { localStorage.setItem(KEY_TRASH, JSON.stringify(list.slice(0, TRASH_MAX))); } catch { /* 공간이 모자라면 휴지통은 건너뛰어요 */ } }
   function deleteUnit(id) {
-    saveUnits(loadUnits().filter((u) => u.id !== id));
-    typed.dropSlot(id); // 이 단원으로 직접 입력한 게시물·활동지 글도 함께 지워요
+    const u = getUnit(id);
+    if (u) saveTrash([{ unit: u, typed: typed.ofSlot(id), deletedAt: Date.now() }, ...loadTrash().filter((t) => t.unit.id !== id)]);
+    saveUnits(loadUnits().filter((x) => x.id !== id));
+    typed.dropSlot(id); // 이 단원으로 직접 입력한 게시물·활동지 글도 함께 (휴지통에 같이 남아요)
     if (settings().currentId === id) saveSettings({ currentId: null });
+  }
+  function restoreUnit(id) {
+    const trash = loadTrash();
+    const t = trash.find((x) => x.unit.id === id);
+    if (!t) return null;
+    const u = normalizeUnit(t.unit);
+    const list = loadUnits();
+    if (list.some((x) => x.id === u.id)) u.id = uid('u');
+    u.updatedAt = Date.now();
+    list.unshift(u); saveUnits(list);
+    if (t.typed) typed.putSlot(u.id, t.typed);
+    saveTrash(trash.filter((x) => x !== t));
+    return u;
+  }
+  function emptyTrash() { try { localStorage.removeItem(KEY_TRASH); } catch {} }
+  /* 사본: 같은 내용으로 새 단원 하나 더 (직접 입력한 글도 함께) */
+  function duplicateUnit(id) {
+    const src = getUnit(id);
+    if (!src) return null;
+    const u = normalizeUnit(JSON.parse(JSON.stringify(src)));
+    u.id = uid('u'); u.createdAt = u.updatedAt = Date.now(); u.example = false;
+    u.title = (src.title || '제목 없는 단원') + ' (사본)';
+    const list = loadUnits();
+    const at = list.findIndex((x) => x.id === id);
+    list.splice(at < 0 ? 0 : at, 0, u); saveUnits(list);
+    const t = typed.ofSlot(id);
+    if (t) typed.putSlot(u.id, t);
+    return u;
   }
 
   /* ── 직접 입력한 글 (교실 꾸미기 = 'print', 활동지 = 'sheets') ──
@@ -199,6 +236,88 @@
     return { units: n, free };
   }
 
+  /* ── 링크로 나누기: 단원을 주소(# 뒤)에 담아요. 서버로 가지 않아요(# 뒤는 서버에 전달되지 않음) ── */
+  const b64u = {
+    enc(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+    dec(str) { const s = atob(String(str).replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; },
+  };
+  async function pipeBytes(bytes, stream) {
+    const out = new Blob([bytes]).stream().pipeThrough(stream);
+    return new Uint8Array(await new Response(out).arrayBuffer());
+  }
+  const canZip = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+  /* 'z' + 압축 또는 'p' + 그냥 글자 */
+  async function encodeShare(unit, withTyped) {
+    const u = Object.assign({}, unit); delete u.typed; delete u.example;
+    const payload = { app: 'concept-inquiry', v: 1, unit: u };
+    if (withTyped) { const t = typed.ofSlot(unit.id); if (t) payload.typed = t; }
+    const raw = new TextEncoder().encode(JSON.stringify(payload));
+    if (canZip()) { try { return 'z' + b64u.enc(await pipeBytes(raw, new CompressionStream('deflate-raw'))); } catch { /* 아래로 */ } }
+    return 'p' + b64u.enc(raw);
+  }
+  async function decodeShare(code) {
+    const c = String(code || '').trim();
+    const kind = c[0], body = c.slice(1);
+    let bytes = b64u.dec(body);
+    if (kind === 'z') {
+      if (!canZip()) throw new Error('이 브라우저는 압축된 링크를 열 수 없어요. 크롬·엣지·웨일 최신판으로 열어 주세요.');
+      bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+    } else if (kind !== 'p') throw new Error('링크 모양이 아니에요.');
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    if (!isObj(data) || data.app !== 'concept-inquiry' || !isObj(data.unit)) throw new Error('개념 탐구 단원 링크가 아니에요.');
+    return data;
+  }
+  async function shareLink(unit, withTyped) {
+    const url = new URL('index.html', location.href);
+    url.search = ''; url.hash = 'share=' + (await encodeShare(unit, withTyped));
+    return url.href;
+  }
+  /* 받은 링크 → 내 단원으로 (같은 id 가 있으면 새 id) */
+  function importShared(data) {
+    const u = Object.assign({}, data.unit);
+    if (isObj(data.typed)) u.typed = data.typed;
+    return importUnitsFromText(JSON.stringify({ units: [u] }));
+  }
+  /* 「🔗 링크로 나누기」 대화상자 (처음 화면·단원 설계 도우미 공용) */
+  function openShareDialog(unit) {
+    let dlg = document.getElementById('share-dlg');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'share-dlg'; dlg.setAttribute('aria-labelledby', 'share-title');
+      dlg.innerHTML = `
+        <div class="dlg-head"><h2 id="share-title">🔗 링크로 나누기</h2><span class="spacer"></span><button class="btn ghost sm" type="button" data-close>닫기</button></div>
+        <div class="dlg-body">
+          <p class="small" id="share-what"></p>
+          <label class="small" style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="share-typed"> 게시물·활동지에 직접 입력한 글도 함께 담기</label>
+          <label for="share-url" style="margin-top:10px">나눌 링크</label>
+          <textarea id="share-url" rows="4" readonly style="font-size:.8rem;word-break:break-all"></textarea>
+          <p class="tiny muted" id="share-len" style="margin-top:4px"></p>
+          <div class="note small" style="margin-top:10px">🔒 링크를 받은 사람은 누구나 이 단원 내용을 볼 수 있어요. 학생 이름·번호·평가 기록이 들어 있지 않은지 확인해 주세요. 내용은 링크 안에만 담기고 어떤 서버에도 저장되지 않아요.</div>
+        </div>
+        <div class="dlg-foot"><button class="btn star" type="button" id="share-copy">📋 링크 복사하기</button></div>`;
+      document.body.appendChild(dlg);
+      dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    }
+    const box = dlg.querySelector('#share-typed'), out = dlg.querySelector('#share-url'), len = dlg.querySelector('#share-len');
+    const hasTyped = !!typed.ofSlot(unit.id);
+    box.checked = false; box.disabled = !hasTyped;
+    box.parentElement.title = hasTyped ? '' : '이 단원에 직접 입력한 글이 아직 없어요.';
+    dlg.querySelector('#share-what').innerHTML = `「${esc(unit.title || '제목 없는 단원')}」 단원 설계를 링크 하나에 담아요. 받은 선생님이 링크를 열면 <b>「내 단원으로 가져오기」</b> 를 눌러 자기 컴퓨터에 저장할 수 있어요.`;
+    const make = async () => {
+      out.value = '링크 만드는 중…';
+      const href = await shareLink(unit, box.checked);
+      out.value = href;
+      len.textContent = `링크 길이 ${href.length.toLocaleString()}자` + (href.length > 6000 ? ' — 길어서 메신저에 따라 잘릴 수 있어요. 잘리면 「파일로 내보내기」를 써 주세요.' : '');
+      return href;
+    };
+    box.onchange = make;
+    dlg.querySelector('#share-copy').onclick = async () => { const href = out.value.startsWith('http') ? out.value : await make(); toast((await copyText(href)) ? '링크를 복사했어요. 메신저나 메일에 붙여 넣으세요.' : '복사가 안 됐어요. 링크 칸을 눌러 직접 복사해 주세요.'); };
+    out.onfocus = () => out.select();
+    make();
+    dlg.showModal();
+  }
+
   /* ── 교육과정 데이터(있으면) ── */
   function curriculum() {
     const C = window.CURRICULUM;
@@ -296,5 +415,5 @@
   }
   document.addEventListener('DOMContentLoaded', () => { renderTopbar(); renderFooter(); });
 
-  window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, currentUnit, typed, download, exportUnits, importUnitsFromText, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
+  window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, restoreUnit, loadTrash, emptyTrash, duplicateUnit, currentUnit, typed, download, exportUnits, importUnitsFromText, encodeShare, decodeShare, shareLink, importShared, openShareDialog, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
 })();

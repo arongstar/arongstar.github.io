@@ -599,11 +599,12 @@
             <a class="btn" href="board.html?unit=${id}">🖐️ 칠판 인터랙티브 자료 열기</a>
           </div>
           <h3 style="margin-top:18px">💾 저장·옮기기</h3>
-          <div class="row"><button class="btn" type="button" id="exp">⬇️ 이 단원 파일로 내보내기(JSON)</button></div>
-          <p class="tiny muted" style="margin-top:6px">다른 컴퓨터로 옮기거나 동료와 나눌 때 써요. 받은 파일은 <a href="index.html#units">처음 화면</a>에서 「가져오기」로 열어요.</p>
+          <div class="row"><button class="btn" type="button" id="share">🔗 링크로 나누기</button><button class="btn" type="button" id="exp">⬇️ 이 단원 파일로 내보내기(JSON)</button></div>
+          <p class="tiny muted" style="margin-top:6px">🔗 링크는 메신저로 동료에게 보낼 때, ⬇️ 파일은 다른 컴퓨터로 옮기거나 보관할 때 좋아요. 받은 파일은 <a href="index.html#units">처음 화면</a>에서 「가져오기」로 열어요.</p>
         </div>
       </div>` + foot();
     $('#exp', p).addEventListener('click', () => exportUnits([unit], unit.title || '단원'));
+    $('#share', p).addEventListener('click', () => window.CI.openShareDialog(unit));
   }
 
   const RENDER = { info: rInfo, standards: rStandards, ideas: rIdeas, keywords: rKeywords, lens: rLens, gens: rGens, questions: rQuestions, kud: rKud, grasps: rGrasps, lessons: rLessons, summary: rSummary };

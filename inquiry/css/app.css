@@ -157,6 +157,9 @@ dialog::backdrop { background: rgba(20,24,56,.45); }
 .unit-row .title { font-weight: 800; font-size: 1.05rem; }
 .unit-row .meta { color: var(--ink-faint); font-size: .85rem; }
 .unit-row .grow { flex: 1; min-width: 200px; }
+details.trash { margin-top: 12px; border: 1.5px dashed var(--hair-strong); border-radius: 14px; padding: 10px 14px; }
+details.trash summary { cursor: pointer; font-weight: 800; color: var(--ink-soft); }
+details.trash .unit-list { margin-top: 8px; }
 .empty { text-align: center; color: var(--ink-faint); padding: 26px; border: 1.5px dashed var(--hair-strong); border-radius: 14px; }
 .section { margin-top: 34px; }
 .section > h2 { display: flex; align-items: center; gap: 8px; }

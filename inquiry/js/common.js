@@ -34,6 +34,11 @@
     try { localStorage.setItem(KEY_SET, JSON.stringify(s)); } catch {}
     return s;
   }
+  /* 우리 학년 반 목록 (도움말·진도표·칠판·인쇄실 요청서가 함께 써요). 반 이름만, 사람 이름은 넣지 않아요 */
+  function gradeClasses() {
+    const c = settings().classes;
+    return Array.isArray(c) ? c.map((x) => String(x || '').replace(/[#<>]/g, '').trim().slice(0, 12)).filter(Boolean).slice(0, 20) : [];
+  }
   /* 용어: gg = 경기도식(핵심 문장·핵심 질문), gen = 일반(일반화·단원 질문) */
   function T(key) {
     const gg = settings().term !== 'gen';
@@ -73,6 +78,7 @@
     out.lessons = Object.assign({ total: '', phases: {} }, (u && u.lessons) || {});
     ['standards', 'coreIdeas', 'know', 'doSkills', 'values', 'keywords', 'gens', 'questions', 'learner'].forEach((k) => { if (!Array.isArray(out[k])) out[k] = []; });
     if (!out.id) out.id = uid('u');
+    if (!out.originId) out.originId = out.id; // 단원 번호: 주고받아도 그대로라서 「같은 단원의 새 판」을 알아봐요
     return out;
   }
   function loadUnits() {
@@ -113,7 +119,7 @@
     if (!t) return null;
     const u = normalizeUnit(t.unit);
     const list = loadUnits();
-    if (list.some((x) => x.id === u.id)) u.id = uid('u');
+    if (list.some((x) => x.id === u.id)) { u.id = uid('u'); if (t.why === 'replaced') u.title = (u.title || '제목 없는 단원') + ' (이전 판)'; }
     u.updatedAt = Date.now();
     list.unshift(u); saveUnits(list);
     if (t.typed) typed.putSlot(u.id, t.typed);
@@ -126,7 +132,7 @@
     const src = getUnit(id);
     if (!src) return null;
     const u = normalizeUnit(JSON.parse(JSON.stringify(src)));
-    u.id = uid('u'); u.createdAt = u.updatedAt = Date.now(); u.example = false;
+    u.id = uid('u'); u.originId = u.id; u.createdAt = u.updatedAt = Date.now(); u.example = false;
     u.title = (src.title || '제목 없는 단원') + ' (사본)';
     const list = loadUnits();
     const at = list.findIndex((x) => x.id === id);
@@ -209,31 +215,98 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   /* withFree = 「단원 없이」 직접 입력한 글도 함께 (모두 내보내기) */
-  function exportUnits(units, name, withFree) {
-    const list = units.map((u) => { const t = typed.ofSlot(u.id); return t ? Object.assign({}, u, { typed: t }) : u; });
+  /* from = 받는 분께 보일 「보낸 곳」(예: 4학년 3반). 사람 이름은 넣지 않아요 */
+  function exportUnits(units, name, withFree, from, noTyped) {
+    const list = units.map((u) => { const t = noTyped ? null : typed.ofSlot(u.id); const o = Object.assign({}, u); delete o.example; if (t) o.typed = t; return o; });
     const payload = { app: 'concept-inquiry', version: 1, exportedAt: new Date().toISOString(), units: list };
+    if (from) payload.from = String(from).slice(0, 30);
     if (withFree) { const f = typed.ofSlot(FREE); if (f) payload.typedFree = f; }
     const safe = (name || 'units').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
     download(`개념탐구_${safe}.json`, JSON.stringify(payload, null, 2));
   }
-  function importUnitsFromText(text) {
-    const data = JSON.parse(text);
-    const arr = Array.isArray(data) ? data : Array.isArray(data.units) ? data.units : data && data.title !== undefined ? [data] : null;
+  /* ── 같은 단원의 두 판 견주기: 바뀐 곳 이름 목록 (예: ['핵심 문장 1곳', '루브릭 2칸']) ── */
+  const J = (v) => JSON.stringify(v == null ? '' : v);
+  const txt = (s) => String(s == null ? '' : s).trim();
+  function countChanged(a, b) { // 두 목록에서 서로 없는 것 = 바뀐 곳 수 (바꾼 것 1개는 1곳)
+    const A = a.map(J), B = b.map(J);
+    const add = B.filter((x) => !A.includes(x)).length, del = A.filter((x) => !B.includes(x)).length;
+    return Math.max(add, del);
+  }
+  function unitDiff(a, b, ta, tb) {
+    a = normalizeUnit(JSON.parse(JSON.stringify(a))); b = normalizeUnit(JSON.parse(JSON.stringify(b)));
+    const out = [];
+    const same = (keys) => keys.every((k) => J(a[k]) === J(b[k]));
+    if (!same(['title', 'grade', 'subjects', 'hours', 'period', 'theme', 'themeNote', 'note', 'learner'])) out.push('단원 정보');
+    if (J(a.standards.map((s) => [s.code, txt(s.text)])) !== J(b.standards.map((s) => [s.code, txt(s.text)]))) out.push('성취기준');
+    if (!same(['coreIdeas', 'know', 'doSkills', 'values'])) out.push('핵심 아이디어·내용 요소');
+    if (!same(['keywords'])) out.push(T('keyword'));
+    if (!same(['lens', 'lensQuestion'])) out.push(T('lensShort'));
+    if (txt(a.unitQuestion) !== txt(b.unitQuestion)) out.push(T('unitQ'));
+    const g = countChanged(a.gens.map((x) => txt(x.text)).filter(Boolean), b.gens.map((x) => txt(x.text)).filter(Boolean));
+    if (g) out.push(`${T('gen')} ${g}곳`);
+    const q = countChanged(a.questions.map((x) => [x.type, txt(x.text)]).filter((x) => x[1]), b.questions.map((x) => [x.type, txt(x.text)]).filter((x) => x[1]));
+    if (q) out.push(`탐구 질문 ${q}개`);
+    if (J(a.kud) !== J(b.kud)) out.push('KUD');
+    const ga = a.grasps, gb = b.grasps;
+    if (['goal', 'role', 'audience', 'situation', 'product', 'standards'].some((k) => txt(ga[k]) !== txt(gb[k]))) out.push('GRASPS');
+    const cells = (gg) => { const m = {}; (gg.rubric || []).forEach((r, i) => { m[i + ':n'] = txt(r.name); (r.cells || []).forEach((c, j) => { m[i + ':' + j] = txt(c); }); }); return m; };
+    const ca = cells(ga), cb = cells(gb);
+    const rc = new Set([...Object.keys(ca), ...Object.keys(cb)].filter((k) => (ca[k] || '') !== (cb[k] || ''))).size + (J(ga.levels) !== J(gb.levels) ? 1 : 0);
+    if (rc) out.push(`루브릭 ${rc}칸`);
+    if (J(a.lessons) !== J(b.lessons)) out.push('차시 흐름');
+    if (tb && J(ta || null) !== J(tb)) out.push('직접 입력한 게시물·활동지 글');
+    return out;
+  }
+  /* 가져오기 계획: 파일(또는 링크) 속 단원마다 「내 단원 가운데 같은 단원 번호」를 찾아 둬요 */
+  function planImport(text) {
+    const data = typeof text === 'string' ? JSON.parse(text) : text;
+    const arr = Array.isArray(data) ? data : data && Array.isArray(data.units) ? data.units : data && data.title !== undefined ? [data] : null;
     if (!arr) throw new Error('단원 파일 모양이 아니에요.');
     const list = loadUnits();
-    let n = 0;
-    arr.forEach((raw) => {
-      const t = isObj(raw) ? raw.typed : null;
-      const u = normalizeUnit(raw);
-      delete u.typed; // 직접 입력한 글은 단원과 따로 저장해요
-      if (list.some((x) => x.id === u.id)) u.id = uid('u');
-      u.example = false;
-      list.unshift(u); n++;
-      if (t) typed.putSlot(u.id, t);
+    const items = arr.filter(isObj).map((raw) => {
+      const t = isObj(raw.typed) ? raw.typed : null;
+      const unit = normalizeUnit(JSON.parse(JSON.stringify(raw)));
+      delete unit.typed; delete unit.example; // 직접 입력한 글은 단원과 따로 저장해요
+      const match = list.find((x) => x.originId === unit.originId) || null;
+      const diff = match ? unitDiff(match, unit, typed.ofSlot(match.id), t) : [];
+      return { unit, typed: t, match, diff, same: !!match && !diff.length, newer: match ? ((+unit.updatedAt || 0) > (+match.updatedAt || 0) ? 'in' : (+unit.updatedAt || 0) < (+match.updatedAt || 0) ? 'mine' : '') : '' };
     });
-    saveUnits(list);
-    const free = !Array.isArray(data) && isObj(data.typedFree) ? typed.putSlot(FREE, data.typedFree, true) : 0;
-    return { units: n, free };
+    return { from: !Array.isArray(data) && data && data.from ? String(data.from).slice(0, 30) : '', exportedAt: (data && data.exportedAt) || '', items, free: !Array.isArray(data) && data && isObj(data.typedFree) ? data.typedFree : null };
+  }
+  /* choices[i] = 'new'(그냥 더하기) | 'replace'(새 판으로 바꾸기) | 'copy'(사본으로 받기) | 'skip'(건너뛰기) */
+  function applyImport(plan, choices) {
+    const list = loadUnits();
+    const r = { units: 0, added: 0, replaced: 0, copied: 0, skipped: 0, free: 0, firstId: null };
+    const fresh = [];
+    plan.items.forEach((it, i) => {
+      const c = (choices && choices[i]) || (it.match ? 'copy' : 'new');
+      if (c === 'skip') { r.skipped++; return; }
+      const u = normalizeUnit(JSON.parse(JSON.stringify(it.unit)));
+      u.example = false;
+      if (c === 'replace' && it.match) {
+        const at = list.findIndex((x) => x.id === it.match.id);
+        if (at >= 0) {
+          const old = list[at];
+          saveTrash([{ unit: old, typed: typed.ofSlot(old.id), deletedAt: Date.now(), why: 'replaced' }, ...loadTrash().filter((t) => t.unit.id !== old.id)]);
+          u.id = old.id; u.originId = old.originId; u.updatedAt = Date.now();
+          list[at] = u;
+          if (it.typed) { typed.dropSlot(u.id); typed.putSlot(u.id, it.typed); }
+          r.replaced++; r.units++; if (!r.firstId) r.firstId = u.id;
+          return;
+        }
+      }
+      if (c === 'copy') { u.id = uid('u'); u.originId = u.id; u.title = (u.title || '제목 없는 단원') + ' (받은 판)'; r.copied++; }
+      else { if (list.some((x) => x.id === u.id) || fresh.some((x) => x.id === u.id)) u.id = uid('u'); r.added++; }
+      fresh.push(u); r.units++; if (!r.firstId) r.firstId = u.id;
+      if (it.typed) typed.putSlot(u.id, it.typed);
+    });
+    saveUnits([...fresh, ...list]); // 파일 속 차례 그대로 맨 위에
+    if (plan.free) r.free = typed.putSlot(FREE, plan.free, true);
+    return r;
+  }
+  function importUnitsFromText(text) {
+    const plan = planImport(text);
+    return applyImport(plan, plan.items.map(() => 'new'));
   }
 
   /* ── 링크로 나누기: 단원을 주소(# 뒤)에 담아요. 서버로 가지 않아요(# 뒤는 서버에 전달되지 않음) ── */
@@ -420,5 +493,5 @@
     window.addEventListener('load', () => { navigator.serviceWorker.register(swURL).catch(() => {}); });
   }
 
-  window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, restoreUnit, loadTrash, emptyTrash, duplicateUnit, currentUnit, typed, download, exportUnits, importUnitsFromText, encodeShare, decodeShare, shareLink, importShared, openShareDialog, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
+  window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, restoreUnit, loadTrash, emptyTrash, duplicateUnit, currentUnit, typed, download, exportUnits, importUnitsFromText, unitDiff, planImport, applyImport, gradeClasses, encodeShare, decodeShare, shareLink, importShared, openShareDialog, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
 })();

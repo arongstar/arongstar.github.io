@@ -520,6 +520,6 @@
 
   window.CI_EXAMPLES = {
     list: () => RAW.map((r, i) => Object.assign(build(r), { blurb: RAW[i].blurb })),
-    make: (i) => { const u = build(RAW[i]); u.id = uid('u'); u.createdAt = u.updatedAt = Date.now(); return u; },
+    make: (i) => { const u = build(RAW[i]); u.id = uid('u'); u.originId = u.id; u.createdAt = u.updatedAt = Date.now(); return u; },
   };
 })();

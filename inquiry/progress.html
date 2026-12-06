@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반별 진도표 · 개념 탐구 공방</title>
+<meta name="description" content="우리 학년 반을 한 번 정해 두고, 단원마다 반별로 몇 차시까지 했는지 눌러서 표시해요. 반마다 다음 차시 약안과 칠판 자료로 바로 가요.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  @page { size: A4 landscape; margin: 9mm 10mm; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-bottom: 12px; }
+  .ctrl label { display: grid; gap: 4px; font-size: .85rem; font-weight: 700; }
+  .ctrl select { width: auto; max-width: 320px; }
+  .cls-set { margin-bottom: 14px; }
+  .cls-set summary { font-weight: 800; cursor: pointer; }
+  .cls-set .row { align-items: end; }
+  .cls-set input#cls-names { min-width: min(520px, 80vw); }
+  .prog { background: #fff; border: 1.5px solid var(--hair-strong); border-radius: 10px; padding: 8mm; color: #141838; }
+  .prog h1 { font-size: 15pt; margin: 0 0 1mm; }
+  .prog .sub { font-size: 9.5pt; color: #6e7391; margin: 0 0 3mm; }
+  .pg-scroll { overflow-x: auto; }
+  .pg { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+  .pg th, .pg td { border: 1px solid #9ea3c0; padding: 0; text-align: center; }
+  .pg thead th { padding: 1.2mm 1mm; font-weight: 800; background: #f1f0fa; }
+  .pg thead th.ph { color: #fff; font-size: 9pt; }
+  .pg th.cn { text-align: left; padding: 1mm 2.5mm; white-space: nowrap; background: #fafaff; min-width: 16mm; }
+  .pg td.cell { min-width: 9mm; height: 9.5mm; }
+  .pg td.cell button { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 100%; min-height: 36px; cursor: pointer; font-weight: 800; line-height: 1.05; }
+  .pg td.cell button:focus-visible { outline: 3px solid #ffc83d; outline-offset: -3px; }
+  .pg td.cell.done button { background: var(--phc, #dfe6ff); }
+  .pg td.cell button small { display: block; font-size: 7pt; font-weight: 600; color: #4f5573; }
+  .pg td.cell.next button { box-shadow: inset 0 0 0 2px #ffc83d; }
+  .pg td.nx { text-align: left; padding: 1mm 2.5mm; white-space: nowrap; font-size: 9pt; }
+  .pg td.nx a { margin-right: 4px; }
+  .pg tfoot td { font-size: 8.5pt; color: #6e7391; padding: 1mm; }
+  .prog .foot { font-size: 7.6pt; color: #6e7391; text-align: center; margin: 3mm 0 0; }
+  @media print { .prog { border: 0; padding: 0; border-radius: 0; } .pg td.nx a { display: none; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<header class="topbar no-print" data-page="unit"></header>
+<main id="main" class="wrap">
+  <div class="row no-print" style="margin-bottom:10px">
+    <h1 style="margin:0;flex:1;min-width:220px">🏫 반별 진도표</h1>
+    <a class="btn" id="req-link" href="request.html">🖨️ 인쇄실 요청서</a>
+    <button class="btn primary" type="button" onclick="window.print()">🖨️ 인쇄 (A4 가로)</button>
+  </div>
+  <details class="card cls-set no-print" id="cls-set">
+    <summary>🏫 우리 학년 반 정하기 <span class="small muted" id="cls-now"></span></summary>
+    <p class="small" style="margin:8px 0">한 번 정해 두면 <b>모든 단원</b>의 진도표·칠판 자료 「반」 목록·인쇄실 요청서가 함께 써요. 반 이름만 적고, 학생·선생님 이름은 쓰지 않아요.</p>
+    <div class="row">
+      <label>반 수 <select id="cls-count" style="width:auto"></select></label>
+      <button class="btn sm" type="button" id="cls-fill">1반부터 채우기</button>
+    </div>
+    <label for="cls-names" style="margin-top:10px">반 이름 <span class="tiny muted">(쉼표로 나눠요 · 예: 1반, 2반, 3반 또는 4-1, 4-2)</span></label>
+    <div class="row"><input id="cls-names" maxlength="300"><button class="btn primary sm" type="button" id="cls-save">저장</button></div>
+  </details>
+  <div class="ctrl no-print">
+    <label>단원 <select id="unit-sel"></select></label>
+    <a class="btn sm ghost" id="edit-link" href="unit.html">✏️ 차시 흐름 고치기</a>
+  </div>
+  <p class="no-print small muted" style="margin-bottom:12px">칸을 누르면 <b>그 차시까지 했어요</b>로 표시돼요(한 번 더 누르면 하나 앞으로 되돌려요). 날짜는 누른 날로 남아요. 노란 테두리 칸이 그 반의 다음 차시예요. 기록은 이 기기에만 저장돼요.</p>
+  <article class="prog" id="prog"></article>
+</main>
+<footer class="site no-print"></footer>
+<script src="data/curriculum.js" onerror="window.CURRICULUM_MISSING=true"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/progress.js"></script>
+</body>
+</html>

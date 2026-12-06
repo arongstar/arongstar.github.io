@@ -157,6 +157,18 @@ dialog::backdrop { background: rgba(20,24,56,.45); }
 .unit-row .title { font-weight: 800; font-size: 1.05rem; }
 .unit-row .meta { color: var(--ink-faint); font-size: .85rem; }
 .unit-row .grow { flex: 1; min-width: 200px; }
+/* 📦 학년 꾸러미 · 받은 단원 살펴보기 */
+.bd-list { display: grid; gap: 6px; max-height: 38vh; overflow: auto; padding: 2px; }
+.bd-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border: 1.5px solid var(--hair-strong); border-radius: 12px; font-weight: 400; cursor: pointer; margin: 0; }
+.bd-item input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.bd-item:has(input:checked) { border-color: var(--ink); background: #fffbea; }
+.ir-list { display: grid; gap: 10px; }
+.ir-item { padding: 10px 14px; border: 1.5px solid var(--hair-strong); border-radius: 12px; }
+.ir-item.match { border-color: var(--line); background: #fffbea; }
+.ir-choices { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.ir-choices label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; margin: 0; cursor: pointer; min-height: 32px; }
+.ir-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #eef2ff; border: 1px solid #c7d2fe; font-size: .82rem; font-weight: 700; margin: 1px 0; }
+.ir-same { color: var(--ink-faint); font-weight: 700; }
 details.trash { margin-top: 12px; border: 1.5px dashed var(--hair-strong); border-radius: 14px; padding: 10px 14px; }
 details.trash summary { cursor: pointer; font-weight: 800; color: var(--ink-soft); }
 details.trash .unit-list { margin-top: 8px; }

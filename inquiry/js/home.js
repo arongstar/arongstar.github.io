@@ -1,6 +1,7 @@
 /* 처음 화면: 내 단원 목록, 가져오기/내보내기, 예시 단원 불러오기 */
 (function () {
-  const { $, $$, esc, loadUnits, deleteUnit, exportUnits, importUnitsFromText, toast, putUnit, T, decodeShare, importShared, openShareDialog, restoreUnit, loadTrash, emptyTrash, duplicateUnit } = window.CI;
+  const { $, $$, esc, loadUnits, deleteUnit, exportUnits, importUnitsFromText, toast, putUnit, T, decodeShare, openShareDialog, restoreUnit, loadTrash, emptyTrash, duplicateUnit, planImport, applyImport } = window.CI;
+  const B = window.CI_BUNDLE;
 
   function fmt(ts) { try { return new Date(ts).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }); } catch { return ''; } }
   function renderUnits() {
@@ -36,7 +37,7 @@
     host.innerHTML = `<details class="trash"${open ? ' open' : ''}><summary>🗑️ 최근에 지운 단원 (${trash.length})</summary>
       <p class="tiny muted">이 기기에 최근 10개까지 남아 있어요. 더 지우면 오래된 것부터 사라져요.</p>
       <div class="unit-list">${trash.map((t) => `<div class="unit-row"><div class="grow"><div class="title">${esc(t.unit.title || '(제목 없는 단원)')}</div>
-        <div class="meta">${esc([t.unit.grade, t.unit.subjects].filter(Boolean).join(' · '))}${t.typed ? ' · 직접 입력한 글 포함' : ''} · ${fmt(t.deletedAt)} 지움</div></div>
+        <div class="meta">${esc([t.unit.grade, t.unit.subjects].filter(Boolean).join(' · '))}${t.typed ? ' · 직접 입력한 글 포함' : ''} · ${fmt(t.deletedAt)} ${t.why === 'replaced' ? '새 판으로 바꾸기 전 판' : '지움'}</div></div>
         <button class="btn sm" type="button" data-restore="${esc(t.unit.id)}">↩️ 되살리기</button></div>`).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm danger" type="button" id="trash-empty">휴지통 비우기</button></div></details>`;
     $$('[data-restore]', host).forEach((b) => b.addEventListener('click', () => { const u = restoreUnit(b.dataset.restore); if (u) { renderUnits(); toast(`「${u.title || '제목 없는 단원'}」을(를) 되살렸어요.`); } }));
@@ -65,14 +66,11 @@
   $('#btn-import').addEventListener('click', () => $('#file-import').click());
   $('#file-import').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    try {
-      const r = importUnitsFromText(await f.text());
-      const parts = [r.units ? `단원 ${r.units}개` : '', r.free ? `단원 없이 쓴 게시물·활동지 ${r.free}개` : ''].filter(Boolean);
-      toast(parts.length ? `${parts.join(', ')}를 가져왔어요.` : '가져올 내용이 없었어요.'); renderUnits();
-    }
-    catch (err) { toast('가져오지 못했어요: ' + err.message); }
+    try { B.review(planImport(await f.text()), renderUnits); }
+    catch (err) { toast('가져오지 못했어요: ' + (err instanceof SyntaxError ? '단원 파일(.json)이 아니거나 망가졌어요.' : err.message)); }
     e.target.value = '';
   });
+  $('#btn-bundle').addEventListener('click', () => B.openExport());
   $('#btn-export-all').addEventListener('click', () => {
     const list = loadUnits();
     if (!list.length && !window.CI.typed.ofSlot(window.CI.typed.FREE)) return toast('내보낼 단원이 없어요.');
@@ -88,7 +86,8 @@
     try { data = await decodeShare(decodeURIComponent(m[1])); }
     catch (err) { clearHash(); toast('링크를 열지 못했어요: ' + (err && err.message && /[가-힣]/.test(err.message) ? err.message : '링크가 잘렸거나 모양이 달라요.')); return; }
     const u = data.unit, gens = Array.isArray(u.gens) ? u.gens.filter((g) => g && String(g.text || '').trim()).length : 0;
-    const have = loadUnits().find((x) => x.id === u.id);
+    const plan = planImport({ units: [Object.assign({}, u, data.typed ? { typed: data.typed } : {})] });
+    const it = plan.items[0], have = it.match;
     const host = document.createElement('section');
     host.className = 'card y'; host.id = 'share-in'; host.setAttribute('role', 'region'); host.setAttribute('aria-label', '받은 단원');
     host.style.marginBottom = '22px';
@@ -96,19 +95,20 @@
       <h2 style="margin:8px 0 4px">「${esc(u.title || '제목 없는 단원')}」</h2>
       <p class="small">${esc([u.grade, u.subjects, u.hours ? u.hours + '차시' : ''].filter(Boolean).join(' · '))}${gens ? ` · ${T('gen')} ${gens}개` : ''}${data.typed ? ' · 직접 입력한 게시물·활동지 글 포함' : ''}</p>
       <p class="tiny muted">가져오면 이 컴퓨터(이 브라우저)에만 저장돼요. 보낸 선생님의 단원과는 따로라서, 고쳐도 서로 영향이 없어요.</p>
-      ${have ? `<div class="note small" style="margin-top:8px">ℹ️ 이 컴퓨터에 이미 같은 단원(「${esc(have.title || '제목 없는 단원')}」, ${esc(fmt(have.updatedAt))} 고침)이 있어요. 가져오면 지금 단원은 그대로 두고 <b>하나 더</b> 생겨요. <a href="unit.html?unit=${encodeURIComponent(have.id)}">있는 단원 열기</a></div>` : ''}
-      <div class="row" style="margin-top:10px"><button class="btn star" type="button" id="share-take">📥 내 단원으로 가져오기</button><button class="btn ghost" type="button" id="share-skip">그만두기</button></div>`;
+      ${have ? `<div class="note small" style="margin-top:8px">🔁 이 컴퓨터에 이미 같은 단원(「${esc(have.title || '제목 없는 단원')}」, ${esc(fmt(have.updatedAt))} 고침)이 있어요. ${it.same ? '내용도 <b>똑같아요</b>.' : `바뀐 곳: ${it.diff.map((d) => `<span class="ir-tag">${esc(d)}</span>`).join(' ')}${it.newer === 'mine' ? ' · ⚠️ 내 단원이 더 최근에 고친 거예요.' : ''}`} <a href="unit.html?unit=${encodeURIComponent(have.id)}">있는 단원 열기</a></div>` : ''}
+      <div class="row" style="margin-top:10px">${have ? `${it.same ? '' : '<button class="btn star" type="button" data-take="replace">🔄 새 판으로 바꾸기</button>'}<button class="btn${it.same ? ' star' : ''}" type="button" data-take="copy">📄 사본으로 받기</button>` : '<button class="btn star" type="button" data-take="new" id="share-take">📥 내 단원으로 가져오기</button>'}<button class="btn ghost" type="button" id="share-skip">그만두기</button></div>
+      ${have && !it.same ? '<p class="tiny muted" style="margin-top:6px">새 판으로 바꿔도 지금 판은 「최근에 지운 단원」에 남아요.</p>' : ''}`;
     const main = $('#units') || document.querySelector('main');
     main.parentNode.insertBefore(host, main);
     host.scrollIntoView({ block: 'center' });
     $('#share-skip').addEventListener('click', () => { host.remove(); clearHash(); });
-    $('#share-take').addEventListener('click', () => {
-      try { importShared(data); } catch (err) { toast('가져오지 못했어요: ' + err.message); return; }
+    $$('[data-take]', host).forEach((b) => b.addEventListener('click', () => {
+      let r;
+      try { r = applyImport(plan, [b.dataset.take]); } catch (err) { toast('가져오지 못했어요: ' + err.message); return; }
       clearHash(); host.remove(); renderUnits();
-      const first = loadUnits()[0];
-      toast('내 단원으로 가져왔어요.');
-      if (first) location.href = `unit.html?unit=${encodeURIComponent(first.id)}#summary`;
-    });
+      toast(B.doneMsg(r));
+      if (r.firstId) location.href = `unit.html?unit=${encodeURIComponent(r.firstId)}#summary`;
+    }));
   }
   window.addEventListener('hashchange', receiveShare);
   renderUnits();

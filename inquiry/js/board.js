@@ -315,17 +315,19 @@
 
   // 반 고르기
   const csel = $('#class-sel');
-  function pickClass(name) { const c = classInfo(); cls = name && c.list.includes(name) ? name : ''; c.last = cls; persist(); }
+  /* 우리 학년 반(진도표에서 정함) + 이 단원에서 따로 더한 반 */
+  const allClasses = () => { const g = window.CI.gradeClasses(); return [...g, ...classInfo().list.filter((n) => !g.includes(n))]; };
+  function pickClass(name) { const c = classInfo(); cls = name && allClasses().includes(name) ? name : ''; c.last = cls; persist(); }
   function renderClasses() {
     const c = classInfo();
-    csel.innerHTML = `<option value="">반 구분 없음</option>${c.list.map((n) => `<option value="${esc(n)}" ${n === cls ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__add">＋ 반 추가…</option>${cls ? `<option value="__del">✕ 「${esc(cls)}」 기록 지우기</option>` : ''}`;
+    csel.innerHTML = `<option value="">반 구분 없음</option>${allClasses().map((n) => `<option value="${esc(n)}" ${n === cls ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__add">＋ 반 추가…</option>${cls ? `<option value="__del">✕ 「${esc(cls)}」 기록 지우기</option>` : ''}`;
     csel.value = cls;
   }
   csel.addEventListener('change', () => {
     const v = csel.value, c = classInfo();
     if (v === '__add') {
       const name = (prompt('반 이름을 적어 주세요. (예: 3반, 5-2) 학생 이름은 쓰지 않아요.') || '').trim().replace(/[#<>]/g, '').slice(0, 12);
-      if (name && !c.list.includes(name)) { c.list.push(name); c.list.sort((a, b) => a.localeCompare(b, 'ko', { numeric: true })); }
+      if (name && !allClasses().includes(name)) { c.list.push(name); c.list.sort((a, b) => a.localeCompare(b, 'ko', { numeric: true })); }
       if (name) pickClass(name);
     } else if (v === '__del') {
       if (confirm(`「${cls}」의 칠판 기록(모든 도구)을 지우고 반 목록에서 뺄까요?\n지운 기록은 되살릴 수 없어요.`)) {
@@ -335,7 +337,7 @@
     } else pickClass(v);
     render();
   });
-  if (qs('cls')) { const c = classInfo(); const q = qs('cls').replace(/[#<>]/g, '').slice(0, 12); if (q && !c.list.includes(q)) c.list.push(q); pickClass(q); } else pickClass(classInfo().last);
+  if (qs('cls')) { const c = classInfo(); const q = qs('cls').replace(/[#<>]/g, '').slice(0, 12); if (q && !allClasses().includes(q)) c.list.push(q); pickClass(q); } else pickClass(classInfo().last);
 
   $('#btn-reset').addEventListener('click', () => {
     if (!confirm('이 도구의 칠판 내용을 지우고 처음부터 시작할까요?')) return;

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인쇄실 요청서 · 개념 탐구 공방</title>
+<meta name="description" content="활동지·게시물을 고르고 반 수와 반 인원을 적으면 쪽수·부수·양면 장수를 계산해 인쇄실에 낼 요청서 한 장을 만들어요.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  @page { size: A4 portrait; margin: 12mm 12mm; }
+  .rq-wrap { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .rq-wrap { grid-template-columns: 1fr; } }
+  .rq-ctrl { display: grid; gap: 12px; }
+  .rq-ctrl h2 { font-size: 1rem; margin: 4px 0 0; }
+  .rq-ctrl .nums { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .rq-ctrl .nums label { font-size: .82rem; }
+  .rq-ctrl input[type=number] { width: 100%; }
+  .rq-pick { display: grid; gap: 4px; }
+  .rq-pick label { display: flex; gap: 8px; align-items: center; font-weight: 600; margin: 0; min-height: 34px; cursor: pointer; }
+  .rq-pick label .pg { margin-left: auto; font-size: .8rem; color: var(--ink-faint); white-space: nowrap; }
+  .rq-pick input[type=checkbox] { width: 18px; height: 18px; flex: none; }
+  .ph-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ph-chips .chip { min-height: 32px; font-size: .85rem; }
+  .doc { background: #fff; max-width: 210mm; margin: 0 auto; padding: 12mm; border: 1.5px solid var(--hair-strong); border-radius: 10px; font-size: 10.5pt; line-height: 1.5; color: #141838; }
+  .doc h1 { text-align: center; font-size: 18pt; margin: 0 0 5mm; letter-spacing: .3em; }
+  .doc table { width: 100%; border-collapse: collapse; margin-bottom: 4mm; }
+  .doc th, .doc td { border: 1px solid #8f95b5; padding: 1.8mm 2.2mm; text-align: left; vertical-align: middle; }
+  .doc th { background: #f1f0fa; font-weight: 800; white-space: nowrap; }
+  .doc .info th { width: 24mm; text-align: center; }
+  .doc .items th { text-align: center; }
+  .doc .items td.n { text-align: center; white-space: nowrap; }
+  .doc .items tfoot td { font-weight: 900; background: #fafaff; }
+  .doc .by { font-size: 9.5pt; color: #4f5573; }
+  .doc .sign { display: flex; justify-content: flex-end; gap: 10mm; margin-top: 8mm; font-size: 10pt; }
+  .doc .sign span { border-bottom: 1px solid #8f95b5; min-width: 40mm; display: inline-block; }
+  .doc .foot { font-size: 7.6pt; color: #6e7391; text-align: center; margin-top: 6mm; }
+  .doc [contenteditable] { outline: none; border-radius: 3px; }
+  @media screen { .doc [contenteditable]:hover { background: #f6f7ff; } .doc [contenteditable]:focus { background: #fffbe6; box-shadow: 0 0 0 2px #ffc83d; } .doc [contenteditable]:empty::before { content: '눌러서 입력'; color: #b3b7cf; } }
+  @media print { .doc { border: 0; padding: 0; border-radius: 0; max-width: none; } }
+  .calc-frame { position: absolute; left: -10000px; top: 0; width: 1200px; height: 900px; border: 0; visibility: hidden; }
+</style>
+</head>
+<body>
+<header class="topbar no-print" data-page="sheets"></header>
+<main id="main" class="wrap" style="max-width:1300px">
+  <div class="row no-print" style="margin-bottom:10px">
+    <h1 style="margin:0;flex:1;min-width:220px">🖨️ 인쇄실 요청서</h1>
+    <button class="btn primary" type="button" onclick="window.print()">🖨️ 요청서 인쇄 (A4)</button>
+  </div>
+  <p class="no-print small muted" style="margin-bottom:14px">인쇄할 활동지·게시물을 고르고 반 수와 반 인원을 적으면 <b>쪽수 · 부수 · 양면 장수</b>를 계산해 요청서 한 장을 만들어요. 쪽수는 지금 단원 내용으로 활동지를 만들어 세요. 요청서 칸은 눌러서 고칠 수 있어요.</p>
+  <div class="rq-wrap">
+    <aside class="card rq-ctrl no-print" aria-label="요청서 설정">
+      <label>단원 <select id="unit-sel"></select></label>
+      <div>
+        <h2>탐구 단계로 고르기</h2>
+        <div class="ph-chips" id="ph-chips"></div>
+      </div>
+      <div>
+        <h2>✏️ 학생 활동지 <span class="tiny muted">(학생 수만큼)</span></h2>
+        <div class="rq-pick" id="pick-sheets"></div>
+      </div>
+      <div>
+        <h2>🏫 교실 게시물 <span class="tiny muted">(반마다 1부)</span></h2>
+        <div class="rq-pick" id="pick-posters"></div>
+      </div>
+      <div class="nums">
+        <label>반 수 <input type="number" id="n-cls" min="1" max="30"></label>
+        <label>반 인원 <input type="number" id="n-kids" min="1" max="60"></label>
+        <label>반마다 여분 <input type="number" id="n-spare" min="0" max="20"></label>
+      </div>
+      <p class="tiny muted" id="cls-hint" style="margin:-4px 0 0"></p>
+      <label class="small" style="display:flex;gap:8px;align-items:center;font-weight:600;margin:0"><input type="checkbox" id="duplex"> 2쪽 이상인 활동지는 양면으로</label>
+    </aside>
+    <section aria-label="요청서 미리보기">
+      <article class="doc" id="doc"></article>
+    </section>
+  </div>
+</main>
+<footer class="site no-print"></footer>
+<script src="data/curriculum.js" onerror="window.CURRICULUM_MISSING=true"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/request.js"></script>
+</body>
+</html>

@@ -216,6 +216,7 @@
       <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">
         <a class="btn sm" href="print.html?kind=routines&src=blank&routines=${rids.join(',')}" title="${esc(rnames.join(', '))}">💭 사고루틴 포스터 ${rids.length}장 →</a>
         <a class="btn sm ghost" href="board.html?tool=routine${uq}">🖐️ 칠판에서 진행 →</a>
+        <a class="btn sm ghost" href="request.html?kinds=${state.pack.join(',')}${uq}" title="반 수·반 인원으로 부수와 장수를 계산해요">🖨️ 인쇄실 요청서 →</a>
       </div>
       <p class="tiny muted" style="margin-top:6px">${mine ? '내 단원 계획에 고른 사고루틴' : '이 단계에 잘 어울리는 사고루틴'}: ${esc(rnames.join(', '))}. 포스터는 종이 방향이 달라서 따로 인쇄해요.</p>`;
   }

@@ -5,6 +5,15 @@
   const S = window.CI_SHEET;
   const SITE = '개념 탐구 공방 · arongstar.kr/inquiry';
 
+  /* ───── 직접 입력하기: 종이 위 점선 칸에 바로 써요. 이 기기(localStorage)에만 저장 ───── */
+  const TKEY = 'ci.print.typed.v1';
+  const typedAll = () => { try { return JSON.parse(localStorage.getItem(TKEY) || '{}') || {}; } catch { return {}; } };
+  let TYPED = {}; // 지금 고른 종류의 입력값 { 칸 이름: 글 }
+  function saveTyped(kind) { const all = typedAll(); all[kind] = TYPED; try { localStorage.setItem(TKEY, JSON.stringify(all)); } catch { toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'); } }
+  const multi = (t) => esc(t || '').replace(/\n/g, '<br>');
+  /* 입력 칸: 바깥 상자(모양) 안에 넣는 글 칸. 넘치면 글자가 작아져요(fit). */
+  const ed = (key, ph, min = 10, cls = '') => `<div class="edit fit ${cls}" contenteditable="true" data-k="${esc(key)}" data-ph="${esc(ph)}" data-min="${min}" spellcheck="false" role="textbox" aria-multiline="true" aria-label="${esc(ph)}">${multi(TYPED[key])}</div>`;
+
   const CAT = {
     title: { label: '단원명', icon: '📘', c: '#141838', soft: '#eef0ff' },
     theme: { label: '초학문 주제', icon: '🌏', c: '#7a55c7', soft: '#f1ebff' },
@@ -30,13 +39,18 @@
   function stripHTML(cat, pos, opts) {
     const C = CAT[cat];
     const style = `--c:${C.c};--soft:${C.soft};${C.ci ? `--ci:${C.ci};` : ''}`;
-    const body = opts.blank ? `<div class="txt blank"><div class="lines"></div></div>` : `<div class="txt fit" data-min="14"><div>${opts.html}</div></div>`;
+    const lb = opts.label || label(cat);
+    const body = opts.edit ? `<div class="txt">${ed(opts.key, `여기를 눌러 ${lb} 입력`, 14)}</div>`
+      : opts.blank ? `<div class="txt blank"><div class="lines"></div></div>` : `<div class="txt fit" data-min="14"><div>${opts.html}</div></div>`;
     return `<div class="strip ${pos}" style="${style}"><div class="lab"><span class="ic" aria-hidden="true">${C.icon}</span><b>${esc(opts.label || label(cat))}</b>${opts.small ? `<small>${esc(opts.small)}</small>` : ''}</div>${body}</div>`;
   }
   function boardSheets(unit, o) {
     const strips = [];
     const inc = o.cats;
-    if (unit) {
+    if (o.typing) {
+      const blanks = [['title', 1], ['theme', 1], ['unitQ', 1], ['lens', 1], ['keywords', 1], ['gen', o.counts.gen], ['question', o.counts.question], ['routine', 1], ['learner', 1]];
+      blanks.forEach(([k, n]) => { if (!inc[k]) return; for (let i = 0; i < n; i++) strips.push([k, { edit: true, key: `${k}-${i}`, label: n > 1 ? `${label(k)} ${i + 1}` : undefined }]); });
+    } else if (unit) {
       if (inc.title && unit.title) strips.push(['title', { html: esc(unit.title), small: [unit.grade, unit.subjects].filter(Boolean).join(' ') }]);
       if (inc.theme && unit.theme) strips.push(['theme', { html: esc(unit.theme) }]);
       if (inc.unitQ && unit.unitQuestion) strips.push(['unitQ', { html: esc(unit.unitQuestion) }]);
@@ -74,6 +88,23 @@
         ${c.blankLines ? '<div class="blank-line"></div><div class="blank-line"></div><div class="blank-line"></div>' : ''}
       </div></div>${S.foot(c.credit || D.PYP_CREDIT)}</div>`;
   }
+  /* 직접 입력용 큰 개념 카드 (7가지 밖의 렌즈나 우리 반 개념) */
+  function editConceptCard() {
+    return `<div class="sheet p"><div class="concept-card" style="--c:#141838;--soft:#fff6d6">
+      <div class="band"><b class="eband">${ed('cc-name', '개념 이름', 20, 'one')}</b><span class="kind">우리 반 개념</span></div>
+      <div class="body">
+        <div class="meaning" style="height:calc(60 * var(--u))">${ed('cc-mean', '이 개념의 뜻을 아이들 말로 써요', 12)}</div>
+        <div class="bigq"><small>생각을 여는 질문</small><div style="height:calc(36 * var(--u))">${ed('cc-q', '생각을 여는 질문을 써요', 12)}</div></div>
+        <div class="more" style="flex:1;min-height:0">${ed('cc-more', '더 생각해 볼 질문이나 예를 써요', 10)}</div>
+      </div></div>${S.foot('개념 탐구 공방에서 직접 입력해 만든 개념 카드예요.')}</div>`;
+  }
+  function miniEdit(key, color) {
+    return `<div class="cell"><div class="mini" style="--c:${color}"><div class="mh"><span>개념 카드</span><span>🔑</span></div><div class="mb">
+      <div class="word">${ed(key + '-w', '개념', 16, 'one')}</div>
+      <div class="row-l">뜻 (내 말로)</div><div class="mfield" style="flex:2">${ed(key + '-m', '', 8)}</div>
+      <div class="row-l">예</div><div class="mfield">${ed(key + '-e', '', 8)}</div>
+      <div class="row-l">질문</div><div class="mfield">${ed(key + '-q', '', 8)}</div></div></div></div>`;
+  }
   function miniConcept(word, color) {
     return `<div class="cell"><div class="mini" style="--c:${color}"><div class="mh"><span>개념 카드</span><span>🔑</span></div><div class="mb">
       <div class="word ${word ? 'fit' : ''}" data-min="16">${esc(word || '')}</div>
@@ -82,9 +113,17 @@
       <div class="row-l">질문</div><div class="ln"></div></div></div></div>`;
   }
   function quadPage(cells) { return `<div class="sheet p"><div class="quad">${cells.join('')}</div><div class="cut-h"></div><div class="cut-v"></div><div class="pagetag">${SITE}</div></div>`; }
-  function conceptSheets(unit) {
+  function conceptSheets(unit, o) {
     const pages = [];
     pages.push(`<div class="sheet l"><div class="banner" style="--c:#141838"><div class="star" aria-hidden="true">⭐🔑⭐</div><h1>우리 반 개념 은행</h1><p>새로 만난 개념을 모으고, 내 말로 뜻을 써 붙여요.</p></div><div class="pagetag">${SITE}</div></div>`);
+    if (o.typing) {
+      pages.push(editConceptCard());
+      D.KEY_CONCEPTS.forEach((c) => pages.push(conceptCard(c, '핵심 개념')));
+      const colors = ['#12936a', '#2f7fd1', '#c0476b', '#7a55c7'];
+      const cells = Array.from({ length: o.counts.cards }, (_, i) => miniEdit(`mini-${i}`, colors[i % 4]));
+      for (let i = 0; i < cells.length; i += 4) pages.push(quadPage(cells.slice(i, i + 4)));
+      return pages;
+    }
     if (unit && unit.lens && !D.KEY_CONCEPTS.some((c) => c.name === unit.lens)) {
       const o = D.OTHER_LENSES.find((c) => c.name === unit.lens);
       pages.push(conceptCard({ name: unit.lens, color: '#141838', soft: '#eef0ff', meaning: o ? o.meaning : '', question: unit.lensQuestion || (o ? o.question : ''), blankLines: !o, credit: '이 단원의 개념적 렌즈예요.' }, '개념적 렌즈'));
@@ -118,8 +157,28 @@
     return `<div class="cell"><div class="mini" style="--c:${c}"><div class="mh"><span>${t ? esc(t.name) : '우리의 질문'}</span><span>🧭</span></div>
       <div class="mb">${q && q.text ? `<div class="qtext fit" data-min="14">${esc(q.text)}</div>` : '<div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>'}</div></div></div>`;
   }
-  function questionSheets(unit) {
+  /* 직접 입력용 질문 카드: 머리띠를 누르면 사실 → 개념 → 논쟁 → 우리의 질문 순서로 바뀌어요 */
+  const QT_ORDER = ['F', 'C', 'D', ''];
+  const qtInfo = (t) => (t && D.QTYPES[t] ? { name: D.QTYPES[t].name, c: D.QTYPES[t].color } : { name: '우리의 질문', c: '#141838' });
+  function qEdit(i) {
+    const t = TYPED[`qt-${i}`] !== undefined ? TYPED[`qt-${i}`] : QT_ORDER[i % 4];
+    const inf = qtInfo(t);
+    return `<div class="cell"><div class="mini" style="--c:${inf.c}"><button type="button" class="mh qt-switch" data-qt="${i}" title="눌러서 질문 종류 바꾸기"><span>${esc(inf.name)}</span><span class="no-print-i">🔄 종류 바꾸기</span><span class="print-only-i">🧭</span></button>
+      <div class="mb"><div class="qtext">${ed(`q-${i}`, '질문을 입력하세요', 14)}</div></div></div></div>`;
+  }
+  function questionSheets(unit, o) {
     const pages = [];
+    if (o.typing) {
+      pages.push(`<div class="sheet l"><div class="banner" style="--c:#c0476b"><div class="star" aria-hidden="true">🙋‍♀️❓🙋‍♂️</div><h1>우리의 탐구 질문</h1><div class="uq">${ed('uq', '여기를 눌러 단원의 큰 질문 입력', 16)}</div></div><div class="pagetag">${SITE}</div></div>`);
+      pages.push(`<div class="sheet l">${qHead('F', 'top')}<div class="cut-h"></div>${qHead('C', 'bot')}<div class="pagetag">${SITE}</div></div>`);
+      pages.push(`<div class="sheet l">${qHead('D', 'top')}<div class="cut-h"></div>${wonderHead('bot')}<div class="pagetag">${SITE}</div></div>`);
+      const cells = Array.from({ length: o.counts.qcards }, (_, i) => qEdit(i));
+      for (let i = 0; i < cells.length; i += 4) pages.push(quadPage(cells.slice(i, i + 4)));
+      const legs = [['처음 질문', '#2f7fd1'], ['이어진 질문', '#12936a'], ['더 깊은 질문', '#c0476b'], ['우리의 탐구 질문', '#7a55c7']];
+      pages.push(`<div class="sheet l"><div class="relay"><h2>🏃 질문 이어달리기 <small>친구 질문에 이어서 더 깊은 질문을 만들어요. “왜?” “그러면?” “만약?”</small></h2>
+        <div class="track">${legs.map(([n, c], i) => `${i ? '<div class="arrow" aria-hidden="true">➜</div>' : ''}<div class="leg" style="--c:${c}"><div class="lh">${i + 1}. ${n}</div><div class="lb">${ed(`relay-${i}`, '질문 입력', 10)}</div></div>`).join('')}</div></div><div class="pagetag">${SITE}</div></div>`);
+      return pages;
+    }
     pages.push(`<div class="sheet l"><div class="banner" style="--c:#c0476b"><div class="star" aria-hidden="true">🙋‍♀️❓🙋‍♂️</div><h1>우리의 탐구 질문</h1>${unit && unit.unitQuestion ? `<div class="uq fit" data-min="16">${esc(unit.unitQuestion)}</div>` : '<p>질문이 탐구를 이끌어요. 사실 → 개념 → 논쟁으로 생각을 키워요.</p>'}</div><div class="pagetag">${SITE}</div></div>`);
     pages.push(`<div class="sheet l">${qHead('F', 'top')}<div class="cut-h"></div>${qHead('C', 'bot')}<div class="pagetag">${SITE}</div></div>`);
     pages.push(`<div class="sheet l">${qHead('D', 'top')}<div class="cut-h"></div>${wonderHead('bot')}<div class="pagetag">${SITE}</div></div>`);
@@ -171,13 +230,62 @@
     size: qs('size') === 'A3' ? 'A3' : 'A4',
     cats: Object.fromEntries(Object.keys(CAT).map((k) => [k, true])),
     routines: (qs('routines') || '').split(',').filter(Boolean),
+    counts: Object.assign({ gen: 3, question: 3, cards: 8, qcards: 8 }, typedAll()._counts || {}),
   };
   if (!KINDS.some((k) => k.id === state.kind)) state.kind = 'board';
+  if (!['unit', 'blank', 'type'].includes(state.src)) state.src = 'blank';
+  function saveCounts() { const all = typedAll(); all._counts = state.counts; try { localStorage.setItem(TKEY, JSON.stringify(all)); } catch {} }
+
+  /* 직접 입력 칸에 단원 내용을 한 번에 넣어요 (그다음 마음대로 고쳐 써요) */
+  function fillFromUnit(unit) {
+    const T2 = {};
+    if (state.kind === 'board') {
+      T2['title-0'] = unit.title || '';
+      T2['theme-0'] = unit.theme || '';
+      T2['unitQ-0'] = unit.unitQuestion || '';
+      T2['lens-0'] = [unit.lens, unit.lensQuestion].filter(Boolean).join('\n');
+      T2['keywords-0'] = unit.keywords.join(' · ');
+      const gens = unit.gens.filter((g) => g.text.trim());
+      const qsl = unit.questions.filter((q) => q.text.trim() && q.type !== 'F');
+      state.counts.gen = Math.min(8, Math.max(1, gens.length));
+      state.counts.question = Math.min(8, Math.max(1, qsl.length));
+      gens.forEach((g, i) => { if (i < 8) T2[`gen-${i}`] = g.text; });
+      qsl.forEach((q, i) => { if (i < 8) T2[`question-${i}`] = q.text; });
+      const ids = [...new Set(Object.values(unit.lessons.phases || {}).flatMap((p) => (p && p.routines) || []))];
+      T2['routine-0'] = ids.map((id) => (D.ROUTINES.find((r) => r.id === id) || {}).name).filter(Boolean).join(' · ');
+      T2['learner-0'] = unit.learner.join(' · ');
+    } else if (state.kind === 'conceptwall') {
+      if (unit.lens) {
+        const o = D.OTHER_LENSES.find((c) => c.name === unit.lens) || D.KEY_CONCEPTS.find((c) => c.name === unit.lens);
+        T2['cc-name'] = unit.lens; T2['cc-mean'] = o ? o.meaning : ''; T2['cc-q'] = unit.lensQuestion || (o ? o.question : '');
+      }
+      unit.keywords.forEach((w, i) => { T2[`mini-${i}-w`] = w; });
+      state.counts.cards = Math.min(24, Math.max(4, Math.ceil(unit.keywords.length / 4) * 4));
+    } else if (state.kind === 'questionwall') {
+      T2.uq = unit.unitQuestion || '';
+      const order = { F: 0, C: 1, D: 2 };
+      const qsl = unit.questions.filter((q) => q.text.trim()).sort((a, b) => order[a.type] - order[b.type]).slice(0, 24);
+      qsl.forEach((q, i) => { T2[`q-${i}`] = q.text; T2[`qt-${i}`] = q.type; });
+      state.counts.qcards = Math.min(24, Math.max(4, Math.ceil(qsl.length / 4) * 4));
+    }
+    TYPED = T2; saveTyped(state.kind); saveCounts();
+  }
+
+  function typeOptsHTML(units) {
+    if (state.src !== 'type') return '';
+    if (state.kind === 'routines' || state.kind === 'phases') return '<p class="note small" style="margin-top:10px">이 게시물은 내용이 정해져 있어서 입력 칸이 없어요. 그대로 인쇄해 쓰세요.</p>';
+    const num = (k, lab, max, step = 1) => `<label class="small" style="display:flex;align-items:center;gap:8px;margin-top:6px">${lab}<input type="number" data-count="${k}" min="${step}" max="${max}" step="${step}" value="${state.counts[k]}" style="width:72px"></label>`;
+    const counts = state.kind === 'board' ? num('gen', `${esc(T('gen'))} 띠 수`, 8) + num('question', '탐구 질문 띠 수', 8)
+      : state.kind === 'conceptwall' ? num('cards', '작은 개념 카드 수 (4장씩)', 24, 4) : num('qcards', '질문 카드 수 (4장씩)', 24, 4);
+    return `<div class="note blue small" style="margin-top:10px"><b>✏️ 종이 위 칸을 눌러 바로 입력하세요.</b> 글이 길면 글자가 저절로 작아져요. 입력한 내용은 이 기기에만 저장되고, 인쇄할 때는 칸 표시가 사라져요.${state.kind === 'questionwall' ? ' 질문 카드 머리띠를 누르면 질문 종류가 바뀌어요.' : ''}</div>
+      ${counts}
+      <div class="row" style="margin-top:10px">${units.length ? '<button type="button" class="btn sm" id="btn-fill">📥 단원 내용으로 채우기</button>' : ''}<button type="button" class="btn sm ghost" id="btn-clear">🧹 입력 지우기</button></div>`;
+  }
 
   function renderControls() {
     const units = loadUnits();
     if (!units.some((u) => u.id === state.unitId)) state.unitId = units[0] ? units[0].id : '';
-    if (!units.length) state.src = 'blank';
+    if (!units.length && state.src === 'unit') state.src = 'blank';
     const c = $('#controls');
     c.innerHTML = `<div class="card">
       <h2 style="font-size:1.05rem">1. 무엇을 만들까요?</h2>
@@ -186,9 +294,11 @@
       <h2 style="font-size:1.05rem;margin-top:16px">2. 내용</h2>
       <div class="radio-list">
         <label><input type="radio" name="src" value="unit" ${state.src === 'unit' ? 'checked' : ''} ${units.length ? '' : 'disabled'}> <span>내 단원으로 채우기</span></label>
-        <label><input type="radio" name="src" value="blank" ${state.src === 'blank' ? 'checked' : ''}> <span>빈 양식 (일반용)</span></label>
+        <label><input type="radio" name="src" value="type" ${state.src === 'type' ? 'checked' : ''}> <span>✏️ 직접 입력하기</span></label>
+        <label><input type="radio" name="src" value="blank" ${state.src === 'blank' ? 'checked' : ''}> <span>빈 양식 (손으로 쓰기)</span></label>
       </div>
       ${units.length ? `<label for="unit-sel" class="small" style="margin-top:8px">단원</label><select id="unit-sel">${units.map((u) => `<option value="${esc(u.id)}" ${u.id === state.unitId ? 'selected' : ''}>${esc(u.title || '(제목 없음)')}</option>`).join('')}</select>` : '<p class="tiny muted">아직 만든 단원이 없어요. 빈 양식을 쓰거나 <a href="index.html#examples">예시 단원</a>을 불러와 보세요.</p>'}
+      <div id="type-opts">${typeOptsHTML(units)}</div>
       <h2 style="font-size:1.05rem;margin-top:16px">3. 종이</h2>
       <div class="seg" role="group" aria-label="종이 크기">${['A4', 'A3'].map((s) => `<button type="button" class="chip" data-size="${s}" aria-pressed="${state.size === s}">${s}</button>`).join('')}</div>
       <div id="kind-opts"></div>
@@ -198,8 +308,8 @@
     </div>`;
     $('#kind-desc').textContent = KINDS.find((k) => k.id === state.kind).desc;
     $$('input[name=kind]', c).forEach((r) => r.addEventListener('change', () => { state.kind = r.value; renderControls(); draw(); }));
-    $$('input[name=src]', c).forEach((r) => r.addEventListener('change', () => { state.src = r.value; draw(); }));
-    const us = $('#unit-sel', c); if (us) us.addEventListener('change', () => { state.unitId = us.value; state.src = 'unit'; $$('input[name=src]', c).forEach((r) => (r.checked = r.value === 'unit')); draw(); });
+    $$('input[name=src]', c).forEach((r) => r.addEventListener('change', () => { state.src = r.value; renderControls(); draw(); }));
+    const us = $('#unit-sel', c); if (us) us.addEventListener('change', () => { state.unitId = us.value; if (state.src === 'type') return; state.src = 'unit'; $$('input[name=src]', c).forEach((r) => (r.checked = r.value === 'unit')); draw(); });
     $$('[data-size]', c).forEach((b) => b.addEventListener('click', () => { state.size = b.dataset.size; $$('[data-size]', c).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); }));
     const ko = $('#kind-opts', c);
     if (state.kind === 'board') {
@@ -209,15 +319,32 @@
       ko.innerHTML = `<h2 style="font-size:1.05rem;margin-top:16px">고를 루틴 <span class="tiny muted">(안 고르면 전부)</span></h2><div class="radio-list">${D.ROUTINES.map((r) => `<label><input type="checkbox" data-rt="${r.id}" ${state.routines.includes(r.id) ? 'checked' : ''}> <span>${esc(r.name)}</span></label>`).join('')}</div>`;
       $$('[data-rt]', ko).forEach((cb) => cb.addEventListener('change', () => { state.routines = $$('[data-rt]', ko).filter((x) => x.checked).map((x) => x.dataset.rt); draw(); }));
     } else ko.innerHTML = '';
+    $$('[data-count]', c).forEach((inp) => inp.addEventListener('change', () => {
+      const k = inp.dataset.count, step = +inp.step || 1, max = +inp.max;
+      let v = Math.round((parseInt(inp.value, 10) || step) / step) * step; v = Math.min(max, Math.max(step, v)); inp.value = v;
+      state.counts[k] = v; saveCounts(); draw();
+    }));
+    const bf = $('#btn-fill', c); if (bf) bf.addEventListener('click', () => {
+      const u = getUnit(state.unitId); if (!u) return;
+      const has = Object.values(TYPED).some((v) => String(v || '').trim());
+      if (has && !confirm('지금 입력한 내용을 단원 내용으로 바꿀까요?')) return;
+      fillFromUnit(u); renderControls(); draw(); toast('단원 내용으로 채웠어요. 칸을 눌러 고쳐 쓰세요.');
+    });
+    const bc = $('#btn-clear', c); if (bc) bc.addEventListener('click', () => {
+      if (!confirm('이 게시물에 입력한 내용을 모두 지울까요?')) return;
+      TYPED = {}; saveTyped(state.kind); draw();
+    });
     $('#btn-print', c).addEventListener('click', () => window.print());
   }
 
   function draw() {
     const unit = state.src === 'unit' && state.unitId ? getUnit(state.unitId) : null;
     const el = $('#sheets');
-    el.className = 'sheets ' + state.size;
+    el.className = 'sheets ' + state.size + (state.src === 'type' ? ' typing' : '');
     S.setPage(state.size);
-    const pages = BUILD[state.kind](unit, { cats: state.cats, routines: state.routines });
+    const typing = state.src === 'type' && ['board', 'conceptwall', 'questionwall'].includes(state.kind);
+    TYPED = state.src === 'type' ? typedAll()[state.kind] || {} : {};
+    const pages = BUILD[state.kind](unit, { cats: state.cats, routines: state.routines, typing, counts: state.counts });
     el.innerHTML = pages.join('') || '<div class="empty" style="background:#fff">보여 줄 내용이 없어요. 단원에 내용을 채우거나 「빈 양식」을 골라 주세요.</div>';
     S.applyRenderMode(el);
     $('#page-count') && ($('#page-count').textContent = `${$$('.sheet', el).length}장`);
@@ -229,6 +356,45 @@
       history.replaceState(null, '', u);
     }
   }
+
+  /* 직접 입력: 쓰는 대로 저장하고, 넘치면 글자를 줄여요 */
+  const sheetsEl = $('#sheets');
+  let plainOK = false;
+  try { const t = document.createElement('div'); t.contentEditable = 'plaintext-only'; plainOK = t.contentEditable === 'plaintext-only'; } catch { plainOK = false; }
+  const textOf = (el) => el.innerText.replace(/ /g, ' ').replace(/\n+$/, '');
+  sheetsEl.addEventListener('focusin', (e) => { const el = e.target.closest && e.target.closest('.edit'); if (el && plainOK && el.contentEditable !== 'plaintext-only') el.contentEditable = 'plaintext-only'; });
+  sheetsEl.addEventListener('input', (e) => {
+    const el = e.target.closest && e.target.closest('.edit');
+    if (!el) return;
+    const v = textOf(el);
+    if (!v.trim() && el.innerHTML !== '') el.innerHTML = '';
+    TYPED[el.dataset.k] = v; saveTyped(state.kind);
+    S.fitAll(el.parentElement);
+  });
+  sheetsEl.addEventListener('paste', (e) => {
+    const el = e.target.closest && e.target.closest('.edit');
+    if (!el) return;
+    e.preventDefault();
+    const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, t);
+  });
+  sheetsEl.addEventListener('click', (e) => {
+    const sw = e.target.closest('.qt-switch');
+    if (sw) {
+      const i = sw.dataset.qt;
+      const cur = TYPED[`qt-${i}`] !== undefined ? TYPED[`qt-${i}`] : QT_ORDER[i % 4];
+      const next = QT_ORDER[(QT_ORDER.indexOf(cur) + 1) % QT_ORDER.length];
+      TYPED[`qt-${i}`] = next; saveTyped(state.kind);
+      const inf = qtInfo(next);
+      sw.closest('.mini').style.setProperty('--c', inf.c);
+      sw.firstElementChild.textContent = inf.name;
+      return;
+    }
+    if (e.target.closest('.edit')) return;
+    const box = e.target.closest('.txt, .word, .qtext, .mfield, .lb, .uq, .meaning, .bigq, .more, .band');
+    const ed2 = box && box.querySelector('.edit');
+    if (ed2) { ed2.focus(); const r = document.createRange(); r.selectNodeContents(ed2); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+  });
 
   if (qs('render') !== '1') renderControls();
   else document.body.classList.add('render');

@@ -1,6 +1,6 @@
 /* tools/render-prints.js 가 만든 목록이에요. 손으로 고치지 마세요. */
 window.CI_DOWNLOADS = {
- "built": "2026-12-06T03:00:16.010Z",
+ "built": "2026-12-06T03:21:31.846Z",
  "items": [
   {
    "id": "board",
@@ -290,14 +290,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-frayer-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 256942
+     "bytes": 256989
     }
    ],
    "png": [
     {
      "file": "png/ws-frayer-01.png",
      "orient": "p",
-     "bytes": 32462
+     "bytes": 32638
     }
    ]
   },
@@ -309,14 +309,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-stw-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 272326
+     "bytes": 272244
     }
    ],
    "png": [
     {
      "file": "png/ws-stw-01.png",
      "orient": "p",
-     "bytes": 29772
+     "bytes": 29625
     }
    ]
   },
@@ -328,14 +328,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-kwl-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 239524
+     "bytes": 239545
     }
    ],
    "png": [
     {
      "file": "png/ws-kwl-01.png",
      "orient": "p",
-     "bytes": 25925
+     "bytes": 25835
     }
    ]
   },
@@ -347,14 +347,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-sort-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 264795
+     "bytes": 264981
     }
    ],
    "png": [
     {
      "file": "png/ws-sort-01.png",
      "orient": "p",
-     "bytes": 28639
+     "bytes": 28415
     }
    ]
   },
@@ -366,14 +366,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-genframe-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 468524
+     "bytes": 468973
     }
    ],
    "png": [
     {
      "file": "png/ws-genframe-01.png",
      "orient": "p",
-     "bytes": 47931
+     "bytes": 47426
     }
    ]
   },
@@ -385,19 +385,19 @@ window.CI_DOWNLOADS = {
      "file": "ws-grasps-A4.pdf",
      "size": "A4",
      "pages": 2,
-     "bytes": 652226
+     "bytes": 652223
     }
    ],
    "png": [
     {
      "file": "png/ws-grasps-01.png",
      "orient": "p",
-     "bytes": 27561
+     "bytes": 27720
     },
     {
      "file": "png/ws-grasps-02.png",
      "orient": "p",
-     "bytes": 30332
+     "bytes": 30469
     }
    ]
   },
@@ -409,14 +409,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-reflect-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 190977
+     "bytes": 190868
     }
    ],
    "png": [
     {
      "file": "png/ws-reflect-01.png",
      "orient": "p",
-     "bytes": 31902
+     "bytes": 31680
     }
    ]
   }

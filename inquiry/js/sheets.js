@@ -15,7 +15,7 @@
     { id: 'reflect', name: '성찰지 (전에는…이제는…)', icon: '🔄', desc: '생각이 어떻게 바뀌었는지 돌아봐요.' },
   ];
 
-  const header = (title, unit, extra = '') => `<div class="wh"><h1>${unit && unit.title ? `<span class="unitname">${esc(unit.title)}${unit.grade ? ' · ' + esc(unit.grade) : ''}</span>` : ''}${title}</h1>
+  const header = (title, unit, extra = '') => `<div class="wh"><h1 class="fit" data-min="14">${unit && unit.title ? `<span class="unitname">${esc(unit.title)}${unit.grade ? ' · ' + esc(unit.grade) : ''}</span>` : ''}${title}</h1>
     <div class="who">${extra || '<span></span>학년 <span></span>반 <span></span>번 이름<span style="min-width:calc(22 * var(--u))"></span>'}</div></div>`;
   const box = (t, q, c, style = '') => `<div class="box" style="--c:${c || '#141838'};${style}"><div class="bt"><span class="chip-c"></span>${t}</div>${q ? `<div class="bq">${q}</div>` : ''}<div class="fill"></div></div>`;
   const page = (inner, credit) => `<div class="sheet p"><div class="ws">${inner}</div>${S.foot((credit ? credit + ' · ' : '') + SITE)}</div>`;

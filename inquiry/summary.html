@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단원 설계서 한 장 요약 · 개념 탐구 공방</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  @page { size: A4 portrait; margin: 10mm 11mm; }
+  .doc { background: #fff; max-width: 210mm; margin: 0 auto; padding: 12mm 12mm; border: 1.5px solid var(--hair-strong); border-radius: 10px; font-size: 10pt; line-height: 1.45; color: #141838; }
+  .doc h1 { font-size: 18pt; margin: 0 0 2mm; }
+  .doc .meta { display: flex; flex-wrap: wrap; gap: 2mm 5mm; font-size: 9pt; color: #4f5573; margin-bottom: 4mm; }
+  .doc .meta b { color: #141838; }
+  .doc table { width: 100%; border-collapse: collapse; margin-bottom: 3mm; page-break-inside: auto; }
+  .doc th, .doc td { border: 1px solid #9ea3c0; padding: 1.6mm 2.2mm; vertical-align: top; text-align: left; }
+  .doc th { background: #f1f0fa; font-weight: 800; white-space: nowrap; width: 24mm; }
+  .doc thead th { width: auto; text-align: center; }
+  .doc tr { page-break-inside: avoid; }
+  .doc ul, .doc ol { margin: 0; padding-left: 4.5mm; }
+  .doc .stage { background: #141838; color: #fff; font-weight: 900; padding: 1.2mm 3mm; border-radius: 2mm; font-size: 9.5pt; margin: 4mm 0 2mm; display: inline-block; }
+  .doc .code { font-weight: 900; color: #3346c8; }
+  .doc .warn { color: #9a5b00; font-size: 8pt; font-weight: 700; }
+  .doc .F { color: #134f8c; font-weight: 800; } .doc .C { color: #0b5e43; font-weight: 800; } .doc .D { color: #9c2622; font-weight: 800; }
+  .doc .gen { font-weight: 800; }
+  .doc .foot { font-size: 7.5pt; color: #6e7391; text-align: center; margin-top: 3mm; }
+  .doc .empty-c { color: #9aa0bf; }
+  @media print { .doc { border: 0; padding: 0; max-width: none; border-radius: 0; } }
+  @media (max-width: 700px) { .doc { padding: 16px; font-size: 13px; } .doc th { width: auto; white-space: normal; } }
+</style>
+</head>
+<body>
+<header class="topbar no-print" data-page="unit"></header>
+<main id="main" class="wrap">
+  <div class="row no-print" style="margin-bottom:16px">
+    <h1 style="margin:0;flex:1;min-width:200px">📄 단원 설계서 한 장 요약</h1>
+    <label for="unit-sel" class="sr-only">단원 고르기</label>
+    <select id="unit-sel" style="width:auto;max-width:320px"></select>
+    <a class="btn" id="edit-link" href="unit.html">✏️ 고치기</a>
+    <button class="btn primary" type="button" onclick="window.print()">🖨️ 인쇄 (A4)</button>
+  </div>
+  <p class="no-print small muted">인쇄 창에서 「배경 그래픽」을 켜면 색이 함께 나와요. 내용이 많으면 2쪽으로 이어져요.</p>
+  <article class="doc" id="doc"></article>
+</main>
+<footer class="site no-print"></footer>
+<script src="data/curriculum.js" onerror="window.CURRICULUM_MISSING=true"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/summary.js"></script>
+</body>
+</html>

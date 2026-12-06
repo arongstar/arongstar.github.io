@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>칠판 인터랙티브 자료 · 개념 탐구 공방</title>
+<meta name="description" content="전자칠판에서 개념 분류, 질문 벽, 사고루틴 진행, 프레이어 모형, 일반화 문장 퍼즐을 함께 해요.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/board.css">
+</head>
+<body>
+<header class="topbar" data-page="board"></header>
+<main id="main" class="wrap" style="max-width:1600px">
+  <div class="row" style="margin-bottom:12px">
+    <h1 style="margin:0;flex:1;min-width:220px">🖐️ 칠판 인터랙티브 자료</h1>
+    <label for="unit-sel" class="small" style="margin:0">단원</label>
+    <select id="unit-sel" style="width:auto;max-width:280px"></select>
+  </div>
+  <div class="board-tabs" role="tablist" aria-label="칠판 도구" id="tabs"></div>
+  <section id="stage" class="stage" aria-label="칠판">
+    <div class="stage-bar"><h2 id="tool-title"></h2><span class="spacer"></span>
+      <button class="bbtn" type="button" id="btn-reset">🧹 처음부터</button>
+      <button class="bbtn" type="button" id="btn-full">⛶ 전체 화면</button>
+    </div>
+    <div id="tool"></div>
+  </section>
+  <p class="small muted" style="margin-top:10px">🔒 칠판에 쓴 내용은 이 기기 브라우저에만 저장돼요. 학생 이름은 쓰지 마세요. 「처음부터」를 누르면 지워져요.</p>
+</main>
+<footer class="site"></footer>
+<script src="data/curriculum.js" onerror="window.CURRICULUM_MISSING=true"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/checker.js"></script>
+<script src="js/board.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사고루틴 모음 · 개념 탐구 공방</title>
+<meta name="description" content="Project Zero 사고루틴 12가지를 아이 눈높이 말로 정리했어요. 단계, 쓰기 좋은 때, 선생님 팁.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar" data-page="routines"></header>
+<main id="main" class="wrap">
+  <div class="page-head">
+    <span class="eyebrow">Project Zero 사고루틴</span>
+    <h1>💭 사고루틴 모음</h1>
+    <p>사고루틴은 학생의 생각을 겉으로 드러내게 돕는 짧은 질문 순서예요. 목적에 따라 <b>탐색</b>(생각 열기), <b>종합</b>(생각 모으기), <b>심화</b>(생각 깊게 하기)로 나눠 보았어요. 포스터로 인쇄하거나 칠판에서 단계별로 진행할 수 있어요.</p>
+    <div class="row"><a class="btn star" href="print.html?kind=routines&amp;src=blank">🖨️ 포스터로 인쇄하기</a><a class="btn" href="board.html?tool=routine">⏱️ 칠판에서 진행하기</a></div>
+  </div>
+  <div class="row" style="margin-bottom:14px" role="group" aria-label="목적별로 보기" id="filters"></div>
+  <div class="grid c3" id="list"></div>
+  <p class="credit" style="margin-top:20px">Project Zero, Harvard Graduate School of Education의 사고루틴(CC BY-NC-SA 4.0)을 우리말로 다시 쓰고 정리했어요. 원문: <a href="https://pz.harvard.edu/thinking-routines" target="_blank" rel="noopener">pz.harvard.edu/thinking-routines</a>. 이 페이지의 루틴 설명도 같은 조건(출처 표시·비영리·동일조건 변경 허락)으로 나눌 수 있어요.</p>
+</main>
+<footer class="site"></footer>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  const { $, $$, esc } = window.CI;
+  const D = window.CI_DATA;
+  const P = ['전체', '탐색', '종합', '심화'];
+  let cur = '전체';
+  const phaseName = (id) => (D.PHASES.find((p) => p.id === id) || {}).name;
+  function draw() {
+    $('#filters').innerHTML = P.map((p) => `<button class="chip" type="button" data-p="${p}" aria-pressed="${p === cur}">${p}</button>`).join('');
+    $$('#filters [data-p]').forEach((b) => b.addEventListener('click', () => { cur = b.dataset.p; draw(); }));
+    $('#list').innerHTML = D.ROUTINES.filter((r) => cur === '전체' || r.purpose === cur).map((r) => `<article class="card routine-card">
+      <img src="${r.img}" alt="" width="96" height="96" style="float:right;width:96px;height:96px;border-radius:14px;margin:0 0 8px 8px;object-fit:cover">
+      <span class="purpose-tag">${esc(r.purpose)}</span> <span class="tiny muted">${esc(r.time)} · 어울리는 단계: ${r.phases.map(phaseName).join(', ')}</span>
+      <h3 style="margin-top:6px">${esc(r.name)} <span class="en">${esc(r.en)}</span></h3>
+      <p class="small"><b>이럴 때</b> ${esc(r.when)}</p>
+      <ol class="small">${r.steps.map((s) => `<li><b>${esc(s.k)}</b> — ${esc(s.q)} <span class="muted">(${esc(s.tip)})</span></li>`).join('')}</ol>
+      <p class="small note" style="clear:both">👩‍🏫 ${esc(r.teacher)}</p>
+      <div class="row"><a class="btn sm" href="print.html?kind=routines&amp;src=blank&amp;routines=${r.id}">포스터</a><a class="btn sm ghost" href="board.html?tool=routine">칠판 진행</a></div>
+    </article>`).join('');
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

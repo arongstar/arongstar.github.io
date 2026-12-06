@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개념 탐구 공방 · 개념기반 탐구학습 단원 설계 도우미</title>
+<meta name="description" content="초등 선생님을 위한 개념기반 탐구학습 도우미. 단원 설계, 교실 게시물, 활동지, 칠판 자료를 한곳에서 만들어요.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar" data-page="home"></header>
+<main id="main" class="wrap">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">초등 선생님용 · 로그인 없이 · 이 기기에만 저장</span>
+      <h1>개념으로 묻고, 탐구로 이해하는 단원을 함께 만들어요</h1>
+      <p class="lead">성취기준에서 출발해 핵심어, 핵심 문장(일반화), 탐구 질문, 전이 과제, 차시 흐름까지 한 단계씩 설계해요. 설계한 단원으로 칠판 안내표, 개념벽, 활동지를 바로 인쇄해요.</p>
+      <div class="row">
+        <a class="btn primary" href="unit.html?new=1">＋ 새 단원 설계하기</a>
+        <a class="btn star" href="#examples">예시 단원 살펴보기</a>
+        <a class="btn ghost" href="downloads.html">인쇄 파일 바로 받기</a>
+      </div>
+    </div>
+    <img src="img/hero-inquiry.webp" alt="돋보기로 나뭇잎을 들여다보는 별 캐릭터 그림" width="320" height="320">
+  </section>
+
+  <div class="note privacy"><b>🔒 안심하세요</b><span>입력한 내용은 이 기기의 브라우저(localStorage)에만 저장돼요. 서버로 보내지 않고, AI에 직접 연결하지도 않아요. 학생 이름·사진·평가 기록은 넣지 마세요. 브라우저 기록을 지우면 단원도 지워지니, 중요한 단원은 「내보내기」로 파일을 남겨 두세요.</span></div>
+
+  <section class="section" id="units">
+    <h2>📁 내 단원</h2>
+    <div class="row" style="margin-bottom:12px">
+      <a class="btn primary sm" href="unit.html?new=1">＋ 새 단원</a>
+      <button class="btn sm" type="button" id="btn-import">⬆️ 파일에서 가져오기</button>
+      <button class="btn sm" type="button" id="btn-export-all">⬇️ 모두 내보내기</button>
+      <input type="file" id="file-import" accept=".json,application/json" class="hidden" aria-label="단원 파일 고르기">
+    </div>
+    <div class="unit-list" id="unit-list"></div>
+  </section>
+
+  <section class="section" id="examples">
+    <h2>🌱 예시 단원</h2>
+    <p class="muted">불러오면 「내 단원」에 복사본이 생겨요. 마음껏 고쳐 보세요.</p>
+    <div class="grid c3" id="example-list"></div>
+  </section>
+
+  <section class="section">
+    <h2>🧰 무엇을 할 수 있나요?</h2>
+    <div class="grid c3">
+      <a class="card link y" href="unit.html"><span class="icon" aria-hidden="true">🧭</span><h3>단원 설계 도우미</h3><p class="small">경기도 「깊이있는 수업」 3단계 흐름으로 성취기준 → 핵심어 → 개념적 렌즈 → 핵심 문장 → 탐구 질문 → KUD → GRASPS → 차시 흐름을 차례로 채워요.</p></a>
+      <a class="card link b" href="print.html"><span class="icon" aria-hidden="true">🏫</span><h3>교실 꾸미기 인쇄 꾸러미</h3><p class="small">칠판 단원 안내표, 개념벽, 탐구 질문 벽, 사고루틴 포스터, 탐구 단계 포스터를 A4·A3로 인쇄해요.</p></a>
+      <a class="card link g" href="sheets.html"><span class="icon" aria-hidden="true">✏️</span><h3>활동지</h3><p class="small">프레이어 모형, 보기-생각-궁금, KWL, 개념 분류, 일반화 문장 틀, 전이 과제 안내지, 성찰지.</p></a>
+      <a class="card link p" href="board.html"><span class="icon" aria-hidden="true">🖐️</span><h3>칠판 인터랙티브 자료</h3><p class="small">전자칠판에서 개념 분류, 질문 벽, 사고루틴 진행(타이머), 프레이어 모형, 문장 퍼즐을 함께 해요.</p></a>
+      <a class="card link v" href="routines.html"><span class="icon" aria-hidden="true">💭</span><h3>사고루틴 모음</h3><p class="small">Project Zero 사고루틴 12가지를 아이 눈높이 말로 정리했어요.</p></a>
+      <a class="card link" href="guide.html"><span class="icon" aria-hidden="true">📘</span><h3>처음이라면</h3><p class="small">개념, 개념적 렌즈, 핵심 문장, 질문 3종 같은 용어를 짧게 알려 드려요.</p></a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="note blue"><b>💡 모든 수업을 개념기반 탐구로 바꿀 필요는 없어요.</b> 2022 개정 교육과정의 「탐구」는 넓은 의미의 탐구예요. 이 도구는 여러 방법 가운데 하나로, 단원 성격에 맞을 때 골라 쓰세요.</div>
+  </section>
+</main>
+<footer class="site"></footer>
+<script src="data/curriculum.js" onerror="window.CURRICULUM_MISSING=true"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인쇄 파일 내려받기 · 개념 탐구 공방</title>
+<meta name="description" content="개념벽, 탐구 질문 벽, 사고루틴 포스터, 칠판 안내표, 활동지를 PDF·PNG로 바로 내려받아요.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .dl { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: start; }
+  .dl img { width: 100%; border: 1.5px solid var(--hair-strong); border-radius: 10px; background: #fff; }
+  .pngs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pngs a { font-size: .82rem; padding: 3px 9px; border: 1.5px solid var(--hair-strong); border-radius: 999px; text-decoration: none; color: var(--ink); background: #fff; }
+  .pngs a:hover { border-color: var(--line); }
+  @media (max-width: 600px) { .dl { grid-template-columns: 90px 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar" data-page="downloads"></header>
+<main id="main" class="wrap">
+  <div class="page-head">
+    <span class="eyebrow">바로 쓰는 인쇄 파일</span>
+    <h1>⬇️ 인쇄 파일 내려받기</h1>
+    <p>단원과 상관없이 쓸 수 있는 <b>빈 양식(일반용)</b> 게시물과 활동지예요. PDF는 A4·A3로 바로 인쇄하고, PNG는 한 장씩 그림으로 받아 다른 문서에 넣을 수 있어요. 내 단원 내용으로 채운 게시물은 <a href="print.html">교실 꾸미기</a>에서 만들어요.</p>
+    <p class="small muted">인쇄할 때: 여백 「없음」, 배경 그래픽 「켜기」, 배율 「실제 크기(100%)」. 사고루틴 자료는 Project Zero(CC BY-NC-SA 4.0) 조건에 따라 비영리로만 나눌 수 있어요.</p>
+  </div>
+  <div class="grid" id="list" style="gap:14px"></div>
+</main>
+<footer class="site"></footer>
+<script src="js/common.js"></script>
+<script src="downloads/manifest.js" onerror="window.CI_DOWNLOADS=null"></script>
+<script>
+(function () {
+  const { $, esc } = window.CI;
+  const M = window.CI_DOWNLOADS;
+  const kb = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.round(b / 1024) + 'KB');
+  if (!M || !M.items || !M.items.length) { $('#list').innerHTML = '<div class="empty">아직 만든 파일이 없어요. <a href="print.html">교실 꾸미기</a>에서 바로 인쇄할 수 있어요.</div>'; return; }
+  $('#list').innerHTML = M.items.map((it) => `<div class="card soft dl">
+    <img src="downloads/${it.png[0] ? it.png[0].file : ''}" alt="${esc(it.name)} 첫 장 미리보기" loading="lazy">
+    <div><h3>${esc(it.name)}</h3>
+      <div class="row">${it.pdf.map((p) => `<a class="btn sm ${p.size === 'A4' ? 'star' : ''}" href="downloads/${p.file}" download>📄 PDF ${p.size} · ${p.pages}쪽 · ${kb(p.bytes)}</a>`).join('')}</div>
+      <div class="pngs" aria-label="PNG 한 장씩">${it.png.map((p, i) => `<a href="downloads/${p.file}" download>🖼️ ${i + 1}장</a>`).join('')}</div>
+    </div></div>`).join('');
+})();
+</script>
+</body>
+</html>

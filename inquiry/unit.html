@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단원 설계 도우미 · 개념 탐구 공방</title>
+<meta name="description" content="성취기준에서 핵심 문장, 탐구 질문, 전이 과제, 차시 흐름까지 한 단계씩 설계해요.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar" data-page="unit"></header>
+<main id="main" class="wrap">
+  <div id="no-unit" class="hidden">
+    <div class="card" style="max-width:640px;margin:30px auto;text-align:center">
+      <h1>단원을 먼저 골라 주세요</h1>
+      <p>새 단원을 만들거나, 예시 단원을 불러와서 시작해요.</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" id="btn-new-here" type="button">＋ 새 단원 만들기</button>
+        <a class="btn" href="index.html#units">내 단원 목록</a>
+      </div>
+    </div>
+  </div>
+  <div id="wiz" class="wiz hidden">
+    <aside class="steps" aria-label="설계 단계">
+      <div class="unit-title-box"><div class="t" id="side-title">새 단원</div><div class="s" id="side-saved">자동 저장돼요</div></div>
+      <ol id="step-list"></ol>
+    </aside>
+    <div>
+      <div class="mobile-steps">
+        <label for="step-select">설계 단계</label>
+        <select id="step-select"></select>
+      </div>
+      <section class="panel" id="panel"></section>
+    </div>
+  </div>
+</main>
+<dialog id="ai-dlg" aria-labelledby="ai-title">
+  <div class="dlg-head"><h2 id="ai-title">🤖 AI에게 도움받기</h2><span class="spacer"></span><button class="btn ghost sm" type="button" data-close>닫기</button></div>
+  <div class="dlg-body">
+    <p class="small">아래 글을 복사해서 선생님이 쓰는 AI(Claude, ChatGPT 등)에 붙여 넣으세요. 이 앱은 AI에 직접 연결하지 않아요.</p>
+    <div class="note small" style="margin-bottom:10px">🔒 학생 이름·번호·사진·평가 기록은 넣지 마세요. 아래 글에는 단원 설계 내용만 들어 있어요. AI 답은 참고만 하고, 성취기준 코드와 문장은 꼭 원문과 비교해 주세요.</div>
+    <label for="ai-text">붙여 넣을 글 (고쳐 써도 돼요)</label>
+    <textarea id="ai-text" rows="14" style="font-size:.88rem"></textarea>
+  </div>
+  <div class="dlg-foot"><button class="btn star" type="button" id="ai-copy">📋 복사하기</button></div>
+</dialog>
+<footer class="site"></footer>
+<script src="data/curriculum.js" onerror="window.CURRICULUM_MISSING=true"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/checker.js"></script>
+<script src="js/prompt.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/wizard.js"></script>
+</body>
+</html>

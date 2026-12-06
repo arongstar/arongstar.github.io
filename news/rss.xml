@@ -7,6 +7,62 @@
     <description>선생님이 직접 만든 교실 앱·교안·수업게임 모음</description>
     <language>ko-KR</language>
     <item>
+      <title>[새 앱] 개념 탐구 공방</title>
+      <link>https://arongstar.kr/apps/concept-inquiry/</link>
+      <guid isPermaLink="false">https://arongstar.kr/apps/concept-inquiry/#app-2026-12-06</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 앱</category>
+      <description>성취기준에서 출발해 핵심어·개념적 렌즈·핵심 문장(일반화)·탐구 질문·GRASPS 전이 과제·차시 흐름까지 한 단계씩 설계해요. 설계한 단원으로 칠판 안내표·개념벽·질문 벽·사고루틴 포스터·활동지를 바로 인쇄해요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 바탕화면 달력</title>
+      <link>https://arongstar.kr/tools/wallpaper/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/wallpaper/#tool-2026-12-06</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>2027년 열두 달 계절 그림 달력을 내 화면 크기에 맞춰 받아요. 우리 학교 일정도 넣을 수 있어요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 학급 시간표 만들기</title>
+      <link>https://arongstar.kr/tools/timetable/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/timetable/#tool-2026-12-06</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>과목 단추로 칸을 칠하듯 시간표를 채워요. 과목 색·전담 표시, 칠판에 크게 띄우기, A4·학생용 작은 시간표 인쇄까지.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 수업 시계</title>
+      <link>https://arongstar.kr/tools/bell/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/bell/#tool-2026-12-06</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>지금 몇 교시인지, 수업·쉬는 시간이 얼마 남았는지 칠판에 크게 띄워요. 수업 시작·끝에 종소리, 1분 전 예비종도 울려요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 과제 확인판</title>
+      <link>https://arongstar.kr/tools/homework/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/homework/#tool-2026-12-06</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>번호 칸을 눌러 낸 학생을 표시하고, 칠판에는 아직 안 낸 번호만 크게 보여요. 과제별 기록을 모아 엑셀로 옮겨요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 학부모 상담 주간 시간표</title>
+      <link>https://arongstar.kr/tools/meeting/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/meeting/#tool-2026-12-06</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>상담 날짜·시간을 정하고 가정별 1~3지망을 넣으면 겹치지 않게 한 번에 배정해요. 안내 문구 복사와 상담 시간표 인쇄까지.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 주간학습 안내 만들기</title>
+      <link>https://arongstar.kr/tools/weekly/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/weekly/#tool-2026-12-06</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>우리 반 시간표가 저절로 들어간 한 주 표에 학습 내용·준비물·가정 안내를 적어 A4 한 장으로 인쇄해요. 알림장 글로도 복사돼요.</description>
+    </item>
+    <item>
       <title>[새 앱] AI 에이전트 공방</title>
       <link>https://arongstar.kr/apps/agent-workshop/</link>
       <guid isPermaLink="false">https://arongstar.kr/apps/agent-workshop/#app-2026-12-05</guid>
@@ -269,62 +325,6 @@
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
       <description>활동 시간을 크게 띄워요. 끝나면 소리로 알려 줘요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 랜덤 뽑기</title>
-      <link>https://arongstar.kr/tools/picker/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/picker/#tool-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>번호나 이름으로 발표자를 공정하게 뽑아요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 모둠 편성</title>
-      <link>https://arongstar.kr/tools/groups/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/groups/#tool-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>모둠 수나 모둠당 인원으로 한 번에 나눠요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] QR 만들기</title>
-      <link>https://arongstar.kr/tools/qr/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/qr/#tool-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>링크를 큰 QR로 띄워 학생이 태블릿으로 바로 들어와요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 모둠 점수판</title>
-      <link>https://arongstar.kr/tools/score/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/score/#tool-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>모둠별 점수를 크게 띄우고 숫자 키로 바로 올려요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 학급 온도계</title>
-      <link>https://arongstar.kr/tools/thermometer/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/thermometer/#tool-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>칭찬 온도를 함께 올려 목표 보상에 닿아요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 자리 바꾸기</title>
-      <link>https://arongstar.kr/tools/seats/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/seats/#tool-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>교실 모양대로 자리를 섞고, 두 자리를 눌러 바로 바꿔요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 발표 순서</title>
-      <link>https://arongstar.kr/tools/order/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/order/#tool-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>발표 순서를 공정하게 섞고, 지금·다음 차례를 크게 띄워요.</description>
     </item>
   </channel>
 </rss>

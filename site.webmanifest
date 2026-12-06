@@ -10,5 +10,11 @@
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "칠판 홈", "short_name": "칠판 홈", "url": "/tools/home/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "수업 시계 (지금 몇 교시)", "short_name": "수업 시계", "url": "/tools/bell/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "학급 시간표", "short_name": "시간표", "url": "/tools/timetable/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "타이머", "short_name": "타이머", "url": "/tools/timer/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

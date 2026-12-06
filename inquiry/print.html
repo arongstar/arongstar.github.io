@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교실 꾸미기 인쇄 꾸러미 · 개념 탐구 공방</title>
+<meta name="description" content="칠판 단원 안내표, 개념벽, 탐구 질문 벽, 사고루틴 포스터, 탐구 단계 포스터를 A4·A3로 인쇄해요.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/sheets.css">
+</head>
+<body>
+<header class="topbar no-print" data-page="print"></header>
+<main id="main" class="wrap" style="max-width:1500px">
+  <div class="page-head no-print">
+    <span class="eyebrow">교실 환경구성</span>
+    <h1>교실 꾸미기 인쇄 꾸러미</h1>
+    <p>설계한 단원으로 채우거나 빈 양식으로 인쇄해요. 글자가 커서 교실 뒤에서도 잘 보여요. 같은 종류는 같은 색이에요. 바로 쓸 수 있는 PDF·그림 파일은 <a href="downloads.html">내려받기</a>에 있어요.</p>
+  </div>
+  <div class="kit">
+    <aside class="controls no-print" id="controls" aria-label="인쇄 설정"></aside>
+    <section class="preview-area" id="preview" aria-label="인쇄 미리보기">
+      <p class="no-print small" style="margin:0 0 10px;font-weight:700">미리보기 · <span id="page-count"></span></p>
+      <div class="sheets A4" id="sheets"></div>
+    </section>
+  </div>
+</main>
+<footer class="site no-print"></footer>
+<script src="data/curriculum.js" onerror="window.CURRICULUM_MISSING=true"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/sheetkit.js"></script>
+<script src="js/print.js"></script>
+</body>
+</html>

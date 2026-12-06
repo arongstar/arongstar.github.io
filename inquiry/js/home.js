@@ -66,6 +66,7 @@
       <a class="btn sm primary" href="unit.html?unit=${encodeURIComponent(u.id)}">이어서 설계</a>
       <a class="btn sm" href="summary.html?unit=${encodeURIComponent(u.id)}">한 장 요약</a>
       <a class="btn sm" href="print.html?unit=${encodeURIComponent(u.id)}">게시물</a>
+      ${(() => { const b = window.CI.bases.get(u.id); if (!b) return ''; const d = window.CI.unitDiff(b.unit, u); return `<a class="btn sm ghost" href="compare.html?unit=${encodeURIComponent(u.id)}" title="학년 꾸러미로 받은 공통본과 지금 판을 견줘요">🔍 공통본과 ${d.length ? d.length + '곳 다름' : '같음'}</a>`; })()}
       <button class="btn sm ghost" type="button" data-share="${esc(u.id)}">🔗 링크</button>
       <button class="btn sm ghost" type="button" data-dup="${esc(u.id)}" title="같은 내용으로 새 단원을 하나 더 만들어요">사본</button>
       <button class="btn sm ghost" type="button" data-exp="${esc(u.id)}">내보내기</button>

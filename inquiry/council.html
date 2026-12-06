@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학년 협의회 한 장 · 개념 탐구 공방</title>
+<meta name="description" content="학년 단원들의 월별 일정, 단원마다 맡은 반, 여러 단원에 이어지는 개념, 공통본과 같은지를 A4 가로 한 장으로 묶어 학년 협의회 자료로 인쇄해요.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  @page { size: A4 landscape; margin: 8mm 9mm; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-bottom: 12px; }
+  .ctrl label { display: grid; gap: 4px; font-size: .85rem; font-weight: 700; }
+  .ctrl select { width: auto; max-width: 260px; }
+  .cc-doc { background: #fff; border: 1.5px solid var(--hair-strong); border-radius: 10px; padding: 7mm 8mm; color: #141838; font-size: 9.2pt; line-height: 1.4; max-width: 297mm; margin: 0 auto; }
+  .cc-doc h1 { font-size: 15pt; margin: 0; }
+  .cc-doc .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 4mm; margin-bottom: 3mm; border-bottom: 2px solid #141838; padding-bottom: 2mm; }
+  .cc-doc .top .meta { font-size: 9pt; color: #4f5573; text-align: right; }
+  .cc-doc .top .meta span[contenteditable] { display: inline-block; min-width: 26mm; border-bottom: 1px solid #b4b8d0; color: #141838; }
+  .cc-doc h2 { font-size: 10.5pt; margin: 3mm 0 1.5mm; }
+  .cc-doc table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .cc-doc th, .cc-doc td { border: 1px solid #9ea3c0; padding: 1.1mm 1.6mm; vertical-align: middle; text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+  .cc-doc thead th { background: #f1f0fa; font-weight: 800; text-align: center; font-size: 8.6pt; }
+  .cc-doc td.ut b { display: block; font-size: 9.4pt; }
+  .cc-doc td.ut small { color: #6e7391; font-size: 7.8pt; }
+  .cc-doc td.cs { font-size: 8.2pt; }
+  .cc-doc .chip-c { display: inline-block; padding: 0 1.6mm; border-radius: 99px; background: #f1f2f8; margin: 0 .5mm .5mm 0; font-weight: 700; font-size: 8pt; }
+  .cc-doc .chip-c.cl-lens { background: #141838; color: #fff; }
+  .cc-doc td.mo { padding: 0; text-align: center; }
+  .cc-doc td.mo button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 9mm; cursor: pointer; }
+  .cc-doc td.mo.on button { background: var(--c, #9cc3ff); }
+  .cc-doc td.mo button:focus-visible { outline: 3px solid #ffc83d; outline-offset: -3px; }
+  .cc-doc td.ow select { width: 100%; min-height: 0; padding: .6mm 1mm; font-size: 8.6pt; border-radius: 4px; }
+  .cc-doc td.st { font-size: 8pt; text-align: center; }
+  .cc-doc .ok { color: #12936a; font-weight: 800; }
+  .cc-doc .warn { color: #b4570a; font-weight: 800; }
+  .cc-doc .shared { display: flex; flex-wrap: wrap; gap: 1.2mm 3mm; font-size: 8.6pt; }
+  .cc-doc .memo { min-height: 26mm; border: 1px solid #9ea3c0; border-radius: 2mm; padding: 2mm 3mm; white-space: pre-wrap; outline: none; background-image: repeating-linear-gradient(transparent, transparent 6.2mm, #e3e5f0 6.2mm, #e3e5f0 6.4mm); line-height: 6.4mm; }
+  .cc-doc .foot { font-size: 7.2pt; color: #6e7391; text-align: center; margin: 2mm 0 0; }
+  @media screen { .cc-doc [contenteditable]:focus { background-color: #fffbe6; } .cc-doc .memo:empty::before { content: '눌러서 협의할 것을 적어요 (예: 3단원 루브릭 맞추기, 9월 공개 수업 단원 정하기)'; color: #b3b7cf; } }
+  @media print { .cc-doc { border: 0; padding: 0; border-radius: 0; max-width: none; } .cc-doc td.ow select { appearance: none; -webkit-appearance: none; border: 0; padding: 0; background: none; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  @media (max-width: 900px) { .cc-doc { overflow-x: auto; } .cc-doc table { min-width: 900px; } }
+</style>
+</head>
+<body>
+<header class="topbar no-print" data-page="unit"></header>
+<main id="main" class="wrap" style="max-width:1300px">
+  <div class="row no-print" style="margin-bottom:10px">
+    <h1 style="margin:0;flex:1;min-width:220px">📋 학년 협의회 한 장</h1>
+    <button class="btn primary" type="button" onclick="window.print()">🖨️ 인쇄 (A4 가로)</button>
+  </div>
+  <p class="no-print small muted" style="margin-bottom:12px">학년 단원의 <b>월별 일정 · 맡은 반 · 이어지는 개념 · 공통본과 같은지</b>를 한 장에 모아요. 달 칸을 눌러 그 달에 하는 단원을 표시하고(시기에 「9~10월」처럼 적어 두면 처음부터 칠해져요), 맡은 반을 골라요. 고친 것은 이 기기에 학년마다 저장돼요.</p>
+  <div class="ctrl no-print">
+    <label>학년 <select id="grade-sel"></select></label>
+    <label>학기 <select id="term-sel"><option value="1">1학기 (3~7월)</option><option value="2">2학기 (8~2월)</option><option value="0">한 해 (3~2월)</option></select></label>
+  </div>
+  <article class="cc-doc" id="doc"></article>
+</main>
+<footer class="site no-print"></footer>
+<script src="data/curriculum.js" onerror="window.CURRICULUM_MISSING=true"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/council.js"></script>
+</body>
+</html>

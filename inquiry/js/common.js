@@ -190,6 +190,20 @@
     return u;
   }
   function emptyTrash() { try { localStorage.removeItem(KEY_TRASH); } catch {} }
+  /* ── 🔍 학년 공통본: 꾸러미·링크로 받은 그대로의 판을 따로 남겨 두고, 내가 고친 판과 견줘요 ──
+     'ci.base.v1' = { 단원 id: { unit: 받은 그대로, at: 받은 때, from: 보낸 곳 } } */
+  const KEY_BASE = 'ci.base.v1';
+  const bases = {
+    all() { try { const o = JSON.parse(localStorage.getItem(KEY_BASE) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } },
+    get(id) { const b = bases.all()[id]; return b && b.unit ? b : null; },
+    set(id, unit, from) {
+      const o = bases.all(), u = JSON.parse(JSON.stringify(unit)); delete u.typed; delete u.example; u.id = id;
+      o[id] = { unit: u, at: Date.now(), from: String(from || '').slice(0, 30) };
+      try { localStorage.setItem(KEY_BASE, JSON.stringify(o)); return true; } catch { return false; }
+    },
+    put(id, b) { const o = bases.all(); o[id] = b; try { localStorage.setItem(KEY_BASE, JSON.stringify(o)); } catch {} },
+    drop(id) { const o = bases.all(); if (o[id]) { delete o[id]; try { localStorage.setItem(KEY_BASE, JSON.stringify(o)); } catch {} } },
+  };
   /* 사본: 같은 내용으로 새 단원 하나 더 (직접 입력한 글도 함께) */
   function duplicateUnit(id) {
     const src = getUnit(id);
@@ -202,6 +216,7 @@
     list.splice(at < 0 ? 0 : at, 0, u); saveUnits(list);
     const t = typed.ofSlot(id);
     if (t) typed.putSlot(u.id, t);
+    const b = bases.get(id); if (b) bases.put(u.id, Object.assign({}, b, { unit: Object.assign({}, b.unit, { id: u.id }) })); // 사본도 같은 공통본과 견줘요
     return u;
   }
 
@@ -296,6 +311,10 @@
       Object.keys(prog).forEach((k) => { if (ids.has(k)) pOut[k] = prog[k]; });
       if (Object.keys(pOut).length) payload.progress = pOut;
       if (gradeClasses().length) payload.classes = gradeClasses();
+      const bs = bases.all(), bsOut = {};
+      Object.keys(bs).forEach((k) => { if (ids.has(k)) bsOut[k] = bs[k]; });
+      if (Object.keys(bsOut).length) payload.bases = bsOut;
+      payload.kind = 'all'; // 내 자료 옮기기(백업)예요. 받는 쪽에서 「공통본」으로 삼지 않아요
       workspaces.patch({ exportedAt: Date.now() });
     }
     const safe = (name || 'units').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
@@ -350,7 +369,8 @@
     });
     return { from: !Array.isArray(data) && data && data.from ? String(data.from).slice(0, 30) : '', exportedAt: (data && data.exportedAt) || '', items, free: !Array.isArray(data) && data && isObj(data.typedFree) ? data.typedFree : null,
       board: !Array.isArray(data) && data && isObj(data.board) ? data.board : null, progress: !Array.isArray(data) && data && isObj(data.progress) ? data.progress : null,
-      classes: !Array.isArray(data) && data && Array.isArray(data.classes) ? data.classes : null };
+      classes: !Array.isArray(data) && data && Array.isArray(data.classes) ? data.classes : null,
+      bases: !Array.isArray(data) && data && isObj(data.bases) ? data.bases : null, backup: !Array.isArray(data) && !!data && data.kind === 'all' };
   }
   /* choices[i] = 'new'(그냥 더하기) | 'replace'(새 판으로 바꾸기) | 'copy'(사본으로 받기) | 'skip'(건너뛰기) */
   function applyImport(plan, choices) {
@@ -369,6 +389,7 @@
           saveTrash([{ unit: old, typed: typed.ofSlot(old.id), deletedAt: Date.now(), why: 'replaced' }, ...loadTrash().filter((t) => t.unit.id !== old.id)]);
           u.id = old.id; u.originId = old.originId; u.updatedAt = Date.now();
           list[at] = u; idMap[it.unit.id] = u.id;
+          if (!plan.backup) bases.set(u.id, u, plan.from);
           if (it.typed) { typed.dropSlot(u.id); typed.putSlot(u.id, it.typed); }
           r.replaced++; r.units++; if (!r.firstId) r.firstId = u.id;
           return;
@@ -377,6 +398,7 @@
       if (c === 'copy') { u.id = uid('u'); u.originId = u.id; u.title = (u.title || '제목 없는 단원') + ' (받은 판)'; r.copied++; }
       else { if (list.some((x) => x.id === u.id) || fresh.some((x) => x.id === u.id)) u.id = uid('u'); r.added++; idMap[it.unit.id] = u.id; }
       fresh.push(u); r.units++; if (!r.firstId) r.firstId = u.id;
+      if (!plan.backup) bases.set(u.id, u, plan.from); // 받은 그대로를 학년 공통본으로 남겨요
       if (it.typed) typed.putSlot(u.id, it.typed);
     });
     saveUnits([...fresh, ...list]); // 파일 속 차례 그대로 맨 위에
@@ -405,6 +427,7 @@
       Object.keys(plan.progress).forEach((src) => { const to = idMap[src]; if (to && p[to] === undefined && isObj(plan.progress[src])) { p[to] = plan.progress[src]; n++; } });
       if (n) wr('ci.progress.v1', p);
     }
+    if (plan.bases) Object.keys(plan.bases).forEach((src) => { const to = idMap[src], b = plan.bases[src]; if (to && !bases.get(to) && isObj(b) && isObj(b.unit)) bases.put(to, Object.assign({}, b, { unit: Object.assign({}, b.unit, { id: to }) })); });
     if (plan.classes && !gradeClasses().length) saveSettings({ classes: plan.classes.map((x) => cleanName(x, 12)).filter(Boolean).slice(0, 20) });
   }
   function importUnitsFromText(text) {
@@ -597,5 +620,5 @@
     window.addEventListener('load', () => { navigator.serviceWorker.register(swURL).catch(() => {}); });
   }
 
-  window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, restoreUnit, loadTrash, emptyTrash, duplicateUnit, currentUnit, typed, download, exportUnits, importUnitsFromText, unitDiff, planImport, applyImport, gradeClasses, workspaces, encodeShare, decodeShare, shareLink, importShared, openShareDialog, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
+  window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, restoreUnit, loadTrash, emptyTrash, duplicateUnit, currentUnit, typed, download, exportUnits, importUnitsFromText, unitDiff, planImport, applyImport, gradeClasses, workspaces, bases, encodeShare, decodeShare, shareLink, importShared, openShareDialog, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
 })();

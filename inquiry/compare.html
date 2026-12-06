@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학년 공통본과 다른 점 · 개념 탐구 공방</title>
+<meta name="description" content="학년 꾸러미로 받은 공통 단원과 내 반에 맞게 고친 단원을 나란히 놓고 무엇이 다른지 보여 줘요. 루브릭(평가 기준)이 반마다 달라지지 않았는지 확인해요.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  @page { size: A4 landscape; margin: 9mm 10mm; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-bottom: 12px; }
+  .ctrl label { display: grid; gap: 4px; font-size: .85rem; font-weight: 700; }
+  .ctrl select { width: auto; max-width: 340px; }
+  .ctrl .chk { display: flex; gap: 6px; align-items: center; font-weight: 700; min-height: 40px; }
+  .cmp { background: #fff; border: 1.5px solid var(--hair-strong); border-radius: 10px; padding: 8mm; color: #141838; font-size: 10pt; line-height: 1.45; }
+  .cmp h1 { font-size: 15pt; margin: 0 0 1mm; }
+  .cmp .sub { font-size: 9pt; color: #6e7391; margin: 0 0 3mm; }
+  .cmp .verdict { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 3mm 4mm; border-radius: 3mm; margin-bottom: 4mm; font-weight: 700; }
+  .cmp .verdict.ok { background: #e6f6ee; border: 1px solid #9ad3b5; }
+  .cmp .verdict.warn { background: #fff4d6; border: 1px solid #f0c64a; }
+  .cmp table { width: 100%; border-collapse: collapse; margin-bottom: 4mm; table-layout: fixed; }
+  .cmp th, .cmp td { border: 1px solid #b4b8d0; padding: 1.6mm 2.2mm; vertical-align: top; text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+  .cmp thead th { background: #f1f0fa; font-weight: 800; }
+  .cmp th.sec { width: 26mm; background: #fafaff; }
+  .cmp th.sec small { display: block; font-weight: 700; margin-top: 1mm; }
+  .cmp th.sec .same { color: #12936a; }
+  .cmp th.sec .diff { color: #b4570a; }
+  .cmp td.act { width: 30mm; text-align: center; vertical-align: middle; }
+  .cmp tr.changed td.mine { background: #fffbe6; }
+  .cmp tr { page-break-inside: avoid; }
+  .cmp ul { margin: 0; padding-left: 4.5mm; }
+  .cmp li + li { margin-top: .8mm; }
+  .cmp .add { background: #d8f5e5; border-radius: 2px; padding: 0 .6mm; }
+  .cmp .del { background: #ffe1e1; text-decoration: line-through; border-radius: 2px; padding: 0 .6mm; color: #8a2a2a; }
+  .cmp .k { color: #6e7391; font-weight: 700; margin-right: 1mm; }
+  .cmp .muted { color: #8a8fac; }
+  .cmp table.rb { margin: 0; table-layout: auto; font-size: 9pt; }
+  .cmp table.rb th, .cmp table.rb td { padding: 1mm 1.6mm; }
+  .cmp table.rb td.ch { background: #ffe8b0; }
+  .cmp .foot { font-size: 7.6pt; color: #6e7391; text-align: center; margin: 2mm 0 0; }
+  .cmp tr.same-row { display: none; }
+  .cmp.show-all tr.same-row { display: table-row; }
+  @media print { .cmp { border: 0; padding: 0; border-radius: 0; } .cmp td.act, .cmp th.act { display: none; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  @media (max-width: 760px) { .cmp { padding: 12px; overflow-x: auto; } .cmp > table { min-width: 680px; } }
+</style>
+</head>
+<body>
+<header class="topbar no-print" data-page="unit"></header>
+<main id="main" class="wrap">
+  <div class="row no-print" style="margin-bottom:10px">
+    <h1 style="margin:0;flex:1;min-width:220px">🔍 학년 공통본과 다른 점</h1>
+    <button class="btn primary" type="button" onclick="window.print()">🖨️ 인쇄 (A4 가로)</button>
+  </div>
+  <p class="no-print small muted" style="margin-bottom:12px">학년 꾸러미·링크로 받은 그대로의 판(<b>공통본</b>)과 내가 고친 판을 나란히 놓아요. <span class="del" style="background:#ffe1e1;text-decoration:line-through">빠진 것</span> · <span style="background:#d8f5e5">더한 것</span>으로 보여 주고, 칸마다 「공통본으로 되돌리기」를 할 수 있어요. 특히 <b>루브릭(평가 기준)</b>이 반마다 달라지지 않았는지 확인해요.</p>
+  <div class="ctrl no-print">
+    <label>내 단원 <select id="unit-sel"></select></label>
+    <label>견줄 판 <select id="base-sel"></select></label>
+    <button class="btn sm" type="button" id="base-file">📂 파일에서 공통본 불러오기</button>
+    <input type="file" id="base-input" accept=".json,application/json" class="hidden" aria-label="공통본 파일 고르기">
+    <label class="chk"><input type="checkbox" id="show-all"> 같은 칸도 보기</label>
+    <button class="btn sm ghost" type="button" id="set-base" title="지금 내 판을 이 단원의 공통본으로 삼아요 (학년 대표로 만든 선생님용)">📌 지금 판을 공통본으로</button>
+  </div>
+  <article class="cmp" id="cmp"></article>
+</main>
+<footer class="site no-print"></footer>
+<script src="data/curriculum.js" onerror="window.CURRICULUM_MISSING=true"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/compare.js"></script>
+</body>
+</html>

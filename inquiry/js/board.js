@@ -18,7 +18,12 @@
   let tool = TOOLS.some((t) => t.id === qs('tool')) ? qs('tool') : 'sort';
   let all = {};
   try { all = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { all = {}; }
-  const key = () => (unit ? unit.id : 'blank');
+  /* 반별 기록(교과전담 등): 같은 단원이라도 반마다 칠판을 따로 저장해요. '' = 반 구분 없음(예전과 같음).
+     반 목록은 all.__classes[단원 키] = { list: ['3반', …], last: '3반' } 에 둬요. 학생 이름은 쓰지 않아요. */
+  let cls = '';
+  const ukey = () => (unit ? unit.id : 'blank');
+  const key = () => ukey() + (cls ? '#' + cls : '');
+  const classInfo = () => { all.__classes = all.__classes || {}; const c = all.__classes[ukey()] = all.__classes[ukey()] || { list: [], last: '' }; return c; };
   const st = () => { all[key()] = all[key()] || {}; return all[key()]; };
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {} };
 
@@ -293,7 +298,8 @@
     $('#tabs').innerHTML = TOOLS.map((t) => `<button class="chip" role="tab" type="button" data-tool="${t.id}" aria-selected="${t.id === tool}" aria-pressed="${t.id === tool}">${t.icon} ${t.name}</button>`).join('');
     $$('#tabs [data-tool]').forEach((b) => b.addEventListener('click', () => { tool = b.dataset.tool; history.replaceState(null, '', `?tool=${tool}${unit ? '&unit=' + encodeURIComponent(unit.id) : ''}`); render(); }));
     const t = TOOLS.find((x) => x.id === tool);
-    $('#tool-title').textContent = `${t.icon} ${t.name}${unit && unit.title ? ' — ' + unit.title : ''}`;
+    $('#tool-title').textContent = `${t.icon} ${t.name}${unit && unit.title ? ' — ' + unit.title : ''}${cls ? ' · ' + cls : ''}`;
+    renderClasses();
     const ob = $('#btn-out'); const gw = (x) => x.replace('핵심 문장', window.CI.T('gen'));
     ob.textContent = `🖨️ ${gw(OUT[tool][0])} 인쇄`; ob.title = gw(OUT[tool][1]);
     RENDER[tool]($('#tool'));
@@ -305,7 +311,31 @@
   const id = qs('unit') || settings().currentId;
   unit = (id && getUnit(id)) || null;
   sel.innerHTML = `<option value="">단원 없이 (연습용)</option>${units.map((u) => `<option value="${esc(u.id)}" ${unit && u.id === unit.id ? 'selected' : ''}>${esc(u.title || '(제목 없음)')}</option>`).join('')}`;
-  sel.addEventListener('change', () => { unit = sel.value ? getUnit(sel.value) : null; if (unit) saveSettings({ currentId: unit.id }); render(); });
+  sel.addEventListener('change', () => { unit = sel.value ? getUnit(sel.value) : null; if (unit) saveSettings({ currentId: unit.id }); pickClass(classInfo().last); render(); });
+
+  // 반 고르기
+  const csel = $('#class-sel');
+  function pickClass(name) { const c = classInfo(); cls = name && c.list.includes(name) ? name : ''; c.last = cls; persist(); }
+  function renderClasses() {
+    const c = classInfo();
+    csel.innerHTML = `<option value="">반 구분 없음</option>${c.list.map((n) => `<option value="${esc(n)}" ${n === cls ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__add">＋ 반 추가…</option>${cls ? `<option value="__del">✕ 「${esc(cls)}」 기록 지우기</option>` : ''}`;
+    csel.value = cls;
+  }
+  csel.addEventListener('change', () => {
+    const v = csel.value, c = classInfo();
+    if (v === '__add') {
+      const name = (prompt('반 이름을 적어 주세요. (예: 3반, 5-2) 학생 이름은 쓰지 않아요.') || '').trim().replace(/[#<>]/g, '').slice(0, 12);
+      if (name && !c.list.includes(name)) { c.list.push(name); c.list.sort((a, b) => a.localeCompare(b, 'ko', { numeric: true })); }
+      if (name) pickClass(name);
+    } else if (v === '__del') {
+      if (confirm(`「${cls}」의 칠판 기록(모든 도구)을 지우고 반 목록에서 뺄까요?\n지운 기록은 되살릴 수 없어요.`)) {
+        delete all[key()]; c.list = c.list.filter((n) => n !== cls); pickClass('');
+        toast('반 기록을 지웠어요.');
+      }
+    } else pickClass(v);
+    render();
+  });
+  if (qs('cls')) { const c = classInfo(); const q = qs('cls').replace(/[#<>]/g, '').slice(0, 12); if (q && !c.list.includes(q)) c.list.push(q); pickClass(q); } else pickClass(classInfo().last);
 
   $('#btn-reset').addEventListener('click', () => {
     if (!confirm('이 도구의 칠판 내용을 지우고 처음부터 시작할까요?')) return;

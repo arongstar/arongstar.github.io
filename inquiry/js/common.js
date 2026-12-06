@@ -414,6 +414,11 @@
       <p><a href="sources.html">출처와 저작권</a> · <a href="guide.html">도움말</a> · <a href="https://arongstar.kr/">아롱별 교실</a></p>`;
   }
   document.addEventListener('DOMContentLoaded', () => { renderTopbar(); renderFooter(); });
+  /* 인터넷이 끊겨도 한 번 연 화면은 열리게 (sw.js — 인터넷이 되면 늘 새것부터) */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    const swURL = new URL('../sw.js', (document.currentScript && document.currentScript.src) || location.href).href; // js/common.js 옆 폴더의 위 = 사이트 뿌리
+    window.addEventListener('load', () => { navigator.serviceWorker.register(swURL).catch(() => {}); });
+  }
 
   window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, restoreUnit, loadTrash, emptyTrash, duplicateUnit, currentUnit, typed, download, exportUnits, importUnitsFromText, encodeShare, decodeShare, shareLink, importShared, openShareDialog, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
 })();

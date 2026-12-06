@@ -550,6 +550,7 @@
         const others = D.ROUTINES.filter((r) => !r.phases.includes(ph.id));
         return `<div class="phase" style="border-left-color:${ph.color}"><h3><span>${esc(ph.name)}</span><span class="tiny muted">${ph.en}</span><span class="spacer"></span>
           <a class="btn sm ghost" style="min-height:32px;padding:4px 10px" href="sheets.html?kind=pack&phase=${ph.id}&src=unit&unit=${encodeURIComponent(unit.id)}" title="이 단계에 쓰는 활동지를 한꺼번에 인쇄해요">📦 이 단계 자료</a>
+          <a class="btn sm ghost" style="min-height:32px;padding:4px 10px" href="plan.html?unit=${encodeURIComponent(unit.id)}&phase=${ph.id}" title="이 단계 한 차시의 교수·학습 과정안(약안)을 만들어요">📝 약안</a>
           <label class="small" for="h-${ph.id}" style="margin:0;font-weight:700">차시</label><input id="h-${ph.id}" data-h="${ph.id}" type="number" min="0" max="40" style="width:80px;min-height:36px" value="${esc(st.hours)}"></h3>
           <div class="purpose">${esc(ph.purpose)}</div>
           <div class="small" style="font-weight:800;margin-bottom:4px">사고루틴 <span class="muted tiny">(★ 이 단계에 잘 어울려요)</span></div>
@@ -594,6 +595,7 @@
         <div class="card soft"><h3>🖨️ 만들기</h3>
           <div class="grid" style="gap:10px">
             <a class="btn primary" href="summary.html?unit=${id}">📄 한 장 요약(단원 설계서) 보기·인쇄</a>
+            <a class="btn" href="plan.html?unit=${id}">📝 차시별 교수·학습 과정안(약안)</a>
             <a class="btn" href="print.html?unit=${id}">🏫 교실 게시물 만들기 (칠판·개념벽·질문벽)</a>
             <a class="btn" href="sheets.html?unit=${id}">✏️ 활동지 만들기</a>
             <a class="btn" href="board.html?unit=${id}">🖐️ 칠판 인터랙티브 자료 열기</a>

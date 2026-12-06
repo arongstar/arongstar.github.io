@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 학년 개념 지도 · 개념 탐구 공방</title>
+<meta name="description" content="내 단원들의 개념적 렌즈, 핵심어, 핵심 문장을 한 표로 모아 여러 단원에 이어지는 개념을 한눈에 봐요. 학년 교육과정 협의용으로 인쇄할 수 있어요.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  @page { size: A4 landscape; margin: 9mm 10mm; }
+  .map { background: #fff; border: 1.5px solid var(--hair-strong); border-radius: 10px; padding: 10mm; font-size: 9.6pt; line-height: 1.45; color: #141838; }
+  .map h1 { font-size: 16pt; margin: 0 0 3mm; }
+  .map h1 small { font-size: 10pt; color: #6e7391; font-weight: 600; margin-left: 2mm; }
+  .map h2 { font-size: 11pt; margin: 0 0 2mm; }
+  .map .shared { border: 1px dashed #b9bdd6; border-radius: 3mm; padding: 3mm 4mm; margin-bottom: 4mm; }
+  .map .shared ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5mm; }
+  .map table { width: 100%; border-collapse: collapse; }
+  .map th, .map td { border: 1px solid #9ea3c0; padding: 1.6mm 2mm; vertical-align: top; text-align: left; }
+  .map th { background: #f1f0fa; font-weight: 800; }
+  .map tr { page-break-inside: avoid; }
+  .map ol { margin: 0; padding-left: 4.5mm; }
+  .map .ut { font-weight: 800; color: #141838; text-decoration: none; }
+  .map .meta { font-size: 8.4pt; color: #6e7391; margin-top: .6mm; }
+  .map .q { font-weight: 600; }
+  .map .cc { display: inline-block; padding: .2mm 2mm; border-radius: 99px; background: #f3f4fa; color: #3d4366; font-weight: 700; font-size: 9pt; margin: 0 .6mm .8mm 0; }
+  .map mark { border-radius: 2px; padding: 0 .4mm; font-weight: 700; }
+  .map .muted { color: #8a8fac; font-weight: 400; }
+  .map .foot { font-size: 7.6pt; color: #6e7391; text-align: center; margin: 3mm 0 0; }
+  @media print { .map { border: 0; padding: 0; border-radius: 0; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  @media (max-width: 760px) { .map { padding: 12px; overflow-x: auto; } .map table { min-width: 680px; } }
+</style>
+</head>
+<body>
+<header class="topbar no-print" data-page="unit"></header>
+<main id="main" class="wrap">
+  <div class="row no-print" style="margin-bottom:10px">
+    <h1 style="margin:0;flex:1;min-width:220px">🗺️ 우리 학년 개념 지도</h1>
+    <label for="grade-sel" class="sr-only">학년 고르기</label>
+    <select id="grade-sel" style="width:auto;max-width:260px"></select>
+    <button class="btn primary" type="button" onclick="window.print()">🖨️ 인쇄 (A4 가로)</button>
+  </div>
+  <p class="no-print small muted" style="margin-bottom:14px">내 단원들의 개념적 렌즈·핵심어·핵심 문장을 한 표로 모았어요. <b>같은 색</b>은 여러 단원에 함께 나오는 개념이에요. 학년 교육과정 협의회에서 단원 사이 연결을 함께 볼 때 써요. 동학년 선생님 단원은 「🔗 링크」나 파일로 받아 오면 함께 보여요.</p>
+  <article class="map" id="map"></article>
+</main>
+<footer class="site no-print"></footer>
+<script src="data/curriculum.js" onerror="window.CURRICULUM_MISSING=true"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/map.js"></script>
+</body>
+</html>

@@ -59,7 +59,7 @@
   if (!u && units.length) u = units[0];
   if (!u) { $('#doc').innerHTML = '<div class="empty">아직 단원이 없어요. <a href="unit.html?new=1">새 단원</a>을 만들거나 <a href="index.html#examples">예시 단원</a>을 불러와 주세요.</div>'; sel.classList.add('hidden'); return; }
   sel.innerHTML = units.map((x) => `<option value="${esc(x.id)}" ${x.id === u.id ? 'selected' : ''}>${esc(x.title || '(제목 없음)')}</option>`).join('');
-  const show = (unit) => { render(unit); $('#edit-link').href = `unit.html?unit=${encodeURIComponent(unit.id)}`; saveSettings({ currentId: unit.id }); history.replaceState(null, '', `?unit=${encodeURIComponent(unit.id)}`); };
+  const show = (unit) => { render(unit); $('#edit-link').href = `unit.html?unit=${encodeURIComponent(unit.id)}`; $('#plan-link').href = `plan.html?unit=${encodeURIComponent(unit.id)}`;saveSettings({ currentId: unit.id }); history.replaceState(null, '', `?unit=${encodeURIComponent(unit.id)}`); };
   sel.addEventListener('change', () => show(units.find((x) => x.id === sel.value)));
   show(u);
 })();

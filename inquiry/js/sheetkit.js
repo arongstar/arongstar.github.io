@@ -13,6 +13,8 @@
     $$('.fit', root).forEach((el) => {
       el.style.fontSize = '';
       let size = parseFloat(getComputedStyle(el).fontSize);
+      const z = +el.dataset.z || 0; // 직접 입력 칸의 글자 크기 단계 (한 단계에 15%씩)
+      if (z) { size *= Math.pow(1.15, z); el.style.fontSize = size + 'px'; }
       const min = parseFloat(el.dataset.min || 9);
       let guard = 0;
       while ((el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && size > min && guard < 60) {

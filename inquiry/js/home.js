@@ -19,7 +19,7 @@
     $$('[data-exp]', host).forEach((b) => b.addEventListener('click', () => { const u = list.find((x) => x.id === b.dataset.exp); exportUnits([u], u.title || '단원'); }));
     $$('[data-del]', host).forEach((b) => b.addEventListener('click', () => {
       const u = list.find((x) => x.id === b.dataset.del);
-      if (!confirm(`「${u.title || '제목 없는 단원'}」을(를) 지울까요?\n지운 단원은 되살릴 수 없어요. 필요하면 먼저 「내보내기」로 파일을 남겨 두세요.`)) return;
+      if (!confirm(`「${u.title || '제목 없는 단원'}」을(를) 지울까요?\n이 단원으로 직접 입력한 게시물·활동지 글도 함께 지워져요.\n지운 단원은 되살릴 수 없어요. 필요하면 먼저 「내보내기」로 파일을 남겨 두세요.`)) return;
       deleteUnit(u.id); renderUnits(); toast('단원을 지웠어요.');
     }));
   }
@@ -43,14 +43,18 @@
   $('#btn-import').addEventListener('click', () => $('#file-import').click());
   $('#file-import').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    try { const n = importUnitsFromText(await f.text()); toast(`단원 ${n}개를 가져왔어요.`); renderUnits(); }
+    try {
+      const r = importUnitsFromText(await f.text());
+      const parts = [r.units ? `단원 ${r.units}개` : '', r.free ? `단원 없이 쓴 게시물·활동지 ${r.free}개` : ''].filter(Boolean);
+      toast(parts.length ? `${parts.join(', ')}를 가져왔어요.` : '가져올 내용이 없었어요.'); renderUnits();
+    }
     catch (err) { toast('가져오지 못했어요: ' + err.message); }
     e.target.value = '';
   });
   $('#btn-export-all').addEventListener('click', () => {
     const list = loadUnits();
-    if (!list.length) return toast('내보낼 단원이 없어요.');
-    exportUnits(list, '모든단원_' + new Date().toISOString().slice(0, 10));
+    if (!list.length && !window.CI.typed.ofSlot(window.CI.typed.FREE)) return toast('내보낼 단원이 없어요.');
+    exportUnits(list, '모든단원_' + new Date().toISOString().slice(0, 10), true);
   });
   renderUnits();
   renderExamples();

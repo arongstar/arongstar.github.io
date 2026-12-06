@@ -5,11 +5,10 @@
   const S = window.CI_SHEET;
   const SITE = '개념 탐구 공방 · arongstar.kr/inquiry';
 
-  /* ───── 직접 입력하기: 종이 위 점선 칸에 바로 써요. 이 기기(localStorage)에만 저장 ───── */
-  const TKEY = 'ci.print.typed.v1';
-  const typedAll = () => { try { return JSON.parse(localStorage.getItem(TKEY) || '{}') || {}; } catch { return {}; } };
-  let TYPED = {}; // 지금 고른 종류의 입력값 { 칸 이름: 글 }
-  function saveTyped(kind) { const all = typedAll(); all[kind] = TYPED; try { localStorage.setItem(TKEY, JSON.stringify(all)); } catch { toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'); } }
+  /* ───── 직접 입력하기: 종이 위 점선 칸에 바로 써요. 이 기기(localStorage)에만, 단원마다 따로 저장 (common.js CI.typed) ───── */
+  const TY = window.CI.typed;
+  let TYPED = {}; // 지금 고른 단원·종류의 입력값 { 칸 이름: 글 }
+  function saveTyped(kind) { TY.set('print', state.unitId, kind, TYPED); }
   /* 입력 칸: 바깥 상자(모양) 안에 넣는 글 칸. 넘치면 글자가 작아져요(fit). 정렬은 칸마다 저장돼요. */
   const ed = (key, ph, min = 10, cls = '') => window.CI_TYPE.field(TYPED, key, ph, min, cls);
 
@@ -227,13 +226,13 @@
     src: qs('src') || (qs('unit') ? 'unit' : (settings().currentId && getUnit(settings().currentId) ? 'unit' : 'blank')),
     unitId: qs('unit') || settings().currentId || '',
     size: qs('size') === 'A3' ? 'A3' : 'A4',
-    cats: Object.fromEntries(Object.keys(CAT).map((k) => [k, true])),
+    cats: Object.fromEntries(Object.keys(CAT).map((k) => [k, !qs('cats') || qs('cats').split(',').includes(k)])), // ?cats=gen 처럼 고를 수 있어요 (칠판 → 인쇄)
     routines: (qs('routines') || '').split(',').filter(Boolean),
-    counts: Object.assign({ gen: 3, question: 3, cards: 8, qcards: 8 }, typedAll()._counts || {}),
+    counts: Object.assign({ gen: 3, question: 3, cards: 8, qcards: 8 }, TY.counts('print')),
   };
   if (!KINDS.some((k) => k.id === state.kind)) state.kind = 'board';
   if (!['unit', 'blank', 'type'].includes(state.src)) state.src = 'blank';
-  function saveCounts() { const all = typedAll(); all._counts = state.counts; try { localStorage.setItem(TKEY, JSON.stringify(all)); } catch {} }
+  function saveCounts() { TY.setCounts('print', state.counts); }
 
   /* 직접 입력 칸에 단원 내용을 한 번에 넣어요 (그다음 마음대로 고쳐 써요) */
   function fillFromUnit(unit) {
@@ -267,7 +266,7 @@
       qsl.forEach((q, i) => { T2[`q-${i}`] = q.text; T2[`qt-${i}`] = q.type; });
       state.counts.qcards = Math.min(24, Math.max(4, Math.ceil(qsl.length / 4) * 4));
     }
-    Object.keys(TYPED).forEach((k) => { if (k.endsWith("@a")) T2[k] = TYPED[k]; }); // 정렬은 그대로 둬요
+    Object.keys(TYPED).forEach((k) => { if (k.includes('@')) T2[k] = TYPED[k]; }); // 정렬·글자 크기는 그대로 둬요
     TYPED = T2; saveTyped(state.kind); saveCounts();
   }
 
@@ -277,15 +276,15 @@
     const num = (k, lab, max, step = 1) => `<label class="small" style="display:flex;align-items:center;gap:8px;margin-top:6px">${lab}<input type="number" data-count="${k}" min="${step}" max="${max}" step="${step}" value="${state.counts[k]}" style="width:72px"></label>`;
     const counts = state.kind === 'board' ? num('gen', `${esc(T('gen'))} 띠 수`, 8) + num('question', '탐구 질문 띠 수', 8)
       : state.kind === 'conceptwall' ? num('cards', '작은 개념 카드 수 (4장씩)', 24, 4) : num('qcards', '질문 카드 수 (4장씩)', 24, 4);
-    return `<div class="note blue small" style="margin-top:10px"><b>✏️ 종이 위 칸을 눌러 바로 입력하세요.</b> 글이 길면 글자가 저절로 작아져요. 입력한 내용은 이 기기에만 저장되고, 인쇄할 때는 칸 표시가 사라져요.${state.kind === 'questionwall' ? ' 질문 카드 머리띠를 누르면 질문 종류가 바뀌어요.' : ''}</div>
+    return `<div class="note blue small" style="margin-top:10px"><b>✏️ 종이 위 칸을 눌러 바로 입력하세요.</b> 글이 길면 글자가 저절로 작아져요. 입력한 내용은 이 기기에 단원마다 따로 저장되고(처음 화면 「내보내기」 파일에도 함께 담겨요), 인쇄할 때는 칸 표시가 사라져요.${state.kind === 'questionwall' ? ' 질문 카드 머리띠를 누르면 질문 종류가 바뀌어요.' : ''}</div>
       ${counts}
-      <div class="row" style="margin-top:10px">${units.length ? '<button type="button" class="btn sm" id="btn-fill">📥 단원 내용으로 채우기</button>' : ''}<button type="button" class="btn sm ghost" id="btn-clear">🧹 입력 지우기</button></div>`;
+      <div class="row" style="margin-top:10px">${getUnit(state.unitId) ? '<button type="button" class="btn sm" id="btn-fill">📥 단원 내용으로 채우기</button>' : ''}<button type="button" class="btn sm ghost" id="btn-clear">🧹 입력 지우기</button></div>`;
   }
 
   function renderControls() {
     const units = loadUnits();
-    if (!units.some((u) => u.id === state.unitId)) state.unitId = units[0] ? units[0].id : '';
     if (!units.length && state.src === 'unit') state.src = 'blank';
+    state.unitId = window.CI_TYPE.pickUnit(units, state.unitId, state.src === 'type');
     const c = $('#controls');
     c.innerHTML = `<div class="card">
       <h2 style="font-size:1.05rem">1. 무엇을 만들까요?</h2>
@@ -297,7 +296,7 @@
         <label><input type="radio" name="src" value="type" ${state.src === 'type' ? 'checked' : ''}> <span>✏️ 직접 입력하기</span></label>
         <label><input type="radio" name="src" value="blank" ${state.src === 'blank' ? 'checked' : ''}> <span>빈 양식 (손으로 쓰기)</span></label>
       </div>
-      ${units.length ? `<label for="unit-sel" class="small" style="margin-top:8px">단원</label><select id="unit-sel">${units.map((u) => `<option value="${esc(u.id)}" ${u.id === state.unitId ? 'selected' : ''}>${esc(u.title || '(제목 없음)')}</option>`).join('')}</select>` : '<p class="tiny muted">아직 만든 단원이 없어요. 빈 양식을 쓰거나 <a href="index.html#examples">예시 단원</a>을 불러와 보세요.</p>'}
+      ${units.length ? window.CI_TYPE.unitSelect(units, state.unitId, state.src === 'type') : '<p class="tiny muted">아직 만든 단원이 없어요. 빈 양식을 쓰거나 <a href="index.html#examples">예시 단원</a>을 불러와 보세요.</p>'}
       <div id="type-opts">${typeOptsHTML(units)}</div>
       <h2 style="font-size:1.05rem;margin-top:16px">3. 종이</h2>
       <div class="seg" role="group" aria-label="종이 크기">${['A4', 'A3'].map((s) => `<button type="button" class="chip" data-size="${s}" aria-pressed="${state.size === s}">${s}</button>`).join('')}</div>
@@ -309,7 +308,7 @@
     $('#kind-desc').textContent = KINDS.find((k) => k.id === state.kind).desc;
     $$('input[name=kind]', c).forEach((r) => r.addEventListener('change', () => { state.kind = r.value; renderControls(); draw(); }));
     $$('input[name=src]', c).forEach((r) => r.addEventListener('change', () => { state.src = r.value; renderControls(); draw(); }));
-    const us = $('#unit-sel', c); if (us) us.addEventListener('change', () => { state.unitId = us.value; if (state.src === 'type') return; state.src = 'unit'; $$('input[name=src]', c).forEach((r) => (r.checked = r.value === 'unit')); draw(); });
+    const us = $('#unit-sel', c); if (us) us.addEventListener('change', () => { state.unitId = us.value; if (state.src !== 'type') state.src = 'unit'; renderControls(); draw(); });
     $$('[data-size]', c).forEach((b) => b.addEventListener('click', () => { state.size = b.dataset.size; $$('[data-size]', c).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); }));
     const ko = $('#kind-opts', c);
     if (state.kind === 'board') {
@@ -343,7 +342,7 @@
     el.className = 'sheets ' + state.size + (state.src === 'type' ? ' typing' : '');
     S.setPage(state.size);
     const typing = state.src === 'type' && ['board', 'conceptwall', 'questionwall'].includes(state.kind);
-    TYPED = state.src === 'type' ? typedAll()[state.kind] || {} : {};
+    TYPED = state.src === 'type' ? TY.get('print', state.unitId, state.kind) : {};
     const pages = BUILD[state.kind](unit, { cats: state.cats, routines: state.routines, typing, counts: state.counts });
     el.innerHTML = pages.join('') || '<div class="empty" style="background:#fff">보여 줄 내용이 없어요. 단원에 내용을 채우거나 「빈 양식」을 골라 주세요.</div>';
     S.applyRenderMode(el);
@@ -352,7 +351,10 @@
     if (!document.body.classList.contains('render')) {
       const u = new URL(location.href);
       u.searchParams.set('kind', state.kind); u.searchParams.set('size', state.size); u.searchParams.set('src', state.src);
-      if (unit) u.searchParams.set('unit', unit.id); else u.searchParams.delete('unit');
+      const on = Object.keys(CAT).filter((k) => state.cats[k]);
+      if (state.kind === 'board' && on.length < Object.keys(CAT).length) u.searchParams.set('cats', on.join(',')); else u.searchParams.delete('cats');
+      const uid = unit ? unit.id : state.src === 'type' ? state.unitId : '';
+      if (uid) u.searchParams.set('unit', uid); else u.searchParams.delete('unit');
       history.replaceState(null, '', u);
     }
   }

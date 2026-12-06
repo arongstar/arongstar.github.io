@@ -13,14 +13,17 @@
     { id: 'genframe', name: '일반화 문장 틀', icon: '🧩', desc: '개념 낱말과 동사로 핵심 문장을 만들어요.' },
     { id: 'grasps', name: '전이 과제 안내지 + 자기평가', icon: '🎯', desc: 'GRASPS 과제 안내와 루브릭, 자기평가 체크리스트' },
     { id: 'reflect', name: '성찰지 (전에는…이제는…)', icon: '🔄', desc: '생각이 어떻게 바뀌었는지 돌아봐요.' },
+    { id: 'pack', name: '탐구 단계별 묶음', icon: '📦', desc: '탐구 단계를 고르면 그 단계에 쓰는 활동지를 한꺼번에 인쇄해요. 그 단계의 사고루틴 포스터·칠판 자료로도 바로 갈 수 있어요.' },
   ];
+  /* 탐구 단계마다 기본으로 묶는 활동지 (고쳐 고를 수 있어요) */
+  const PACK = { intro: ['stw', 'kwl'], explore: ['frayer', 'sort'], generalize: ['genframe'], transfer: ['grasps'], wrap: ['kwl', 'reflect'] }; // 아래 SHEET_IDS 순서대로
+  const SHEET_IDS = ['frayer', 'stw', 'kwl', 'sort', 'genframe', 'grasps', 'reflect'];
 
-  /* ───── 직접 입력하기: 활동지 칸에 바로 써요. 이 기기(localStorage)에만 저장 ───── */
-  const TKEY = 'ci.sheets.typed.v1';
-  const typedAll = () => { try { return JSON.parse(localStorage.getItem(TKEY) || '{}') || {}; } catch { return {}; } };
-  let TYPED = {}; // 지금 고른 활동지의 입력값 { 칸 이름: 글, '칸 이름@a': 정렬 }
+  /* ───── 직접 입력하기: 활동지 칸에 바로 써요. 이 기기(localStorage)에만, 단원마다 따로 저장 (common.js CI.typed) ───── */
+  const TY = window.CI.typed;
+  let TYPED = {}; // 지금 고른 단원·활동지의 입력값 { 칸 이름: 글, '칸 이름@a': 정렬 }
   let typing = false;
-  function saveTyped(kind) { const all = typedAll(); all[kind] = TYPED; try { localStorage.setItem(TKEY, JSON.stringify(all)); } catch { toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'); } }
+  function saveTyped(kind) { TY.set('sheets', state.unitId, kind, TYPED); }
   const ed = (key, ph, min = 9, cls = '', label = '') => window.CI_TYPE.field(TYPED, key, ph, min, cls, label);
   /* 처음 보일 글이 있는 칸 (지우면 빈칸으로 저장돼요) */
   const edDef = (key, def, ph, min = 9, cls = '') => window.CI_TYPE.field(Object.assign({}, TYPED, { [key]: TYPED[key] !== undefined ? TYPED[key] : def }), key, ph, min, cls);
@@ -182,7 +185,7 @@
         (r.cells || []).slice(0, 4).forEach((c, j) => { if (c) T2[`gr-r${i}-${j}`] = c; });
       });
     }
-    Object.keys(TYPED).forEach((k) => { if (k.endsWith('@a')) T2[k] = TYPED[k]; });
+    Object.keys(TYPED).forEach((k) => { if (k.includes('@')) T2[k] = TYPED[k]; }); // 정렬·글자 크기는 그대로 둬요
     TYPED = T2; saveTyped(kind);
   }
 
@@ -191,14 +194,38 @@
     src: qs('src') || (qs('unit') || (settings().currentId && getUnit(settings().currentId)) ? 'unit' : 'blank'),
     unitId: qs('unit') || settings().currentId || '',
     concept: qs('concept') || '',
+    phase: D.PHASES.some((p) => p.id === qs('phase')) ? qs('phase') : 'intro',
+    pack: null,
   };
-  if (!BUILD[state.kind]) state.kind = 'frayer';
+  if (!BUILD[state.kind] && state.kind !== 'pack') state.kind = 'frayer';
+  state.pack = qs('kinds') ? SHEET_IDS.filter((k) => qs('kinds').split(',').includes(k)) : PACK[state.phase].slice();
+  const packMode = () => state.kind === 'pack';
+  function packHTML(unit) {
+    const ph = D.PHASES.find((p) => p.id === state.phase);
+    const plan = unit && unit.lessons && unit.lessons.phases ? unit.lessons.phases[state.phase] || {} : {};
+    let rids = (plan.routines || []).filter((id) => D.ROUTINES.some((r) => r.id === id));
+    const mine = rids.length > 0;
+    if (!mine) rids = D.ROUTINES.filter((r) => r.phases.includes(state.phase)).map((r) => r.id);
+    const rnames = rids.map((id) => D.ROUTINES.find((r) => r.id === id).name);
+    const uq = unit ? '&unit=' + encodeURIComponent(unit.id) : '';
+    return `<h2 style="font-size:1.05rem;margin-top:16px">탐구 단계</h2>
+      <div class="radio-list">${D.PHASES.map((p) => `<label><input type="radio" name="phase" value="${p.id}" ${p.id === state.phase ? 'checked' : ''}> <span><b style="color:${p.color}">${esc(p.name)}</b> <span class="tiny muted">${esc(p.kid)}</span></span></label>`).join('')}</div>
+      ${unit && (plan.hours || plan.activities) ? `<div class="note small" style="margin-top:8px"><b>내 단원 계획 · ${esc(ph.name)}${plan.hours ? ' ' + esc(plan.hours) + '차시' : ''}</b><br>${esc(String(plan.activities || '').slice(0, 160))}${String(plan.activities || '').length > 160 ? '…' : ''}</div>` : ''}
+      <h2 style="font-size:1.05rem;margin-top:16px">묶을 활동지 <span class="tiny muted">(★ 이 단계에 잘 어울려요)</span></h2>
+      <div class="radio-list">${KINDS.filter((k) => SHEET_IDS.includes(k.id)).map((k) => `<label><input type="checkbox" data-pk="${k.id}" ${state.pack.includes(k.id) ? 'checked' : ''}> <span>${PACK[state.phase].includes(k.id) ? '★ ' : ''}${k.icon} ${esc(k.name)}</span></label>`).join('')}</div>
+      <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">
+        <a class="btn sm" href="print.html?kind=routines&src=blank&routines=${rids.join(',')}" title="${esc(rnames.join(', '))}">💭 사고루틴 포스터 ${rids.length}장 →</a>
+        <a class="btn sm ghost" href="board.html?tool=routine${uq}">🖐️ 칠판에서 진행 →</a>
+      </div>
+      <p class="tiny muted" style="margin-top:6px">${mine ? '내 단원 계획에 고른 사고루틴' : '이 단계에 잘 어울리는 사고루틴'}: ${esc(rnames.join(', '))}. 포스터는 종이 방향이 달라서 따로 인쇄해요.</p>`;
+  }
   if (!['unit', 'type', 'blank'].includes(state.src)) state.src = 'blank';
 
   function renderControls() {
     const units = loadUnits();
-    if (!units.some((u) => u.id === state.unitId)) state.unitId = units[0] ? units[0].id : '';
+    if (packMode() && state.src === 'type') state.src = units.length ? 'unit' : 'blank'; // 묶음은 단원 내용·빈 양식으로 인쇄해요
     if (!units.length && state.src === 'unit') state.src = 'blank';
+    state.unitId = window.CI_TYPE.pickUnit(units, state.unitId, state.src === 'type');
     const unit = state.src === 'unit' ? getUnit(state.unitId) : null;
     const typeMode = state.src === 'type';
     const c = $('#controls');
@@ -209,12 +236,13 @@
       <h2 style="font-size:1.05rem;margin-top:16px">2. 내용</h2>
       <div class="radio-list">
         <label><input type="radio" name="src" value="unit" ${state.src === 'unit' ? 'checked' : ''} ${units.length ? '' : 'disabled'}> <span>내 단원으로 채우기</span></label>
-        <label><input type="radio" name="src" value="type" ${typeMode ? 'checked' : ''}> <span>✏️ 직접 입력하기</span></label>
+        ${packMode() ? '' : `<label><input type="radio" name="src" value="type" ${typeMode ? 'checked' : ''}> <span>✏️ 직접 입력하기</span></label>`}
         <label><input type="radio" name="src" value="blank" ${state.src === 'blank' ? 'checked' : ''}> <span>빈 양식 (손으로 쓰기)</span></label>
       </div>
-      ${units.length ? `<label for="unit-sel" class="small" style="margin-top:8px">단원</label><select id="unit-sel">${units.map((u) => `<option value="${esc(u.id)}" ${u.id === state.unitId ? 'selected' : ''}>${esc(u.title || '(제목 없음)')}</option>`).join('')}</select>` : ''}
-      ${typeMode ? `<div class="note small" style="margin-top:10px">오른쪽 활동지의 칸을 눌러 바로 쓰세요. 칸을 누르면 위에 <b>정렬 단추</b>(왼쪽·가운데·오른쪽)가 나와요. 쓴 내용은 이 기기에만 저장되고, 인쇄하면 칸 표시는 사라져요.</div>
-      <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${units.length ? '<button class="btn sm" type="button" id="btn-fill">📥 고른 단원 내용으로 채우기</button>' : ''}<button class="btn sm ghost" type="button" id="btn-clear">🧹 모두 지우기</button></div>` : ''}
+      ${units.length ? window.CI_TYPE.unitSelect(units, state.unitId, typeMode) : ''}
+      ${typeMode ? `<div class="note small" style="margin-top:10px">오른쪽 활동지의 칸을 눌러 바로 쓰세요. 칸을 누르면 위에 <b>정렬 단추</b>(왼쪽·가운데·오른쪽)가 나와요. 쓴 내용은 이 기기에 단원마다 따로 저장되고(처음 화면 「내보내기」 파일에도 함께 담겨요), 인쇄하면 칸 표시는 사라져요.</div>
+      <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${getUnit(state.unitId) ? '<button class="btn sm" type="button" id="btn-fill">📥 고른 단원 내용으로 채우기</button>' : ''}<button class="btn sm ghost" type="button" id="btn-clear">🧹 모두 지우기</button></div>` : ''}
+      ${packMode() ? packHTML(unit) + '<p class="tiny muted" style="margin-top:6px">✏️ 화면에서 직접 입력하려면 위에서 활동지를 하나씩 골라 주세요.</p>' : ''}
       ${state.kind === 'frayer' && !typeMode ? `<label for="concept" class="small" style="margin-top:8px">가운데 개념</label><input id="concept" type="text" list="kw-list" value="${esc(state.concept)}" placeholder="${unit && unit.keywords[0] ? esc(unit.keywords[0]) : '비우면 빈칸'}"><datalist id="kw-list">${(unit ? unit.keywords : []).map((w) => `<option value="${esc(w)}">`).join('')}</datalist>` : ''}
       <button class="btn primary" type="button" id="btn-print" style="width:100%;margin-top:16px">🖨️ 인쇄하기 (A4)</button>
       <p class="tiny muted" style="margin-top:8px">인쇄 창에서 여백 「없음」, 배경 그래픽 「켜기」로 맞춰 주세요. 활동지의 이름 칸은 종이에만 써요. 이 앱은 학생 정보를 저장하지 않아요.</p>
@@ -222,6 +250,8 @@
     $$('input[name=kind]', c).forEach((r) => r.addEventListener('change', () => { state.kind = r.value; renderControls(); draw(); }));
     $$('input[name=src]', c).forEach((r) => r.addEventListener('change', () => { state.src = r.value; renderControls(); draw(); }));
     const us = $('#unit-sel', c); if (us) us.addEventListener('change', () => { state.unitId = us.value; if (state.src !== 'type') state.src = 'unit'; renderControls(); draw(); });
+    $$('input[name=phase]', c).forEach((r) => r.addEventListener('change', () => { state.phase = r.value; state.pack = PACK[state.phase].slice(); renderControls(); draw(); }));
+    $$('[data-pk]', c).forEach((cb) => cb.addEventListener('change', () => { state.pack = SHEET_IDS.filter((k) => $(`[data-pk="${k}"]`, c).checked); draw(); }));
     const ci = $('#concept', c); if (ci) ci.addEventListener('input', window.CI.debounce(() => { state.concept = ci.value.trim(); draw(); }, 300));
     const bf = $('#btn-fill', c); if (bf) bf.addEventListener('click', () => {
       const u = getUnit(state.unitId); if (!u) return;
@@ -238,18 +268,23 @@
   function draw() {
     const unit = state.src === 'unit' && state.unitId ? getUnit(state.unitId) : null;
     const el = $('#sheets');
-    typing = state.src === 'type';
-    TYPED = typing ? typedAll()[state.kind] || {} : {};
+    typing = state.src === 'type' && !packMode();
+    TYPED = typing ? TY.get('sheets', state.unitId, state.kind) : {};
     el.className = 'sheets A4' + (typing ? ' typing' : '');
     S.setPage('A4');
-    el.innerHTML = BUILD[state.kind](unit, { concept: state.concept }).join('');
+    el.innerHTML = packMode()
+      ? state.pack.flatMap((k) => BUILD[k](unit, { concept: state.concept })).join('') || '<div class="empty" style="background:#fff">묶을 활동지를 하나 이상 골라 주세요.</div>'
+      : BUILD[state.kind](unit, { concept: state.concept }).join('');
     S.applyRenderMode(el);
     $('#page-count').textContent = `${$$('.sheet', el).length}장`;
     if (document.body.classList.contains('render')) S.layout(el); else requestAnimationFrame(() => S.layout(el, $('#preview')));
     if (!document.body.classList.contains('render')) {
       const u = new URL(location.href);
       u.searchParams.set('kind', state.kind); u.searchParams.set('src', state.src);
-      if (unit) u.searchParams.set('unit', unit.id); else u.searchParams.delete('unit');
+      if (packMode()) { u.searchParams.set('phase', state.phase); if (state.pack.join() !== PACK[state.phase].join()) u.searchParams.set('kinds', state.pack.join(',')); else u.searchParams.delete('kinds'); }
+      else { u.searchParams.delete('phase'); u.searchParams.delete('kinds'); }
+      const uid = unit ? unit.id : typing ? state.unitId : '';
+      if (uid) u.searchParams.set('unit', uid); else u.searchParams.delete('unit');
       history.replaceState(null, '', u);
     }
   }

@@ -181,24 +181,25 @@
   }
 
   /* ───── 5. 일반화 문장 퍼즐 ───── */
+  const PAIR = { '은/는': '은는', '이/가': '이가', '을/를': '을를', '와/과': '과와' };
+  function puzzleSentence(tokens) {
+    let out = '';
+    (tokens || []).forEach((t) => {
+      if (t.t === 'j' && PAIR[t.v]) out = josa(out, PAIR[t.v]);
+      else if (t.t === 'j' && ['의', '에'].includes(t.v)) out += t.v;
+      else if (t.t === 'j' && t.v === '-면') out += '면';
+      else out += (out ? ' ' : '') + t.v;
+    });
+    return out ? out.replace(/\s*\.$/, '') + '.' : '';
+  }
   function toolPuzzle(host) {
     const s = st();
     if (!s.puzzle) s.puzzle = { tokens: [], extra: [] };
     const S = s.puzzle;
     const concepts = [...new Set([...(unit ? unit.keywords : ['환경', '생물', '변화', '관계', '사람', '생활']), ...(unit && unit.lens ? [unit.lens] : []), ...S.extra])];
     const joins = ['은/는', '이/가', '을/를', '와/과', '의', '에', '에 따라', '때문에', '할수록', '-면', '서로', '더', '함께', '그리고'];
-    const PAIR = { '은/는': '은는', '이/가': '이가', '을/를': '을를', '와/과': '과와' };
     const verbs = D.STRONG_VERBS.slice(0, 16);
-    const sentence = () => {
-      let out = '';
-      S.tokens.forEach((t) => {
-        if (t.t === 'j' && PAIR[t.v]) out = josa(out, PAIR[t.v]);
-        else if (t.t === 'j' && ['의', '에'].includes(t.v)) out += t.v;
-        else if (t.t === 'j' && t.v === '-면') out += '면';
-        else out += (out ? ' ' : '') + t.v;
-      });
-      return out ? out.replace(/\s*\.$/, '') + '.' : '';
-    };
+    const sentence = () => puzzleSentence(S.tokens);
     host.innerHTML = `<div class="pz-strip" aria-live="polite" aria-label="만든 문장">${S.tokens.length ? S.tokens.map((t, i) => { const shown = PAIR[t.v] && i > 0 ? josa(S.tokens[i - 1].v, PAIR[t.v]).slice(S.tokens[i - 1].v.length) : t.v; return `<button class="pz-tok ${t.t}" type="button" data-rm="${i}" aria-label="${esc(shown)} 빼기">${esc(shown)}</button>`; }).join('') : '<span class="ph">아래 카드를 눌러 문장을 만들어요. 문장 속 카드를 누르면 빠져요.</span>'}</div>
       <div class="row" style="margin-bottom:12px"><button class="bbtn y" type="button" id="pz-check">🔍 문장 살펴보기</button><button class="bbtn" type="button" id="pz-undo">↩ 한 칸 지우기</button><button class="bbtn" type="button" id="pz-clear">🧹 비우기</button></div>
       <div class="pz-rows">
@@ -220,12 +221,81 @@
     };
   }
 
+  /* ───── 칠판 결과를 인쇄하러 가기 ─────
+     교실 꾸미기·활동지의 「직접 입력」 칸(common.js CI.typed)으로 옮기고 그 화면을 열어요. 같은 단원 칸에 저장돼요.
+     이미 쓴 칸을 덮어쓸 때만 물어봐요. 다른 칸과 정렬은 그대로 둬요. */
+  const TY = window.CI.typed;
+  const OUT = {
+    sort: ['개념 분류 활동지로', '칸 이름과 카드를 「개념 분류」 활동지의 모둠 표로 옮겨요 (앞의 칸 3개)'],
+    qwall: ['질문 벽 게시물로', '붙인 질문을 「탐구 질문 벽」 게시물 카드로 옮겨요 (24개까지)'],
+    routine: ['포스터로', '지금 사고루틴의 포스터를 인쇄해요'],
+    frayer: ['프레이어 활동지로', '붙임쪽지를 「프레이어 모형」 활동지 칸으로 옮겨요'],
+    puzzle: ['핵심 문장 띠로', '만든 문장을 「칠판 단원 안내표」의 핵심 문장 띠로 옮겨요'],
+  };
+  function sendTo(area, kind, patch, what) {
+    const slot = unit ? unit.id : TY.FREE;
+    const old = TY.get(area, slot, kind);
+    const clash = Object.keys(patch).some((k) => String(old[k] || '').trim() && old[k] !== patch[k]);
+    if (clash && !confirm(`${what}에 이미 입력한 내용이 있어요. 칠판 내용으로 바꿀까요?\n(칠판에서 옮기는 칸만 바뀌고, 나머지 칸은 그대로예요)`)) return false;
+    const next = Object.assign({}, old, patch);
+    Object.keys(next).forEach((k) => { if (next[k] === undefined) delete next[k]; });
+    TY.set(area, slot, kind, next);
+    return slot;
+  }
+  const setCount = (k, v) => TY.setCounts('print', Object.assign({ gen: 3, question: 3, cards: 8, qcards: 8 }, TY.counts('print'), { [k]: v }));
+  const open = (page, kind, slot, extra = '') => { location.href = `${page}.html?kind=${kind}&src=type&unit=${encodeURIComponent(slot)}${extra}`; };
+  function toPrint() {
+    const s = st();
+    if (tool === 'routine') {
+      const id = (D.ROUTINES.find((x) => s.routine && x.id === s.routine.id) || D.ROUTINES[0]).id; // 칠판에 보이는 루틴과 같게
+      location.href = `print.html?kind=routines&src=blank&routines=${encodeURIComponent(id)}`;
+    } else if (tool === 'qwall') {
+      const cards = (s.qwall && s.qwall.cards) || [];
+      if (!cards.length) return toast('먼저 질문을 붙여 주세요.');
+      const order = { F: 0, C: 1, D: 2, new: 3 };
+      const list = cards.slice().sort((a, b) => order[a.zone] - order[b.zone]).slice(0, 24);
+      const patch = {};
+      for (let i = 0; i < 24; i++) { patch[`q-${i}`] = list[i] ? list[i].text : ''; patch[`qt-${i}`] = list[i] ? (list[i].zone === 'new' ? '' : list[i].zone) : undefined; }
+      if (unit && unit.unitQuestion) patch.uq = unit.unitQuestion;
+      const slot = sendTo('print', 'questionwall', patch, '「탐구 질문 벽」 게시물'); if (!slot) return;
+      setCount('qcards', Math.min(24, Math.max(4, Math.ceil(list.length / 4) * 4)));
+      open('print', 'questionwall', slot);
+    } else if (tool === 'sort') {
+      const S = s.sort;
+      if (!S || !S.cards.some((c) => c.zone !== 'pool')) return toast('먼저 카드를 칸으로 옮겨 주세요.');
+      const patch = {};
+      [0, 1, 2].forEach((i) => { const z = S.zones[i]; patch[`s-g${i + 1}`] = z ? z.name : ''; patch[`s-c${i + 1}`] = z ? S.cards.filter((c) => c.zone === z.id).map((c) => c.text).join(', ') : ''; });
+      const slot = sendTo('sheets', 'sort', patch, '「개념 분류」 활동지'); if (!slot) return;
+      open('sheets', 'sort', slot);
+    } else if (tool === 'frayer') {
+      const S = s.frayer;
+      if (!S || (!S.concept.trim() && !Object.values(S.notes).some((a) => a.length))) return toast('먼저 개념을 쓰거나 붙임쪽지를 붙여 주세요.');
+      const patch = { 'f-c': S.concept.trim(), 'f-mean': S.notes.def.join('\n'), 'f-feat': S.notes.attr.join('\n'), 'f-ex': S.notes.ex.join('\n'), 'f-non': S.notes.non.join('\n') };
+      const slot = sendTo('sheets', 'frayer', patch, '「프레이어 모형」 활동지'); if (!slot) return;
+      open('sheets', 'frayer', slot);
+    } else if (tool === 'puzzle') {
+      const sent = puzzleSentence(s.puzzle && s.puzzle.tokens);
+      if (!sent) return toast('먼저 카드를 골라 문장을 만들어 주세요.');
+      const slot0 = unit ? unit.id : TY.FREE;
+      const old = TY.get('print', slot0, 'board');
+      let i = [...Array(8).keys()].find((n) => String(old[`gen-${n}`] || '').trim() === sent);
+      if (i === undefined) i = [...Array(8).keys()].find((n) => !String(old[`gen-${n}`] || '').trim());
+      if (i === undefined) i = 7; // 8개가 다 찼으면 마지막 띠를 바꿔요 (물어봐요)
+      const slot = sendTo('print', 'board', { [`gen-${i}`]: sent }, `${window.CI.T('gen')} 마지막 띠`); if (!slot) return;
+      setCount('gen', Math.max(TY.counts('print').gen || 3, i + 1));
+      open('print', 'board', slot, '&cats=gen');
+    }
+  }
+  $('#btn-out').addEventListener('click', toPrint);
+
   const RENDER = { sort: toolSort, qwall: toolQwall, routine: toolRoutine, frayer: toolFrayer, puzzle: toolPuzzle };
   function render() {
     $('#tabs').innerHTML = TOOLS.map((t) => `<button class="chip" role="tab" type="button" data-tool="${t.id}" aria-selected="${t.id === tool}" aria-pressed="${t.id === tool}">${t.icon} ${t.name}</button>`).join('');
     $$('#tabs [data-tool]').forEach((b) => b.addEventListener('click', () => { tool = b.dataset.tool; history.replaceState(null, '', `?tool=${tool}${unit ? '&unit=' + encodeURIComponent(unit.id) : ''}`); render(); }));
     const t = TOOLS.find((x) => x.id === tool);
     $('#tool-title').textContent = `${t.icon} ${t.name}${unit && unit.title ? ' — ' + unit.title : ''}`;
+    const ob = $('#btn-out'); const gw = (x) => x.replace('핵심 문장', window.CI.T('gen'));
+    ob.textContent = `🖨️ ${gw(OUT[tool][0])} 인쇄`; ob.title = gw(OUT[tool][1]);
     RENDER[tool]($('#tool'));
   }
 

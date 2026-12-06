@@ -95,8 +95,70 @@
   }
   function deleteUnit(id) {
     saveUnits(loadUnits().filter((u) => u.id !== id));
+    typed.dropSlot(id); // 이 단원으로 직접 입력한 게시물·활동지 글도 함께 지워요
     if (settings().currentId === id) saveSettings({ currentId: null });
   }
+
+  /* ── 직접 입력한 글 (교실 꾸미기 = 'print', 활동지 = 'sheets') ──
+     단원마다 따로 저장해요: { slots: { 단원 id 또는 '_free'(단원 없이): { 종류: { 칸: 글, '칸@a': 정렬 } } }, _counts }
+     예전(v1)에는 종류마다 하나뿐이었어요. 처음 열 때 지금 단원(없으면 첫 단원, 그것도 없으면 '단원 없이')으로 옮겨요. */
+  const TYPED_KEYS = { print: ['ci.print.typed.v2', 'ci.print.typed.v1'], sheets: ['ci.sheets.typed.v2', 'ci.sheets.typed.v1'] };
+  const FREE = '_free';
+  const AREAS = Object.keys(TYPED_KEYS);
+  const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+  const filled = (d) => isObj(d) && Object.keys(d).length > 0;
+  function typedRead(area) {
+    const [k2, k1] = TYPED_KEYS[area];
+    let st = null;
+    try { st = JSON.parse(localStorage.getItem(k2) || 'null'); } catch { st = null; }
+    if (isObj(st) && isObj(st.slots)) return st;
+    st = { slots: {} };
+    let old = null;
+    try { old = JSON.parse(localStorage.getItem(k1) || 'null'); } catch { old = null; }
+    if (isObj(old)) {
+      const cur = settings().currentId;
+      const units = loadUnits();
+      const slot = cur && units.some((u) => u.id === cur) ? cur : units[0] ? units[0].id : FREE;
+      const kinds = {};
+      Object.keys(old).forEach((k) => { if (k === '_counts') st._counts = old[k]; else if (filled(old[k])) kinds[k] = old[k]; });
+      if (filled(kinds)) st.slots[slot] = kinds;
+      try { localStorage.setItem(k2, JSON.stringify(st)); localStorage.removeItem(k1); } catch {}
+    }
+    return st;
+  }
+  function typedWrite(area, st) {
+    try { localStorage.setItem(TYPED_KEYS[area][0], JSON.stringify(st)); return true; }
+    catch { toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'); return false; }
+  }
+  const typed = {
+    FREE,
+    get(area, slot, kind) { const s = typedRead(area).slots[slot || FREE]; return isObj(s) && isObj(s[kind]) ? s[kind] : {}; },
+    set(area, slot, kind, data) {
+      const st = typedRead(area), k = slot || FREE;
+      const s = isObj(st.slots[k]) ? st.slots[k] : {};
+      if (filled(data)) s[kind] = data; else delete s[kind];
+      if (filled(s)) st.slots[k] = s; else delete st.slots[k];
+      return typedWrite(area, st);
+    },
+    counts(area) { return typedRead(area)._counts || {}; },
+    setCounts(area, c) { const st = typedRead(area); st._counts = c; return typedWrite(area, st); },
+    /* 내보내기용: { print: { 종류: … }, sheets: { … } } 또는 null */
+    ofSlot(slot) { const out = {}; AREAS.forEach((a) => { const s = typedRead(a).slots[slot]; if (filled(s)) out[a] = s; }); return filled(out) ? out : null; },
+    /* 가져오기용. keep = 이미 쓴 종류는 그대로 두기. 들여온 종류 수를 돌려줘요 */
+    putSlot(slot, data, keep) {
+      if (!isObj(data)) return 0;
+      let n = 0;
+      AREAS.forEach((a) => {
+        if (!isObj(data[a])) return;
+        const st = typedRead(a);
+        const s = isObj(st.slots[slot]) ? st.slots[slot] : {};
+        Object.keys(data[a]).forEach((kind) => { if (!filled(data[a][kind]) || (keep && filled(s[kind]))) return; s[kind] = data[a][kind]; n++; });
+        if (filled(s)) { st.slots[slot] = s; typedWrite(a, st); }
+      });
+      return n;
+    },
+    dropSlot(slot) { AREAS.forEach((a) => { const st = typedRead(a); if (st.slots[slot]) { delete st.slots[slot]; typedWrite(a, st); } }); },
+  };
   function currentUnit() {
     const id = qs('unit') || qs('id') || settings().currentId;
     return id ? getUnit(id) : null;
@@ -109,8 +171,11 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  function exportUnits(units, name) {
-    const payload = { app: 'concept-inquiry', version: 1, exportedAt: new Date().toISOString(), units };
+  /* withFree = 「단원 없이」 직접 입력한 글도 함께 (모두 내보내기) */
+  function exportUnits(units, name, withFree) {
+    const list = units.map((u) => { const t = typed.ofSlot(u.id); return t ? Object.assign({}, u, { typed: t }) : u; });
+    const payload = { app: 'concept-inquiry', version: 1, exportedAt: new Date().toISOString(), units: list };
+    if (withFree) { const f = typed.ofSlot(FREE); if (f) payload.typedFree = f; }
     const safe = (name || 'units').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
     download(`개념탐구_${safe}.json`, JSON.stringify(payload, null, 2));
   }
@@ -121,13 +186,17 @@
     const list = loadUnits();
     let n = 0;
     arr.forEach((raw) => {
+      const t = isObj(raw) ? raw.typed : null;
       const u = normalizeUnit(raw);
+      delete u.typed; // 직접 입력한 글은 단원과 따로 저장해요
       if (list.some((x) => x.id === u.id)) u.id = uid('u');
       u.example = false;
       list.unshift(u); n++;
+      if (t) typed.putSlot(u.id, t);
     });
     saveUnits(list);
-    return n;
+    const free = !Array.isArray(data) && isObj(data.typedFree) ? typed.putSlot(FREE, data.typedFree, true) : 0;
+    return { units: n, free };
   }
 
   /* ── 교육과정 데이터(있으면) ── */
@@ -164,9 +233,15 @@
     }));
     return (_idx[v] = out);
   }
-  function findStandard(code) {
+  /* text 를 주면, 같은 코드가 두 판(현행·2026 개정)에 있을 때 문장이 같은 쪽을 먼저 골라요 (1~2학년 통합교과) */
+  function findStandard(code, text) {
     const norm = (c) => String(c || '').replace(/[\s\[\]]/g, '');
     const v = settings().integ || 'current';
+    if (text) {
+      const t = String(text).replace(/\s/g, '');
+      const same = ['current', 'rev2026'].map((x) => standardsIndex(x).find((s) => norm(s.code) === norm(code) && s.text.replace(/\s/g, '') === t)).find(Boolean);
+      if (same) return same;
+    }
     return standardsIndex(v).find((s) => norm(s.code) === norm(code)) || standardsIndex(v === 'current' ? 'rev2026' : 'current').find((s) => norm(s.code) === norm(code)) || null;
   }
 
@@ -221,5 +296,5 @@
   }
   document.addEventListener('DOMContentLoaded', () => { renderTopbar(); renderFooter(); });
 
-  window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, currentUnit, download, exportUnits, importUnitsFromText, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
+  window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, currentUnit, typed, download, exportUnits, importUnitsFromText, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
 })();

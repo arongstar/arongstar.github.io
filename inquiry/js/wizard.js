@@ -187,7 +187,7 @@
       const host = $('#picked', p);
       if (!unit.standards.length) { host.innerHTML = '<div class="empty">아직 고른 성취기준이 없어요.</div>'; return; }
       host.innerHTML = unit.standards.map((s, i) => {
-        const official = s.code ? findStandard(s.code) : null;
+        const official = s.code ? findStandard(s.code, s.text) : null;
         const differs = official && official.text.replace(/\s/g, '') !== String(s.text).replace(/\s/g, '');
         return `<div class="std-item"><div class="code">${esc(s.code || '코드 없음')}</div><div class="txt">${esc(s.text)}
           <div class="sub">${esc([s.subject, s.gradeBand, s.version].filter(Boolean).join(' · '))} ${s.verified === false ? '<span class="tag" style="background:var(--warn-soft);color:var(--warn)">원문 확인 필요</span>' : '<span class="tag" style="background:var(--ok-soft);color:var(--ok)">자료에서 고름</span>'}
@@ -549,6 +549,7 @@
         const rec = D.ROUTINES.filter((r) => r.phases.includes(ph.id));
         const others = D.ROUTINES.filter((r) => !r.phases.includes(ph.id));
         return `<div class="phase" style="border-left-color:${ph.color}"><h3><span>${esc(ph.name)}</span><span class="tiny muted">${ph.en}</span><span class="spacer"></span>
+          <a class="btn sm ghost" style="min-height:32px;padding:4px 10px" href="sheets.html?kind=pack&phase=${ph.id}&src=unit&unit=${encodeURIComponent(unit.id)}" title="이 단계에 쓰는 활동지를 한꺼번에 인쇄해요">📦 이 단계 자료</a>
           <label class="small" for="h-${ph.id}" style="margin:0;font-weight:700">차시</label><input id="h-${ph.id}" data-h="${ph.id}" type="number" min="0" max="40" style="width:80px;min-height:36px" value="${esc(st.hours)}"></h3>
           <div class="purpose">${esc(ph.purpose)}</div>
           <div class="small" style="font-weight:800;margin-bottom:4px">사고루틴 <span class="muted tiny">(★ 이 단계에 잘 어울려요)</span></div>

@@ -255,6 +255,17 @@ body.render .preview-area { padding: 0; background: #fff; border: 0; border-radi
 .align-bar button[aria-pressed="true"] { background: #3346c8; color: #fff; }
 .align-bar button:focus-visible { outline: 2px solid #3346c8; outline-offset: 1px; }
 .align-bar .sep { width: 1px; height: 22px; background: #dfe1ee; margin: 0 3px; }
+.align-bar button.zs { font-family: "Jua", "Pretendard Variable", sans-serif; font-size: 16px; font-weight: 400; gap: 0; grid-auto-flow: column; }
+.align-bar button.zs[data-zs="-1"] { font-size: 13px; }
+.align-bar button.zs small { font-family: "Pretendard Variable", sans-serif; font-size: 12px; font-weight: 800; margin-left: 1px; }
+.align-bar { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+/* 손가락으로 누르는 화면(전자칠판·태블릿): 단추를 크게 */
+@media (pointer: coarse) {
+  .align-bar { gap: 4px; padding: 6px; border-radius: 12px; }
+  .align-bar button { min-width: 46px; height: 44px; font-size: 15px; }
+  .align-bar button svg { width: 22px; height: 22px; }
+  .align-bar .sep { height: 28px; }
+}
 @media print { .align-bar { display: none !important; } }
 .ws table.fixed { table-layout: fixed; }
 .ws .frame-line .bl .edit, .ws .wordbank .wchip .edit { text-align: center; }

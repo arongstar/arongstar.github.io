@@ -189,3 +189,13 @@ body.render .preview-area { padding: 0; background: #fff; border: 0; border-radi
 .ws .frayer > .box:nth-child(3) .bt, .ws .frayer > .box:nth-child(3) .bq { padding-right: calc(30 * var(--u)); }
 .ws .grasps-row .gl { flex-basis: calc(42 * var(--u)); }
 .ws td.blank-cell { height: calc(16 * var(--u)); }
+
+/* ── 글꼴: 게시물 큰 글씨는 둥근 주아체, 설명은 프리텐다드 ── */
+.sheet { font-family: 'Pretendard Variable', Pretendard, 'Malgun Gothic', system-ui, sans-serif; }
+.strip .lab b, .strip .txt, .concept-card .band b, .concept-card .bigq, .mini .word, .mini .qtext,
+.banner h1, .banner .uq, .qhead .l b, .relay h2, .rposter h1, .rposter .step .k b,
+.phposter h1, .phposter .ph .nm, .here-card, .ws .wh h1 {
+  font-family: 'Jua', 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif; font-weight: 400; letter-spacing: -0.01em; font-synthesis: none;
+}
+.strip .txt .sub, .concept-card .bigq small, .relay h2 small { font-family: 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif; }
+.rposter .top img { border: 0; border-radius: 0; object-fit: contain; mix-blend-mode: multiply; }

@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>사고루틴 모음 · 개념 탐구 공방</title>
 <meta name="description" content="Project Zero 사고루틴 12가지를 아이 눈높이 말로 정리했어요. 단계, 쓰기 좋은 때, 선생님 팁.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -35,9 +38,15 @@
     $('#filters').innerHTML = P.map((p) => `<button class="chip" type="button" data-p="${p}" aria-pressed="${p === cur}">${p}</button>`).join('');
     $$('#filters [data-p]').forEach((b) => b.addEventListener('click', () => { cur = b.dataset.p; draw(); }));
     $('#list').innerHTML = D.ROUTINES.filter((r) => cur === '전체' || r.purpose === cur).map((r) => `<article class="card routine-card">
-      <img src="${r.img}" alt="" width="96" height="96" style="float:right;width:96px;height:96px;border-radius:14px;margin:0 0 8px 8px;object-fit:cover">
-      <span class="purpose-tag">${esc(r.purpose)}</span> <span class="tiny muted">${esc(r.time)} · 어울리는 단계: ${r.phases.map(phaseName).join(', ')}</span>
-      <h3 style="margin-top:6px">${esc(r.name)} <span class="en">${esc(r.en)}</span></h3>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
+        <div style="flex:1;min-width:0">
+          <span class="purpose-tag">${esc(r.purpose)}</span> <span class="tiny muted">${esc(r.time)}</span>
+          <h3 style="margin:6px 0 2px;font-size:1.3rem">${esc(r.name)}</h3>
+          <div class="tiny muted">${esc(r.en)}</div>
+        </div>
+        <img src="${r.img}" alt="" width="96" height="96" style="flex:0 0 96px;width:96px;height:96px;object-fit:contain;mix-blend-mode:multiply">
+      </div>
+      <p class="tiny muted" style="margin:0 0 6px">어울리는 단계: ${r.phases.map(phaseName).join(', ')}</p>
       <p class="small"><b>이럴 때</b> ${esc(r.when)}</p>
       <ol class="small">${r.steps.map((s) => `<li><b>${esc(s.k)}</b> — ${esc(s.q)} <span class="muted">(${esc(s.tip)})</span></li>`).join('')}</ol>
       <p class="small note" style="clear:both">👩‍🏫 ${esc(r.teacher)}</p>

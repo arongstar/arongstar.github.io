@@ -97,3 +97,8 @@
   .fr-q .fh .bbtn { order: 2 !important; }
   .fr-q .fh .spacer { order: 1 !important; }
 }
+
+/* 칠판 큰 글씨는 주아체 */
+.zone .zh .zt, .zone .zh input, .rt-main .stepk, .fr-q .fh, .fr-center input, .pz-tok, .pz-row .lab {
+  font-family: var(--font-display, 'Jua', sans-serif); font-weight: 400; letter-spacing: 0; font-synthesis: none;
+}

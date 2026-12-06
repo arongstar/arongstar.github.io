@@ -1,6 +1,6 @@
 /* tools/render-prints.js 가 만든 목록이에요. 손으로 고치지 마세요. */
 window.CI_DOWNLOADS = {
- "built": "2026-12-05T15:51:55.346Z",
+ "built": "2026-12-06T03:00:16.010Z",
  "items": [
   {
    "id": "board",
@@ -10,50 +10,50 @@ window.CI_DOWNLOADS = {
      "file": "board-A4.pdf",
      "size": "A4",
      "pages": 7,
-     "bytes": 342921
+     "bytes": 375652
     },
     {
      "file": "board-A3.pdf",
      "size": "A3",
      "pages": 7,
-     "bytes": 365943
+     "bytes": 398827
     }
    ],
    "png": [
     {
      "file": "png/board-01.png",
      "orient": "l",
-     "bytes": 10938
+     "bytes": 12132
     },
     {
      "file": "png/board-02.png",
      "orient": "l",
-     "bytes": 10116
+     "bytes": 11129
     },
     {
      "file": "png/board-03.png",
      "orient": "l",
-     "bytes": 10656
+     "bytes": 11857
     },
     {
      "file": "png/board-04.png",
      "orient": "l",
-     "bytes": 11661
+     "bytes": 12897
     },
     {
      "file": "png/board-05.png",
      "orient": "l",
-     "bytes": 12111
+     "bytes": 13577
     },
     {
      "file": "png/board-06.png",
      "orient": "l",
-     "bytes": 11998
+     "bytes": 13623
     },
     {
      "file": "png/board-07.png",
      "orient": "l",
-     "bytes": 7160
+     "bytes": 7814
     }
    ]
   },
@@ -65,60 +65,60 @@ window.CI_DOWNLOADS = {
      "file": "conceptwall-A4.pdf",
      "size": "A4",
      "pages": 9,
-     "bytes": 2880645
+     "bytes": 2099430
     },
     {
      "file": "conceptwall-A3.pdf",
      "size": "A3",
      "pages": 9,
-     "bytes": 2886951
+     "bytes": 2105705
     }
    ],
    "png": [
     {
      "file": "png/conceptwall-01.png",
      "orient": "l",
-     "bytes": 20447
+     "bytes": 24178
     },
     {
      "file": "png/conceptwall-02.png",
      "orient": "p",
-     "bytes": 144298
+     "bytes": 130987
     },
     {
      "file": "png/conceptwall-03.png",
      "orient": "p",
-     "bytes": 153587
+     "bytes": 102630
     },
     {
      "file": "png/conceptwall-04.png",
      "orient": "p",
-     "bytes": 107292
+     "bytes": 53843
     },
     {
      "file": "png/conceptwall-05.png",
      "orient": "p",
-     "bytes": 118998
+     "bytes": 82443
     },
     {
      "file": "png/conceptwall-06.png",
      "orient": "p",
-     "bytes": 182365
+     "bytes": 101571
     },
     {
      "file": "png/conceptwall-07.png",
      "orient": "p",
-     "bytes": 219446
+     "bytes": 124149
     },
     {
      "file": "png/conceptwall-08.png",
      "orient": "p",
-     "bytes": 173619
+     "bytes": 113781
     },
     {
      "file": "png/conceptwall-09.png",
      "orient": "p",
-     "bytes": 17726
+     "bytes": 20749
     }
    ]
   },
@@ -130,40 +130,40 @@ window.CI_DOWNLOADS = {
      "file": "questionwall-A4.pdf",
      "size": "A4",
      "pages": 5,
-     "bytes": 470214
+     "bytes": 660311
     },
     {
      "file": "questionwall-A3.pdf",
      "size": "A3",
      "pages": 5,
-     "bytes": 492894
+     "bytes": 683025
     }
    ],
    "png": [
     {
      "file": "png/questionwall-01.png",
      "orient": "l",
-     "bytes": 24974
+     "bytes": 28830
     },
     {
      "file": "png/questionwall-02.png",
      "orient": "l",
-     "bytes": 31463
+     "bytes": 36576
     },
     {
      "file": "png/questionwall-03.png",
      "orient": "l",
-     "bytes": 30682
+     "bytes": 36168
     },
     {
      "file": "png/questionwall-04.png",
      "orient": "p",
-     "bytes": 15290
+     "bytes": 16634
     },
     {
      "file": "png/questionwall-05.png",
      "orient": "l",
-     "bytes": 21880
+     "bytes": 26016
     }
    ]
   },
@@ -175,75 +175,75 @@ window.CI_DOWNLOADS = {
      "file": "routines-A4.pdf",
      "size": "A4",
      "pages": 12,
-     "bytes": 5167191
+     "bytes": 3887438
     },
     {
      "file": "routines-A3.pdf",
      "size": "A3",
      "pages": 12,
-     "bytes": 4902617
+     "bytes": 3625115
     }
    ],
    "png": [
     {
      "file": "png/routines-01.png",
      "orient": "p",
-     "bytes": 79896
+     "bytes": 63440
     },
     {
      "file": "png/routines-02.png",
      "orient": "p",
-     "bytes": 86256
+     "bytes": 72807
     },
     {
      "file": "png/routines-03.png",
      "orient": "p",
-     "bytes": 84275
+     "bytes": 63125
     },
     {
      "file": "png/routines-04.png",
      "orient": "p",
-     "bytes": 72404
+     "bytes": 59732
     },
     {
      "file": "png/routines-05.png",
      "orient": "p",
-     "bytes": 93983
+     "bytes": 59439
     },
     {
      "file": "png/routines-06.png",
      "orient": "p",
-     "bytes": 82796
+     "bytes": 62608
     },
     {
      "file": "png/routines-07.png",
      "orient": "p",
-     "bytes": 84212
+     "bytes": 57983
     },
     {
      "file": "png/routines-08.png",
      "orient": "p",
-     "bytes": 101122
+     "bytes": 79685
     },
     {
      "file": "png/routines-09.png",
      "orient": "p",
-     "bytes": 99327
+     "bytes": 80969
     },
     {
      "file": "png/routines-10.png",
      "orient": "p",
-     "bytes": 99490
+     "bytes": 73945
     },
     {
      "file": "png/routines-11.png",
      "orient": "p",
-     "bytes": 69759
+     "bytes": 61563
     },
     {
      "file": "png/routines-12.png",
      "orient": "p",
-     "bytes": 83319
+     "bytes": 69329
     }
    ]
   },
@@ -255,30 +255,30 @@ window.CI_DOWNLOADS = {
      "file": "phases-A4.pdf",
      "size": "A4",
      "pages": 3,
-     "bytes": 2171503
+     "bytes": 1752306
     },
     {
      "file": "phases-A3.pdf",
      "size": "A3",
      "pages": 3,
-     "bytes": 2177906
+     "bytes": 1758695
     }
    ],
    "png": [
     {
      "file": "png/phases-01.png",
      "orient": "l",
-     "bytes": 136743
+     "bytes": 100817
     },
     {
      "file": "png/phases-02.png",
      "orient": "l",
-     "bytes": 49755
+     "bytes": 58290
     },
     {
      "file": "png/phases-03.png",
      "orient": "l",
-     "bytes": 20757
+     "bytes": 23622
     }
    ]
   },
@@ -290,14 +290,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-frayer-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 143210
+     "bytes": 256942
     }
    ],
    "png": [
     {
      "file": "png/ws-frayer-01.png",
      "orient": "p",
-     "bytes": 27168
+     "bytes": 32462
     }
    ]
   },
@@ -309,14 +309,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-stw-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 161086
+     "bytes": 272326
     }
    ],
    "png": [
     {
      "file": "png/ws-stw-01.png",
      "orient": "p",
-     "bytes": 24267
+     "bytes": 29772
     }
    ]
   },
@@ -328,14 +328,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-kwl-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 151067
+     "bytes": 239524
     }
    ],
    "png": [
     {
      "file": "png/ws-kwl-01.png",
      "orient": "p",
-     "bytes": 22009
+     "bytes": 25925
     }
    ]
   },
@@ -347,14 +347,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-sort-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 163757
+     "bytes": 264795
     }
    ],
    "png": [
     {
      "file": "png/ws-sort-01.png",
      "orient": "p",
-     "bytes": 23982
+     "bytes": 28639
     }
    ]
   },
@@ -366,14 +366,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-genframe-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 314096
+     "bytes": 468524
     }
    ],
    "png": [
     {
      "file": "png/ws-genframe-01.png",
      "orient": "p",
-     "bytes": 37556
+     "bytes": 47931
     }
    ]
   },
@@ -385,19 +385,19 @@ window.CI_DOWNLOADS = {
      "file": "ws-grasps-A4.pdf",
      "size": "A4",
      "pages": 2,
-     "bytes": 482076
+     "bytes": 652226
     }
    ],
    "png": [
     {
      "file": "png/ws-grasps-01.png",
      "orient": "p",
-     "bytes": 22984
+     "bytes": 27561
     },
     {
      "file": "png/ws-grasps-02.png",
      "orient": "p",
-     "bytes": 24921
+     "bytes": 30332
     }
    ]
   },
@@ -409,14 +409,14 @@ window.CI_DOWNLOADS = {
      "file": "ws-reflect-A4.pdf",
      "size": "A4",
      "pages": 1,
-     "bytes": 77587
+     "bytes": 190977
     }
    ],
    "png": [
     {
      "file": "png/ws-reflect-01.png",
      "orient": "p",
-     "bytes": 25035
+     "bytes": 31902
     }
    ]
   }

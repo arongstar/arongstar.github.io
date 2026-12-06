@@ -293,3 +293,15 @@ footer.site a { color: var(--ink-soft); }
   .wrap { padding: 0; max-width: none; }
   .card, .panel { box-shadow: none; border-color: #999; }
 }
+
+/* ── 글꼴: 본문은 프리텐다드, 제목은 둥근 주아체 (둘 다 공개 글꼴, jsDelivr) ── */
+:root {
+  --font: 'Pretendard Variable', Pretendard, 'Malgun Gothic', system-ui, sans-serif;
+  --font-display: 'Jua', 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
+}
+h1, h2, h3, .app-name, .unit-title-box .t {
+  font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; font-synthesis: none;
+}
+.app-name small { font-family: var(--font); }
+.hero img { border-radius: 0; }
+.hero img { mix-blend-mode: multiply; }

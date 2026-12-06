@@ -7,6 +7,54 @@
     <description>선생님이 직접 만든 교실 앱·교안·수업게임 모음</description>
     <language>ko-KR</language>
     <item>
+      <title>[새 교실 도구] 생기부 도우미</title>
+      <link>https://arongstar.kr/tools/records/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/records/#tool-2026-12-07</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>2022 개정 성취기준과 반 전체 수준 표로 교과 발달상황 초안을 쓰고, 키워드로 행발 초안을 쓰고, 바이트·겹치는 문장·주의할 표현을 한 번에 점검해요. 글은 이 기기 밖으로 나가지 않아요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 평가 계획 도우미</title>
+      <link>https://arongstar.kr/tools/assess/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/assess/#tool-2026-12-07</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>학년·학기·교과마다 성취기준을 고르면 평가 요소·방법·시기·채점 기준 초안이 채워진 평가 계획 표가 생겨요. 한글에 표째로 붙여 넣고, 학년 평가 일정도 한 장으로.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 업무 인수인계서 도우미</title>
+      <link>https://arongstar.kr/tools/handover/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/handover/#tool-2026-12-07</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>전보·업무 분장 때 맡던 업무를 넘길 인수인계서를 만들어요. 업무마다 한 해 일정·순서·자료 위치·남은 일을 적으면 한 해 업무 달력과 A4 인수인계서, 받는 선생님이 여는 파일이 생겨요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 예산·품의 도우미</title>
+      <link>https://arongstar.kr/tools/budget/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/budget/#tool-2026-12-07</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>맡은 예산마다 쓴 돈·품의 중·남은 돈과 집행 마감을 한눈에 봐요. 장바구니 캡처·글을 넣으면 물품 표가 생기고, 품의에 붙여 넣을 표·사유와 구입 내역서를 만들어요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 새 학년 이름표·라벨</title>
+      <link>https://arongstar.kr/tools/labels/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/labels/#tool-2026-12-07</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>반 명단 하나로 책상 텐트 이름표, 사물함·신발장 라벨, 교과 이름이 찍힌 교과서 스티커를 A4·라벨지에 맞춰 인쇄해요. 긴 이름도 칸에 꼭 맞아요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 도장 이미지 만들기</title>
+      <link>https://arongstar.kr/tools/stamp/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/stamp/#tool-2026-12-07</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>내 이름 도장을 원·정사각·타원과 명조·붓 글꼴로 그려 투명 배경 PNG로 받아요. 종이에 찍은 도장 사진에서 종이색만 지워 인영을 딸 수도 있어요.</description>
+    </item>
+    <item>
       <title>[새 교안] AI 브라우저로 업무 가볍게 — Aside 첫걸음과 실습 놀이터</title>
       <link>https://arongstar.kr/-/lessons/ai-browser-work/</link>
       <guid isPermaLink="false">https://arongstar.kr/-/lessons/ai-browser-work/#lesson-2026-12-06</guid>
@@ -77,14 +125,6 @@
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 앱</category>
       <description>5~6학년 영재 학생들이 5회에 걸쳐 「우리 마을을 지키는 AI 에이전트」를 직접 만들어요. 감지 모델 학습부터 판단 설계, 조립, 레드팀 점검까지 한 웹앱에서 해요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 생기부 점검기</title>
-      <link>https://arongstar.kr/tools/records/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/records/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>키워드로 행발 초안을 쓰고, 바이트·겹치는 문장·주의할 표현·상투 표현을 반 전체 한 번에 점검해요. 글은 이 기기 밖으로 나가지 않아요.</description>
     </item>
     <item>
       <title>[새 교실 도구] 학급 상장</title>
@@ -285,46 +325,6 @@
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 꾸러미</category>
       <description>계절의 변화, 물질의 연소, 전기의 이용, 과학과 나의 진로. 단원을 마치는 날 모둠으로 탐험 게임을 하며 배운 것을 다시 꺼내요.</description>
-    </item>
-    <item>
-      <title>[새 꾸러미] 6학년 1학기 사회 — 단원 정리 게임 3개</title>
-      <link>https://arongstar.kr/packs/soc-6-1/</link>
-      <guid isPermaLink="false">https://arongstar.kr/packs/soc-6-1/#pack-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 꾸러미</category>
-      <description>평화 통일과 민주화·산업화, 민주주의와 시민 참여, 지구·대륙 그리고 국가들. 단원을 마치는 날 탐험 게임으로 배운 것을 다시 꺼내요.</description>
-    </item>
-    <item>
-      <title>[새 꾸러미] 6학년 2학기 사회 — 단원 정리 게임 3개</title>
-      <link>https://arongstar.kr/packs/soc-6-2/</link>
-      <guid isPermaLink="false">https://arongstar.kr/packs/soc-6-2/#pack-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 꾸러미</category>
-      <description>세계의 자연환경, 시장경제와 국가 간 거래, 지구촌 사람들. 단원을 마치는 날 탐험 게임으로 배운 것을 다시 꺼내요.</description>
-    </item>
-    <item>
-      <title>[새 꾸러미] 한 해 돌아보기 — 학년 마무리 꾸러미</title>
-      <link>https://arongstar.kr/packs/year-end/</link>
-      <guid isPermaLink="false">https://arongstar.kr/packs/year-end/#pack-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 꾸러미</category>
-      <description>한 해의 장면 떠올리기, 나에게 주는 상장 발표, 서로에게 칭찬 한마디까지. 학년 마지막 주 2차시를 교실 도구로 차분하게 엮었어요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 칠판 홈</title>
-      <link>https://arongstar.kr/tools/home/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/home/#tool-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>전자칠판에 띄워 두는 첫 화면. 시계·오늘 메모와 교실 도구 단추를 크게 모았어요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 오늘의 칠판</title>
-      <link>https://arongstar.kr/tools/board/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/board/#tool-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>날짜·할 일·시간표·급식을 아침 칠판 한 화면에 크게 띄워요.</description>
     </item>
   </channel>
 </rss>

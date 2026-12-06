@@ -200,6 +200,7 @@
   if (!BUILD[state.kind] && state.kind !== 'pack') state.kind = 'frayer';
   state.pack = qs('kinds') ? SHEET_IDS.filter((k) => qs('kinds').split(',').includes(k)) : PACK[state.phase].slice();
   const packMode = () => state.kind === 'pack';
+  const CLS = S.classState(); // 🏷️ 반 이름 넣기
   function packHTML(unit) {
     const ph = D.PHASES.find((p) => p.id === state.phase);
     const plan = unit && unit.lessons && unit.lessons.phases ? unit.lessons.phases[state.phase] || {} : {};
@@ -245,6 +246,7 @@
       <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${getUnit(state.unitId) ? '<button class="btn sm" type="button" id="btn-fill">📥 고른 단원 내용으로 채우기</button>' : ''}<button class="btn sm ghost" type="button" id="btn-clear">🧹 모두 지우기</button></div>` : ''}
       ${packMode() ? packHTML(unit) + '<p class="tiny muted" style="margin-top:6px">✏️ 화면에서 직접 입력하려면 위에서 활동지를 하나씩 골라 주세요.</p>' : ''}
       ${state.kind === 'frayer' && !typeMode ? `<label for="concept" class="small" style="margin-top:8px">가운데 개념</label><input id="concept" type="text" list="kw-list" value="${esc(state.concept)}" placeholder="${unit && unit.keywords[0] ? esc(unit.keywords[0]) : '비우면 빈칸'}"><datalist id="kw-list">${(unit ? unit.keywords : []).map((w) => `<option value="${esc(w)}">`).join('')}</datalist>` : ''}
+      <div id="cls-opts">${S.classHTML(CLS)}</div>
       <button class="btn primary" type="button" id="btn-print" style="width:100%;margin-top:16px">🖨️ 인쇄하기 (A4)</button>
       <p class="tiny muted" style="margin-top:8px">인쇄 창에서 여백 「없음」, 배경 그래픽 「켜기」로 맞춰 주세요. 활동지의 이름 칸은 종이에만 써요. 이 앱은 학생 정보를 저장하지 않아요.</p>
     </div>`;
@@ -263,6 +265,7 @@
       if (!confirm('이 활동지에 입력한 내용을 모두 지울까요?')) return;
       TYPED = {}; saveTyped(state.kind); draw();
     });
+    S.classWire($('#cls-opts', c), CLS, draw);
     $('#btn-print', c).addEventListener('click', () => window.print());
   }
 
@@ -273,11 +276,12 @@
     TYPED = typing ? TY.get('sheets', state.unitId, state.kind) : {};
     el.className = 'sheets A4' + (typing ? ' typing' : '');
     S.setPage('A4');
+    const lu = unit || getUnit(state.unitId); // 반 이름표에 붙일 학년
     el.innerHTML = packMode()
-      ? state.pack.flatMap((k) => BUILD[k](unit, { concept: state.concept })).join('') || '<div class="empty" style="background:#fff">묶을 활동지를 하나 이상 골라 주세요.</div>'
-      : BUILD[state.kind](unit, { concept: state.concept }).join('');
+      ? S.withClasses(() => state.pack.flatMap((k) => BUILD[k](unit, { concept: state.concept })), CLS, lu).join('') || '<div class="empty" style="background:#fff">묶을 활동지를 하나 이상 골라 주세요.</div>'
+      : S.withClasses(() => BUILD[state.kind](unit, { concept: state.concept }), CLS, lu).join('');
     S.applyRenderMode(el);
-    $('#page-count').textContent = `${$$('.sheet', el).length}장`;
+    $('#page-count').textContent = `${$$('.sheet', el).length}장` + (S.classCount(CLS) ? ` (${S.classCount(CLS)}개 반)` : '');
     if (document.body.classList.contains('render')) S.layout(el); else requestAnimationFrame(() => S.layout(el, $('#preview')));
     if (!document.body.classList.contains('render')) {
       const u = new URL(location.href);
@@ -286,6 +290,7 @@
       else { u.searchParams.delete('phase'); u.searchParams.delete('kinds'); }
       const uid = unit ? unit.id : typing ? state.unitId : '';
       if (uid) u.searchParams.set('unit', uid); else u.searchParams.delete('unit');
+      S.classURL(u, CLS);
       history.replaceState(null, '', u);
     }
   }

@@ -32,6 +32,8 @@
 
   <section class="section" id="units">
     <h2>📁 내 단원</h2>
+    <div id="ws"></div>
+    <div id="backup-note"></div>
     <div class="row" style="margin-bottom:12px">
       <a class="btn primary sm" href="unit.html?new=1">＋ 새 단원</a>
       <button class="btn sm" type="button" id="btn-import">⬆️ 파일에서 가져오기</button>
@@ -42,6 +44,7 @@
       <a class="btn sm" href="request.html">🖨️ 인쇄실 요청서</a>
       <input type="file" id="file-import" accept=".json,application/json" class="hidden" aria-label="단원 파일 고르기">
     </div>
+    <div id="unit-filter"></div>
     <div class="unit-list" id="unit-list"></div>
     <div id="trash"></div>
   </section>
@@ -62,7 +65,7 @@
       <a class="card link v" href="routines.html"><span class="icon" aria-hidden="true">💭</span><h3>사고루틴 모음</h3><p class="small">Project Zero 사고루틴 12가지를 아이 눈높이 말로 정리했어요.</p></a>
       <a class="card link" href="guide.html"><span class="icon" aria-hidden="true">📘</span><h3>처음이라면</h3><p class="small">용어 풀이와 함께, 화면에서 바로 쓰기·칠판 결과 인쇄·🔗 링크로 나누기 같은 사용법을 짧게 알려 드려요.</p></a>
     </div>
-    <p class="small" style="margin-top:12px">🆕 📦 학년 꾸러미(새 판 알아보기) · 🏫 반별 진도표 · 🖨️ 인쇄실 요청서 · 📝 차시 약안 · 🗺️ 개념 지도 · 📴 인터넷이 끊겨도 열기 — <a href="guide.html#howto">사용법 한눈에 보기</a></p>
+    <p class="small" style="margin-top:12px">🆕 👥 공용 컴퓨터 작업 공간 · 🏷️ 반 이름 넣어 한꺼번에 인쇄 · 🔎 내 단원 찾기 · 📦 학년 꾸러미 · 🏫 반별 진도표 · 🖨️ 인쇄실 요청서 — <a href="guide.html#howto">사용법 한눈에 보기</a></p>
   </section>
 
   <section class="section">
@@ -76,5 +79,6 @@
 <script src="js/examples.js"></script>
 <script src="js/bundle.js"></script>
 <script src="js/home.js"></script>
+<script src="js/space.js"></script>
 </body>
 </html>

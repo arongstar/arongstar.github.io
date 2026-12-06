@@ -10,6 +10,11 @@
 }
 .sheet.p { width: calc(210 * var(--u)); height: calc(297 * var(--u)); page: pp; }
 .sheet.l { width: calc(297 * var(--u)); height: calc(210 * var(--u)); page: ll; }
+/* 🏷️ 반 이름표 (반 이름 넣기를 골랐을 때만) */
+.sheet .clstag { position: absolute; left: calc(5 * var(--u)); top: calc(2.4 * var(--u)); z-index: 3; font-size: calc(3.4 * var(--u)); font-weight: 900; line-height: 1.2; color: #141838; background: #fff; border: calc(.35 * var(--u)) solid #141838; border-radius: 99px; padding: calc(.4 * var(--u)) calc(2.4 * var(--u)); white-space: nowrap; }
+.sheet .clstag.b { top: calc(50% + 2.4 * var(--u)); }
+.sheet .clstag.r { left: calc(50% + 5 * var(--u)); }
+.ws .who .who-cls { font-weight: 900; color: #141838; margin-right: calc(1 * var(--u)); }
 .sheet .pad { position: absolute; inset: calc(9 * var(--u)); display: flex; flex-direction: column; }
 .sheet .credit-line { position: absolute; left: calc(9 * var(--u)); right: calc(9 * var(--u)); bottom: calc(3.2 * var(--u)); font-size: calc(2.5 * var(--u)); color: #6e7391; text-align: center; line-height: 1.2; }
 .sheet .pagetag { position: absolute; right: calc(5 * var(--u)); top: calc(3 * var(--u)); font-size: calc(2.4 * var(--u)); color: #9a9fbb; }

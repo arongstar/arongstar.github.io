@@ -4,11 +4,62 @@
   const B = window.CI_BUNDLE;
 
   function fmt(ts) { try { return new Date(ts).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }); } catch { return ''; } }
+  /* 🔎 내 단원 찾기·거르기 (단원이 4개 넘으면 보여요). 고른 값은 이 창을 닫을 때까지 기억해요 */
+  const F_KEY = 'ci-home-filter';
+  const F = Object.assign({ q: '', grade: '', subj: '', term: '', sort: '' }, (() => { try { return JSON.parse(sessionStorage.getItem(F_KEY) || '{}'); } catch { return {}; } })());
+  const saveF = () => { try { sessionStorage.setItem(F_KEY, JSON.stringify(F)); } catch {} };
+  const subjOf = (u) => String(u.subjects || '').split(/[,·/、]+/).map((s) => s.trim()).filter(Boolean);
+  const termOf = (u) => { const m = /([12])\s*학기/.exec(String(u.period || '')); return m ? m[1] + '학기' : ''; };
+  const gnum = (g) => parseInt(String(g || '').replace(/\D/g, ''), 10) || 99;
+  const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, '');
+  function filtered(list) {
+    const q = norm(F.q);
+    let out = list.filter((u) => (!F.grade || u.grade === F.grade) && (!F.subj || subjOf(u).includes(F.subj)) && (!F.term || termOf(u) === F.term)
+      && (!q || norm([u.title, u.subjects, u.grade, u.period, u.lens, ...(u.keywords || []), ...(u.gens || []).map((g) => g.text)].join(' ')).includes(q)));
+    if (F.sort === 'recent') out = out.slice().sort((a, b) => (+b.updatedAt || 0) - (+a.updatedAt || 0));
+    else if (F.sort === 'grade') out = out.slice().sort((a, b) => gnum(a.grade) - gnum(b.grade) || String(a.subjects).localeCompare(String(b.subjects), 'ko') || String(a.title).localeCompare(String(b.title), 'ko'));
+    else if (F.sort === 'title') out = out.slice().sort((a, b) => String(a.title).localeCompare(String(b.title), 'ko', { numeric: true }));
+    return out;
+  }
+  function renderFilter(list) {
+    const host = $('#unit-filter'); if (!host) return;
+    if (list.length < 4 && !F.q) { host.innerHTML = ''; host.dataset.sig = ''; Object.assign(F, { grade: '', subj: '', term: '' }); saveF(); return; }
+    const grades = [...new Set(list.map((u) => u.grade).filter(Boolean))].sort((a, b) => gnum(a) - gnum(b));
+    const subjs = [...new Set(list.flatMap(subjOf))].sort((a, b) => a.localeCompare(b, 'ko'));
+    const terms = [...new Set(list.map(termOf).filter(Boolean))].sort();
+    /* 지금 단원에 없는 값으로 걸러 두었으면 풀어요 (단원을 지웠거나 공간을 바꿨을 때) */
+    if (F.grade && !grades.includes(F.grade)) F.grade = '';
+    if (F.subj && !subjs.includes(F.subj)) F.subj = '';
+    if (F.term && !terms.includes(F.term)) F.term = '';
+    saveF();
+    const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+    const sig = JSON.stringify([grades, subjs, terms]);
+    if (host.dataset.sig !== sig) {
+      host.dataset.sig = sig;
+      host.innerHTML = `<div class="unit-filter" role="search" aria-label="내 단원 찾기">
+        <input type="search" id="uf-q" placeholder="🔎 제목·핵심어·핵심 문장으로 찾기" aria-label="단원 찾기">
+        <select id="uf-grade" aria-label="학년">${opt('', '모든 학년', F.grade)}${grades.map((g) => opt(g, g, F.grade)).join('')}</select>
+        <select id="uf-subj" aria-label="교과">${opt('', '모든 교과', F.subj)}${subjs.map((s) => opt(s, s, F.subj)).join('')}</select>
+        <select id="uf-term" aria-label="학기">${opt('', '모든 학기', F.term)}${terms.map((t) => opt(t, t, F.term)).join('')}</select>
+        <select id="uf-sort" aria-label="차례">${opt('', '처음 차례', F.sort)}${opt('recent', '최근 고친 순', F.sort)}${opt('grade', '학년·교과순', F.sort)}${opt('title', '이름순', F.sort)}</select>
+        <span class="tiny muted" id="uf-count" aria-live="polite"></span>
+        <button class="btn sm ghost" type="button" id="uf-clear">거르기 풀기</button></div>`;
+      $('#uf-q', host).value = F.q;
+      $('#uf-q', host).addEventListener('input', (e) => { F.q = e.target.value; saveF(); renderUnits(); });
+      [['#uf-grade', 'grade'], ['#uf-subj', 'subj'], ['#uf-term', 'term'], ['#uf-sort', 'sort']].forEach(([id, k]) => $(id, host).addEventListener('change', (e) => { F[k] = e.target.value; saveF(); renderUnits(); }));
+      $('#uf-clear', host).addEventListener('click', () => { Object.assign(F, { q: '', grade: '', subj: '', term: '', sort: '' }); saveF(); host.dataset.sig = ''; renderUnits(); });
+    }
+    [['#uf-grade', 'grade'], ['#uf-subj', 'subj'], ['#uf-term', 'term'], ['#uf-sort', 'sort']].forEach(([id, k]) => { const el = $(id, host); if (el && el.value !== F[k]) el.value = F[k]; });
+  }
   function renderUnits() {
-    const list = loadUnits();
+    const all = loadUnits();
     const host = $('#unit-list');
     renderTrash();
-    if (!list.length) { host.innerHTML = '<div class="empty">아직 만든 단원이 없어요. 「새 단원」을 누르거나 아래 예시 단원을 불러와 보세요.</div>'; return; }
+    renderFilter(all);
+    if (!all.length) { host.innerHTML = '<div class="empty">아직 만든 단원이 없어요. 「새 단원」을 누르거나 아래 예시 단원을 불러와 보세요.</div>'; return; }
+    const list = filtered(all);
+    const cnt = $('#uf-count'); if (cnt) cnt.textContent = list.length === all.length ? `단원 ${all.length}개` : `${all.length}개 중 ${list.length}개`;
+    if (!list.length) { host.innerHTML = '<div class="empty">찾는 단원이 없어요. 위에서 「거르기 풀기」를 눌러 보세요.</div>'; return; }
     host.innerHTML = list.map((u) => `<div class="unit-row">
       <div class="grow"><div class="title">${esc(u.title || '(제목 없는 단원)')}</div>
         <div class="meta">${esc([u.grade, u.subjects, u.hours ? u.hours + '차시' : ''].filter(Boolean).join(' · '))} · ${T('gen')} ${u.gens.filter((g) => g.text.trim()).length}개 · 질문 ${u.questions.length}개 · ${fmt(u.updatedAt)} 고침</div></div>
@@ -74,7 +125,9 @@
   $('#btn-export-all').addEventListener('click', () => {
     const list = loadUnits();
     if (!list.length && !window.CI.typed.ofSlot(window.CI.typed.FREE)) return toast('내보낼 단원이 없어요.');
-    exportUnits(list, '모든단원_' + new Date().toISOString().slice(0, 10), true);
+    const ws = window.CI.workspaces.many() ? window.CI.workspaces.current().name + '_' : '';
+    exportUnits(list, ws + '모든단원_' + new Date().toISOString().slice(0, 10), true);
+    if (window.CI_SPACE) window.CI_SPACE.renderReminder();
   });
   /* 받은 링크(#share=…) → 「내 단원으로 가져오기」 */
   async function receiveShare() {

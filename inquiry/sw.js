@@ -3,12 +3,12 @@
    - 글꼴(CDN): 버전이 박혀 있어 저장해 둔 것부터(cache-first).
    - 내려받기 PDF·ZIP 같은 큰 파일은 저장하지 않아요.
    단원 내용은 원래 localStorage 에 있어서 여기와 상관없어요. */
-const CACHE = 'ci-shell-v3';
+const CACHE = 'ci-shell-v4';
 const CORE = [
   './', 'index.html', 'unit.html', 'summary.html', 'plan.html', 'map.html', 'progress.html', 'request.html', 'print.html', 'sheets.html', 'board.html', 'routines.html', 'guide.html', 'downloads.html', 'sources.html',
   'css/app.css', 'css/board.css', 'css/sheets.css',
   'data/curriculum.js',
-  'js/common.js', 'js/data.js', 'js/examples.js', 'js/home.js', 'js/wizard.js', 'js/checker.js', 'js/prompt.js', 'js/summary.js', 'js/plan.js', 'js/map.js', 'js/bundle.js', 'js/progress.js', 'js/request.js',
+  'js/common.js', 'js/data.js', 'js/examples.js', 'js/home.js', 'js/wizard.js', 'js/checker.js', 'js/prompt.js', 'js/summary.js', 'js/plan.js', 'js/map.js', 'js/bundle.js', 'js/space.js', 'js/progress.js', 'js/request.js',
   'js/print.js', 'js/sheets.js', 'js/sheetkit.js', 'js/typekit.js', 'js/board.js',
   'img/favicon.svg', 'img/hero-teacher.webp',
 ];

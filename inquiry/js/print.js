@@ -231,6 +231,7 @@
     counts: Object.assign({ gen: 3, question: 3, cards: 8, qcards: 8 }, TY.counts('print')),
   };
   if (!KINDS.some((k) => k.id === state.kind)) state.kind = 'board';
+  const CLS = S.classState(); // 🏷️ 반 이름 넣기
   if (!['unit', 'blank', 'type'].includes(state.src)) state.src = 'blank';
   function saveCounts() { TY.setCounts('print', state.counts); }
 
@@ -301,6 +302,7 @@
       <h2 style="font-size:1.05rem;margin-top:16px">3. 종이</h2>
       <div class="seg" role="group" aria-label="종이 크기">${['A4', 'A3'].map((s) => `<button type="button" class="chip" data-size="${s}" aria-pressed="${state.size === s}">${s}</button>`).join('')}</div>
       <div id="kind-opts"></div>
+      <div id="cls-opts">${S.classHTML(CLS)}</div>
       <button class="btn primary" type="button" id="btn-print" style="width:100%;margin-top:16px">🖨️ 인쇄하기</button>
       <p class="tiny muted" style="margin-top:8px">인쇄 창에서 <b>여백: 없음</b>, <b>배경 그래픽: 켜기</b>, <b>배율: 100%(기본)</b>로 맞춰 주세요. PDF로 저장하려면 대상(프린터)을 「PDF로 저장」으로 고르세요.</p>
       <p class="tiny muted">자석 띠는 코팅한 뒤 뒤에 고무자석을 붙이면 칠판에 붙여 쓸 수 있어요.</p>
@@ -333,6 +335,7 @@
       if (!confirm('이 게시물에 입력한 내용을 모두 지울까요?')) return;
       TYPED = {}; saveTyped(state.kind); draw();
     });
+    S.classWire($('#cls-opts', c), CLS, draw);
     $('#btn-print', c).addEventListener('click', () => window.print());
   }
 
@@ -343,10 +346,10 @@
     S.setPage(state.size);
     const typing = state.src === 'type' && ['board', 'conceptwall', 'questionwall'].includes(state.kind);
     TYPED = state.src === 'type' ? TY.get('print', state.unitId, state.kind) : {};
-    const pages = BUILD[state.kind](unit, { cats: state.cats, routines: state.routines, typing, counts: state.counts });
+    const pages = S.withClasses(() => BUILD[state.kind](unit, { cats: state.cats, routines: state.routines, typing, counts: state.counts }), CLS, unit || getUnit(state.unitId));
     el.innerHTML = pages.join('') || '<div class="empty" style="background:#fff">보여 줄 내용이 없어요. 단원에 내용을 채우거나 「빈 양식」을 골라 주세요.</div>';
     S.applyRenderMode(el);
-    $('#page-count') && ($('#page-count').textContent = `${$$('.sheet', el).length}장`);
+    $('#page-count') && ($('#page-count').textContent = `${$$('.sheet', el).length}장` + (S.classCount(CLS) ? ` (${S.classCount(CLS)}개 반)` : ''));
     if (document.body.classList.contains('render')) S.layout(el); else requestAnimationFrame(() => S.layout(el, $('#preview')));
     if (!document.body.classList.contains('render')) {
       const u = new URL(location.href);
@@ -355,6 +358,7 @@
       if (state.kind === 'board' && on.length < Object.keys(CAT).length) u.searchParams.set('cats', on.join(',')); else u.searchParams.delete('cats');
       const uid = unit ? unit.id : state.src === 'type' ? state.unitId : '';
       if (uid) u.searchParams.set('unit', uid); else u.searchParams.delete('unit');
+      S.classURL(u, CLS);
       history.replaceState(null, '', u);
     }
   }

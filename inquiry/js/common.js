@@ -24,6 +24,69 @@
     return w + (has ? a : b);
   }
 
+  /* ── 👥 작업 공간 (공용 컴퓨터) ──
+     로그인 없이 「4-2 담임」「과학 전담」처럼 공간을 바꿔 가며 써요.
+     지금 공간의 자료는 늘 보통 열쇠(ci.units.v1 …)에 있고, 쉬는 공간은 'ci.ws.store.<id>' 한 덩어리로 접어 둬요.
+     그래서 다른 화면(칠판·진도표·약안…)은 공간을 몰라도 돼요. 사람 이름 대신 역할로 적어요. */
+  const KEY_WS = 'ci.ws.v1', WS_STORE = 'ci.ws.store.';
+  const isWsData = (k) => !!k && k.startsWith('ci.') && !k.startsWith('ci.ws');
+  const cleanName = (s, n = 20) => String(s || '').replace(/[<>#"]/g, '').trim().slice(0, n);
+  function wsRead() {
+    try { const o = JSON.parse(localStorage.getItem(KEY_WS) || 'null'); if (o && Array.isArray(o.list) && o.list.length && o.list.some((w) => w.id === o.cur)) return o; } catch {}
+    return { cur: 'w0', list: [{ id: 'w0', name: '기본 공간', createdAt: Date.now() }] };
+  }
+  function wsWrite(o) { try { localStorage.setItem(KEY_WS, JSON.stringify(o)); return true; } catch { return false; } }
+  function wsDataKeys() { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (isWsData(k)) ks.push(k); } return ks; }
+  function wsSnapshot() { const d = {}; wsDataKeys().forEach((k) => { d[k] = localStorage.getItem(k); }); return d; }
+  function wsClearData() { wsDataKeys().forEach((k) => localStorage.removeItem(k)); }
+  function wsLoadStore(id) {
+    let d = null; try { d = JSON.parse(localStorage.getItem(WS_STORE + id) || 'null'); } catch { d = null; }
+    wsClearData();
+    if (d && typeof d === 'object') Object.keys(d).forEach((k) => { if (isWsData(k) && typeof d[k] === 'string') localStorage.setItem(k, d[k]); });
+    localStorage.removeItem(WS_STORE + id);
+  }
+  /* 바꾸던 중에 창이 닫혔다면: 지금 공간의 접힌 덩어리가 남아 있으면 그걸 펼쳐요 */
+  (function wsRecover() { try { const ws = wsRead(); if (localStorage.getItem(WS_STORE + ws.cur) !== null) wsLoadStore(ws.cur); } catch {} })();
+  const workspaces = {
+    list() { const ws = wsRead(); return ws.list.map((w) => Object.assign({}, w, { current: w.id === ws.cur })); },
+    current() { const ws = wsRead(); return ws.list.find((w) => w.id === ws.cur); },
+    many() { return wsRead().list.length > 1; },
+    /* 다른 공간으로: 지금 자료를 먼저 접어 둔 뒤(실패하면 그대로) 바꿔요 */
+    switchTo(id) {
+      const ws = wsRead();
+      if (id === ws.cur || !ws.list.some((w) => w.id === id)) return false;
+      try { localStorage.setItem(WS_STORE + ws.cur, JSON.stringify(wsSnapshot())); }
+      catch { toast('저장 공간이 모자라 공간을 바꾸지 못했어요. 쓰지 않는 공간을 정리해 주세요.'); return false; }
+      ws.cur = id; wsWrite(ws);
+      wsLoadStore(id);
+      return true;
+    },
+    add(name) {
+      const ws = wsRead(), w = { id: uid('w'), name: cleanName(name) || '새 공간', createdAt: Date.now() };
+      if (!localStorage.getItem(KEY_WS)) wsWrite(ws); // 기본 공간을 먼저 적어 둬요
+      const cur = wsRead(); cur.list.push(w); wsWrite(cur);
+      return workspaces.switchTo(w.id) ? w : null;
+    },
+    rename(name) { const ws = wsRead(), w = ws.list.find((x) => x.id === ws.cur); w.name = cleanName(name) || w.name; wsWrite(ws); return w; },
+    patch(p) { const ws = wsRead(), w = ws.list.find((x) => x.id === ws.cur); Object.assign(w, p); wsWrite(ws); },
+    /* 정리하고 나가기: 지금 공간의 자료를 이 컴퓨터에서 지워요 (파일은 먼저 챙겨요) */
+    removeCurrent() {
+      const ws = wsRead();
+      wsClearData();
+      if (ws.list.length > 1) {
+        const rest = ws.list.filter((w) => w.id !== ws.cur);
+        const next = rest.find((w) => w.id === 'w0') || rest[0];
+        ws.list = rest; ws.cur = next.id; wsWrite(ws);
+        wsLoadStore(next.id);
+        return next;
+      }
+      ws.list = [{ id: 'w0', name: '기본 공간', createdAt: Date.now() }]; ws.cur = 'w0'; wsWrite(ws);
+      return ws.list[0];
+    },
+  };
+  /* 다른 창에서 공간을 바꾸면 이 창도 새로 열어요 (자료가 섞이지 않게) */
+  window.addEventListener('storage', (e) => { if (e.key === KEY_WS) location.reload(); });
+
   /* ── 설정 ── */
   function settings() {
     try { return Object.assign({ term: 'gg', currentId: null }, JSON.parse(localStorage.getItem(KEY_SET) || '{}')); }
@@ -220,7 +283,21 @@
     const list = units.map((u) => { const t = noTyped ? null : typed.ofSlot(u.id); const o = Object.assign({}, u); delete o.example; if (t) o.typed = t; return o; });
     const payload = { app: 'concept-inquiry', version: 1, exportedAt: new Date().toISOString(), units: list };
     if (from) payload.from = String(from).slice(0, 30);
-    if (withFree) { const f = typed.ofSlot(FREE); if (f) payload.typedFree = f; }
+    if (withFree) {
+      const f = typed.ofSlot(FREE); if (f) payload.typedFree = f;
+      /* 다른 컴퓨터로 옮길 때 이어 쓰도록: 이 단원들의 칠판 기록·반별 진도·우리 학년 반 */
+      const ids = new Set(units.map((u) => u.id));
+      const rd = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } };
+      const board = rd('ci.board.v1'), bOut = {};
+      Object.keys(board).forEach((k) => { if (k !== '__classes' && ids.has(k.split('#')[0])) bOut[k] = board[k]; });
+      if (board.__classes) Object.keys(board.__classes).forEach((k) => { if (ids.has(k)) { bOut.__classes = bOut.__classes || {}; bOut.__classes[k] = board.__classes[k]; } });
+      if (Object.keys(bOut).length) payload.board = bOut;
+      const prog = rd('ci.progress.v1'), pOut = {};
+      Object.keys(prog).forEach((k) => { if (ids.has(k)) pOut[k] = prog[k]; });
+      if (Object.keys(pOut).length) payload.progress = pOut;
+      if (gradeClasses().length) payload.classes = gradeClasses();
+      workspaces.patch({ exportedAt: Date.now() });
+    }
     const safe = (name || 'units').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
     download(`개념탐구_${safe}.json`, JSON.stringify(payload, null, 2));
   }
@@ -271,13 +348,15 @@
       const diff = match ? unitDiff(match, unit, typed.ofSlot(match.id), t) : [];
       return { unit, typed: t, match, diff, same: !!match && !diff.length, newer: match ? ((+unit.updatedAt || 0) > (+match.updatedAt || 0) ? 'in' : (+unit.updatedAt || 0) < (+match.updatedAt || 0) ? 'mine' : '') : '' };
     });
-    return { from: !Array.isArray(data) && data && data.from ? String(data.from).slice(0, 30) : '', exportedAt: (data && data.exportedAt) || '', items, free: !Array.isArray(data) && data && isObj(data.typedFree) ? data.typedFree : null };
+    return { from: !Array.isArray(data) && data && data.from ? String(data.from).slice(0, 30) : '', exportedAt: (data && data.exportedAt) || '', items, free: !Array.isArray(data) && data && isObj(data.typedFree) ? data.typedFree : null,
+      board: !Array.isArray(data) && data && isObj(data.board) ? data.board : null, progress: !Array.isArray(data) && data && isObj(data.progress) ? data.progress : null,
+      classes: !Array.isArray(data) && data && Array.isArray(data.classes) ? data.classes : null };
   }
   /* choices[i] = 'new'(그냥 더하기) | 'replace'(새 판으로 바꾸기) | 'copy'(사본으로 받기) | 'skip'(건너뛰기) */
   function applyImport(plan, choices) {
     const list = loadUnits();
     const r = { units: 0, added: 0, replaced: 0, copied: 0, skipped: 0, free: 0, firstId: null };
-    const fresh = [];
+    const fresh = [], idMap = {}; // 받은 단원 id → 이 컴퓨터 단원 id (칠판·진도 이어 붙이기)
     plan.items.forEach((it, i) => {
       const c = (choices && choices[i]) || (it.match ? 'copy' : 'new');
       if (c === 'skip') { r.skipped++; return; }
@@ -289,20 +368,44 @@
           const old = list[at];
           saveTrash([{ unit: old, typed: typed.ofSlot(old.id), deletedAt: Date.now(), why: 'replaced' }, ...loadTrash().filter((t) => t.unit.id !== old.id)]);
           u.id = old.id; u.originId = old.originId; u.updatedAt = Date.now();
-          list[at] = u;
+          list[at] = u; idMap[it.unit.id] = u.id;
           if (it.typed) { typed.dropSlot(u.id); typed.putSlot(u.id, it.typed); }
           r.replaced++; r.units++; if (!r.firstId) r.firstId = u.id;
           return;
         }
       }
       if (c === 'copy') { u.id = uid('u'); u.originId = u.id; u.title = (u.title || '제목 없는 단원') + ' (받은 판)'; r.copied++; }
-      else { if (list.some((x) => x.id === u.id) || fresh.some((x) => x.id === u.id)) u.id = uid('u'); r.added++; }
+      else { if (list.some((x) => x.id === u.id) || fresh.some((x) => x.id === u.id)) u.id = uid('u'); r.added++; idMap[it.unit.id] = u.id; }
       fresh.push(u); r.units++; if (!r.firstId) r.firstId = u.id;
       if (it.typed) typed.putSlot(u.id, it.typed);
     });
     saveUnits([...fresh, ...list]); // 파일 속 차례 그대로 맨 위에
     if (plan.free) r.free = typed.putSlot(FREE, plan.free, true);
+    mergeExtras(plan, idMap);
     return r;
+  }
+  /* 함께 온 칠판 기록·반별 진도는 이 컴퓨터에 없는 것만 더해요 */
+  function mergeExtras(plan, idMap) {
+    const rd = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } };
+    const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch {} };
+    if (plan.board) {
+      const b = rd('ci.board.v1'); let n = 0;
+      Object.keys(plan.board).forEach((k) => {
+        if (k === '__classes') return;
+        const [src, ...rest] = k.split('#'); const to = idMap[src];
+        const key = to ? [to, ...rest].join('#') : null;
+        if (key && b[key] === undefined) { b[key] = plan.board[k]; n++; }
+      });
+      const bc = isObj(plan.board.__classes) ? plan.board.__classes : {};
+      Object.keys(bc).forEach((src) => { const to = idMap[src]; if (to && isObj(bc[src])) { b.__classes = b.__classes || {}; const mine = b.__classes[to] || { list: [], last: '' }; mine.list = [...new Set([...(mine.list || []), ...(bc[src].list || [])])]; b.__classes[to] = mine; n++; } });
+      if (n) wr('ci.board.v1', b);
+    }
+    if (plan.progress) {
+      const p = rd('ci.progress.v1'); let n = 0;
+      Object.keys(plan.progress).forEach((src) => { const to = idMap[src]; if (to && p[to] === undefined && isObj(plan.progress[src])) { p[to] = plan.progress[src]; n++; } });
+      if (n) wr('ci.progress.v1', p);
+    }
+    if (plan.classes && !gradeClasses().length) saveSettings({ classes: plan.classes.map((x) => cleanName(x, 12)).filter(Boolean).slice(0, 20) });
   }
   function importUnitsFromText(text) {
     const plan = planImport(text);
@@ -475,6 +578,7 @@
       <a class="hub-pill" href="https://arongstar.kr/">⭐ 아롱별 교실</a>
       <a class="app-name" href="index.html">${APP_NAME}<small>개념기반 탐구학습 도우미</small></a>
       <nav class="mainnav" aria-label="주 메뉴">${NAV.map(([href, label, key]) => `<a href="${href}"${key === page ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
+      ${workspaces.many() ? `<a class="ws-pill" href="index.html#ws" title="지금 작업 공간 (눌러서 바꾸기)">👥 ${esc(workspaces.current().name)}</a>` : ''}
     </div>`;
     const skip = document.createElement('a');
     skip.className = 'skip'; skip.href = '#main'; skip.textContent = '본문으로 건너뛰기';
@@ -493,5 +597,5 @@
     window.addEventListener('load', () => { navigator.serviceWorker.register(swURL).catch(() => {}); });
   }
 
-  window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, restoreUnit, loadTrash, emptyTrash, duplicateUnit, currentUnit, typed, download, exportUnits, importUnitsFromText, unitDiff, planImport, applyImport, gradeClasses, encodeShare, decodeShare, shareLink, importShared, openShareDialog, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
+  window.CI = { $, $$, esc, uid, qs, clean, debounce, josa, settings, saveSettings, T, blankUnit, normalizeUnit, loadUnits, saveUnits, getUnit, putUnit, deleteUnit, restoreUnit, loadTrash, emptyTrash, duplicateUnit, currentUnit, typed, download, exportUnits, importUnitsFromText, unitDiff, planImport, applyImport, gradeClasses, workspaces, encodeShare, decodeShare, shareLink, importShared, openShareDialog, curriculum, standardsIndex, subjectEntries, integAlternate, findStandard, toast, copyText, APP_NAME };
 })();

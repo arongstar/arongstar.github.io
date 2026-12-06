@@ -1,6 +1,6 @@
-/* 활동지 (A4) — 단원으로 채우거나 빈 양식으로 */
+/* 활동지 (A4) — 단원으로 채우거나, 화면에서 직접 입력하거나, 빈 양식으로 */
 (function () {
-  const { $, $$, esc, qs, T, josa, loadUnits, getUnit, settings } = window.CI;
+  const { $, $$, esc, qs, T, josa, loadUnits, getUnit, settings, toast } = window.CI;
   const D = window.CI_DATA;
   const S = window.CI_SHEET;
   const SITE = '개념 탐구 공방 · arongstar.kr/inquiry';
@@ -15,118 +15,176 @@
     { id: 'reflect', name: '성찰지 (전에는…이제는…)', icon: '🔄', desc: '생각이 어떻게 바뀌었는지 돌아봐요.' },
   ];
 
-  const header = (title, unit, extra = '') => `<div class="wh"><h1 class="fit" data-min="14">${unit && unit.title ? `<span class="unitname">${esc(unit.title)}${unit.grade ? ' · ' + esc(unit.grade) : ''}</span>` : ''}${title}</h1>
+  /* ───── 직접 입력하기: 활동지 칸에 바로 써요. 이 기기(localStorage)에만 저장 ───── */
+  const TKEY = 'ci.sheets.typed.v1';
+  const typedAll = () => { try { return JSON.parse(localStorage.getItem(TKEY) || '{}') || {}; } catch { return {}; } };
+  let TYPED = {}; // 지금 고른 활동지의 입력값 { 칸 이름: 글, '칸 이름@a': 정렬 }
+  let typing = false;
+  function saveTyped(kind) { const all = typedAll(); all[kind] = TYPED; try { localStorage.setItem(TKEY, JSON.stringify(all)); } catch { toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'); } }
+  const ed = (key, ph, min = 9, cls = '', label = '') => window.CI_TYPE.field(TYPED, key, ph, min, cls, label);
+  /* 처음 보일 글이 있는 칸 (지우면 빈칸으로 저장돼요) */
+  const edDef = (key, def, ph, min = 9, cls = '') => window.CI_TYPE.field(Object.assign({}, TYPED, { [key]: TYPED[key] !== undefined ? TYPED[key] : def }), key, ph, min, cls);
+  const has = (k) => String(TYPED[k] || '').trim() !== '';
+
+  const header = (title, unit, extra = '') => `<div class="wh"><h1 class="fit" data-min="14">${typing ? `<span class="unitname">${ed('unit', '단원 이름 (비워 두면 인쇄에 안 나와요)', 8, 'one')}</span>` : unit && unit.title ? `<span class="unitname">${esc(unit.title)}${unit.grade ? ' · ' + esc(unit.grade) : ''}</span>` : ''}${title}</h1>
     <div class="who">${extra || '<span></span>학년 <span></span>반 <span></span>번 이름<span style="min-width:calc(22 * var(--u))"></span>'}</div></div>`;
-  const box = (t, q, c, style = '') => `<div class="box" style="--c:${c || '#141838'};${style}"><div class="bt"><span class="chip-c"></span>${t}</div>${q ? `<div class="bq">${q}</div>` : ''}<div class="fill"></div></div>`;
+  /* 줄 칸: 직접 입력이면 줄 위에 바로 써요 */
+  const fill = (key, st = '', ph = '여기를 눌러 입력해요') => typing && key
+    ? `<div class="fill has-ed"${st ? ` style="${st}"` : ''}>${ed(key, ph, 9, 'lined')}</div>`
+    : `<div class="fill"${st ? ` style="${st}"` : ''}></div>`;
+  const box = (t, q, c, style = '', key = '') => `<div class="box" style="--c:${c || '#141838'};${style}"><div class="bt"><span class="chip-c"></span>${t}</div>${q ? `<div class="bq">${q}</div>` : ''}${fill(key)}</div>`;
   const page = (inner, credit) => `<div class="sheet p"><div class="ws">${inner}</div>${S.foot((credit ? credit + ' · ' : '') + SITE)}</div>`;
+  /* 글 사이 빈칸: 직접 입력이면 밑줄 위에 바로 써요 */
+  const inl = (key, label, blank, cls = '') => (typing ? ed(key, '', 8, 'inl one ' + cls, label) : blank);
 
   function frayer(unit, o) {
-    const words = o.concept ? [o.concept] : unit && unit.keywords.length ? [unit.keywords[0]] : [''];
+    const words = typing ? [''] : o.concept ? [o.concept] : unit && unit.keywords.length ? [unit.keywords[0]] : [''];
     return words.map((w) => page(`${header('🔷 프레이어 모형으로 개념 다지기', unit)}
       <div class="guide">가운데 개념에 대해 네 칸을 채워요. 예가 아닌 것을 찾으면 개념의 경계가 또렷해져요.</div>
       <div class="frayer">
-        ${box('뜻 (내 말로)', '이 개념은 무엇일까요?', '#2f7fd1')}
-        ${box('특징', '꼭 있어야 하는 성질은 무엇일까요?', '#12936a')}
-        ${box('예', '이 개념에 들어가는 것', '#c8631a')}
-        ${box('예가 아닌 것', '비슷하지만 이 개념이 아닌 것', '#c0476b')}
-        <div class="center ${w ? 'fit' : 'empty'}" data-min="12">${w ? esc(w) : '개념:<br>________'}</div>
+        ${box('뜻 (내 말로)', '이 개념은 무엇일까요?', '#2f7fd1', '', 'f-mean')}
+        ${box('특징', '꼭 있어야 하는 성질은 무엇일까요?', '#12936a', '', 'f-feat')}
+        ${box('예', '이 개념에 들어가는 것', '#c8631a', '', 'f-ex')}
+        ${box('예가 아닌 것', '비슷하지만 이 개념이 아닌 것', '#c0476b', '', 'f-non')}
+        ${typing ? `<div class="center">${ed('f-c', '개념 입력', 12)}</div>` : `<div class="center ${w ? 'fit' : 'empty'}" data-min="12">${w ? esc(w) : '개념:<br>________'}</div>`}
       </div>
-      <div class="box" style="flex:0 0 auto"><div class="bt">✍️ 그래서 ${w ? esc(josa(w, '은는')) : '이 개념은'} …</div><div class="fill" style="min-height:calc(19 * var(--u))"></div></div>`, '프레이어 모형(Frayer, Frederick & Klausmeier, 1969)을 바탕으로 만든 활동지'));
+      <div class="box" style="flex:0 0 auto"><div class="bt">✍️ 그래서 ${typing ? '이 개념은' : w ? esc(josa(w, '은는')) : '이 개념은'} …</div>${fill('f-so', 'min-height:calc(19 * var(--u))')}</div>`, '프레이어 모형(Frayer, Frederick & Klausmeier, 1969)을 바탕으로 만든 활동지'));
   }
   function stw(unit) {
     return [page(`${header('👀 보기 - 생각 - 궁금', unit)}
       <div class="guide">자료를 천천히 살펴봐요. 먼저 보이는 것만, 그다음 생각, 마지막으로 궁금한 것을 적어요.</div>
-      <div class="box" style="flex:0 0 calc(70 * var(--u))"><div class="bt">🖼️ 오늘 살펴볼 자료</div><div class="bq">그림을 붙이거나 자료 이름을 적어요.</div></div>
+      <div class="box" style="flex:0 0 calc(70 * var(--u))"><div class="bt">🖼️ 오늘 살펴볼 자료</div><div class="bq">그림을 붙이거나 자료 이름을 적어요.</div>${typing ? `<div class="fill has-ed plain">${ed('s-mat', '자료 이름이나 설명을 적어요 (그림은 인쇄한 뒤 붙여요)', 9)}</div>` : ''}</div>
       <div class="cols3">
-        ${box('보기', '무엇이 보이나요?', '#2f7fd1')}
-        ${box('생각', '무슨 생각이 드나요?', '#12936a')}
-        ${box('궁금', '무엇이 궁금한가요?', '#c0476b')}
+        ${box('보기', '무엇이 보이나요?', '#2f7fd1', '', 's-see')}
+        ${box('생각', '무슨 생각이 드나요?', '#12936a', '', 's-think')}
+        ${box('궁금', '무엇이 궁금한가요?', '#c0476b', '', 's-wonder')}
       </div>
-      <div class="box" style="flex:0 0 auto"><div class="bt">⭐ 가장 궁금한 질문 하나 (질문 벽에 붙여요)</div><div class="fill" style="min-height:calc(10 * var(--u))"></div></div>`, D.PZ_CREDIT)];
+      <div class="box" style="flex:0 0 auto"><div class="bt">⭐ 가장 궁금한 질문 하나 (질문 벽에 붙여요)</div>${fill('s-best', 'min-height:calc(10 * var(--u))')}</div>`, D.PZ_CREDIT)];
   }
   function kwl(unit) {
     const topic = unit ? unit.unitQuestion || unit.title : '';
     return [page(`${header('📒 KWL — 알고 · 궁금하고 · 배웠어요', unit)}
-      <div class="guide">${topic ? `탐구 주제: <b>${esc(topic)}</b>` : '탐구 주제: ______________________________________________'}</div>
+      ${typing ? `<div class="guide ged">탐구 주제: ${ed('k-topic', '탐구 주제를 적어요', 8)}</div>` : `<div class="guide">${topic ? `탐구 주제: <b>${esc(topic)}</b>` : '탐구 주제: ______________________________________________'}</div>`}
       <div class="cols3">
-        ${box('K 알고 있어요', '이미 알고 있는 것', '#2f7fd1')}
-        ${box('W 궁금해요', '알고 싶은 것, 궁금한 것', '#c8631a')}
-        ${box('L 배웠어요', '단원이 끝나고 새로 알게 된 것', '#12936a')}
+        ${box('K 알고 있어요', '이미 알고 있는 것', '#2f7fd1', '', 'k-k')}
+        ${box('W 궁금해요', '알고 싶은 것, 궁금한 것', '#c8631a', '', 'k-w')}
+        ${box('L 배웠어요', '단원이 끝나고 새로 알게 된 것', '#12936a', '', 'k-l')}
       </div>
-      <div class="box" style="flex:0 0 calc(34 * var(--u))"><div class="bt">🔭 더 알고 싶은 것 / 어떻게 알아볼까요?</div><div class="fill"></div></div>`, 'KWL 차트(Ogle, 1986)를 바탕으로 만든 활동지')];
+      <div class="box" style="flex:0 0 calc(34 * var(--u))"><div class="bt">🔭 더 알고 싶은 것 / 어떻게 알아볼까요?</div>${fill('k-more')}</div>`, 'KWL 차트(Ogle, 1986)를 바탕으로 만든 활동지')];
   }
   function sort(unit) {
     const kw = unit && unit.keywords.length ? unit.keywords.slice(0, 6) : [];
+    const grp = (n) => (typing ? `모둠 ${n}: ${inl('s-g' + n, `모둠 ${n} 이름`, '', 'grp')}` : `모둠 ${n}: ___________`);
+    const cell = (n, st = '') => `<td${st}>${typing ? ed('s-c' + n, '', 8, 'cell', `모둠 ${n}에 들어가는 것`) : ''}</td>`;
     return [page(`${header('🗂️ 개념 분류하기 — 같은 점과 다른 점', unit)}
       <div class="guide">두 사례를 비교해요. 같은 점을 찾으면 개념이 보이고, 다른 점을 찾으면 개념의 범위가 보여요.${kw.length ? ` 생각할 개념: <b>${kw.map(esc).join(', ')}</b>` : ''}</div>
-      <div class="grid2" style="flex:0 0 auto"><div class="box"><div class="bt">사례 ①</div><div class="fill" style="min-height:calc(9 * var(--u))"></div></div><div class="box"><div class="bt">사례 ②</div><div class="fill" style="min-height:calc(9 * var(--u))"></div></div></div>
+      <div class="grid2" style="flex:0 0 auto"><div class="box"><div class="bt">사례 ①</div>${fill('s-1', 'min-height:calc(9 * var(--u))')}</div><div class="box"><div class="bt">사례 ②</div>${fill('s-2', 'min-height:calc(9 * var(--u))')}</div></div>
       <div class="cols3" style="flex:0 0 calc(92 * var(--u))">
-        ${box('①만의 특징', '', '#2f7fd1')}
-        ${box('같은 점', '둘 다 가진 특징', '#12936a', 'background:#f2fbf6')}
-        ${box('②만의 특징', '', '#c0476b')}
+        ${box('①만의 특징', '', '#2f7fd1', '', 's-o1')}
+        ${box('같은 점', '둘 다 가진 특징', '#12936a', 'background:#f2fbf6', 's-same')}
+        ${box('②만의 특징', '', '#c0476b', '', 's-o2')}
       </div>
-      <div class="box grow"><div class="bt">📦 분류하기</div><div class="bq">분류 기준: ______________________________</div>
-        <table style="margin-top:calc(2 * var(--u));flex:1"><thead><tr><th>모둠 1: ___________</th><th>모둠 2: ___________</th><th>모둠 3: ___________</th></tr></thead><tbody><tr><td style="height:calc(40 * var(--u))"></td><td></td><td></td></tr></tbody></table></div>
-      <div class="box" style="flex:0 0 auto"><div class="bt">💡 그래서 알게 된 것</div><div class="bq">같은 점을 묶어 한 문장으로: “○○은/는 모두 ~한다.”</div><div class="fill" style="min-height:calc(18 * var(--u))"></div></div>`)];
+      <div class="box grow"><div class="bt">📦 분류하기</div>${typing ? `<div class="bq ged">분류 기준: ${ed('s-crit', '무엇을 기준으로 나눌까요?', 8)}</div>` : '<div class="bq">분류 기준: ______________________________</div>'}
+        <table style="margin-top:calc(2 * var(--u));flex:1"><thead><tr><th>${grp(1)}</th><th>${grp(2)}</th><th>${grp(3)}</th></tr></thead><tbody><tr>${cell(1, ' style="height:calc(40 * var(--u))"')}${cell(2)}${cell(3)}</tr></tbody></table></div>
+      <div class="box" style="flex:0 0 auto"><div class="bt">💡 그래서 알게 된 것</div><div class="bq">같은 점을 묶어 한 문장으로: “○○은/는 모두 ~한다.”</div>${fill('s-learn', 'min-height:calc(18 * var(--u))')}</div>`)];
   }
   function genframe(unit) {
     const kw = unit && unit.keywords.length ? unit.keywords : [];
     const verbs = D.STRONG_VERBS.slice(0, 12);
-    const bl = (s) => `<span class="bl ${s ? 's' : ''}"></span>`;
+    let n = 0;
+    const bl = (s) => (typing ? `<span class="bl ${s ? 's' : ''}">${ed('g-b' + n, '', 8, 'inl one', `빈칸 ${++n}`)}</span>` : `<span class="bl ${s ? 's' : ''}"></span>`);
+    let nw = 6; for (let i = 6; i < 16; i++) if (has('g-w' + i)) nw = i + 1;
+    const words = typing
+      ? Array.from({ length: nw }, (_, i) => `<span class="wchip">${ed('g-w' + i, '낱말', 8, 'inl one', `개념 낱말 ${i + 1}`)}</span>`).join('')
+      : kw.length ? kw.map((w) => `<span>${esc(w)}</span>`).join('') : '<span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>';
     return [page(`${header(`🧩 ${T('gen')} 만들기`, unit)}
       <div class="guide">탐구에서 찾은 것을 <b>“큰 생각” 문장</b>으로 만들어요. 개념 낱말 두 개 이상과 힘 있는 동사를 써요.</div>
-      <div class="box" style="flex:0 0 auto"><div class="bt">🔑 개념 낱말</div><div class="wordbank" style="margin:calc(1.5 * var(--u)) 0">${kw.length ? kw.map((w) => `<span>${esc(w)}</span>`).join('') : '<span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'}</div>
+      <div class="box" style="flex:0 0 auto"><div class="bt">🔑 개념 낱말</div><div class="wordbank" style="margin:calc(1.5 * var(--u)) 0">${words}</div>
         <div class="bt">🏃 힘 있는 동사</div><div class="wordbank" style="margin-top:calc(1.5 * var(--u))">${verbs.map((v) => `<span class="v">${esc(v)}</span>`).join('')}</div></div>
       <div class="box" style="flex:0 0 auto"><div class="bt">✏️ 문장 틀에 넣어 보기</div>
         <div class="frame-line">① ${bl()}은/는 ${bl()} 때문에 ${bl()}한다.</div>
         <div class="frame-line">② ${bl()}이/가 바뀌면 ${bl()}도 ${bl()}.</div>
         <div class="frame-line">③ ${bl(1)}와/과 ${bl(1)}은/는 서로 ${bl()}.</div>
         <div class="frame-line">④ ${bl()}할수록 ${bl()}은/는 더 ${bl()}.</div></div>
-      <div class="box grow"><div class="bt">🌟 나의 ${T('gen')}</div><div class="fill"></div></div>
+      <div class="box grow"><div class="bt">🌟 나의 ${T('gen')}</div>${fill('g-mine')}</div>
       <div class="box" style="flex:0 0 auto"><div class="bt">✅ 스스로 점검해요</div>
         <table class="check" style="margin-top:calc(1.5 * var(--u))"><tbody>
           <tr><td>개념 낱말이 두 개 이상 들어 있나요?</td><td style="width:18%">□ 네 □ 아직</td></tr>
           <tr><td>“~한다”처럼 지금 쓰는 말로 끝나나요?</td><td>□ 네 □ 아직</td></tr>
           <tr><td>“영향을 미친다”, “중요하다” 대신 구체적인 동사를 썼나요?</td><td>□ 네 □ 아직</td></tr>
-          <tr><td>다른 사례에도 맞는 문장인가요? 예: ______________________</td><td>□ 네 □ 아직</td></tr>
+          <tr><td>다른 사례에도 맞는 문장인가요? 예: ${inl('g-ex', '다른 사례', '______________________', 'wide')}</td><td>□ 네 □ 아직</td></tr>
         </tbody></table></div>`)];
   }
+  const GR_ROWS = [['🎯 목표 (Goal)', 'goal'], ['🧑‍🔬 역할 (Role)', 'role'], ['👥 청중 (Audience)', 'audience'], ['🗺️ 상황 (Situation)', 'situation'], ['🎁 결과물 (Product)', 'product'], ['📏 기준 (Standards)', 'standards']];
+  const GR_LEVELS = ['매우 잘함', '잘함', '보통', '노력 필요'];
   function grasps(unit) {
     const g = unit ? unit.grasps : null;
-    const v = (k) => (g && g[k] && g[k].trim() ? esc(g[k]) : '<span style="display:inline-block;width:100%;border-bottom:calc(.3 * var(--u)) solid #9aa0bf;height:calc(6 * var(--u))"></span>');
-    const intro = g && g.role ? `여러분은 <b>${esc(g.role)}</b>예요. ${g.situation ? esc(g.situation) : ''} ${g.audience ? `<b>${esc(g.audience)}</b>에게 ` : ''}${g.product ? `<b>${esc(g.product)}</b>을(를) 만들어 보여 주세요.` : ''}` : '여러분은 ______________________예요. ______________________________________________. ______________에게 ______________을(를) 만들어 보여 주세요.';
-    const levels = g && g.levels && g.levels.length ? g.levels : ['매우 잘함', '잘함', '보통', '노력 필요'];
+    const v = (k) => (typing ? ed('gr-' + k, '여기를 눌러 입력해요', 8) : g && g[k] && g[k].trim() ? esc(g[k]) : '<span style="display:inline-block;width:100%;border-bottom:calc(.3 * var(--u)) solid #9aa0bf;height:calc(6 * var(--u))"></span>');
+    const intro = typing ? ed('gr-intro', '과제 상황을 적어요. 예: 여러분은 ○○예요. ○○에게 ○○을 만들어 보여 주세요.', 9)
+      : g && g.role ? `여러분은 <b>${esc(g.role)}</b>예요. ${g.situation ? esc(g.situation) : ''} ${g.audience ? `<b>${esc(g.audience)}</b>에게 ` : ''}${g.product ? `<b>${esc(g.product)}</b>을(를) 만들어 보여 주세요.` : ''}` : '여러분은 ______________________예요. ______________________________________________. ______________에게 ______________을(를) 만들어 보여 주세요.';
+    const levels = g && g.levels && g.levels.length ? g.levels : GR_LEVELS;
     const rubric = g && g.rubric.filter((r) => r.name.trim()).length ? g.rubric.filter((r) => r.name.trim()) : [{ name: '', cells: [] }, { name: '', cells: [] }, { name: '', cells: [] }];
+    let nr = 4; for (let i = 4; i < 8; i++) if (has('gr-r' + i)) nr = i + 1;
+    const thead = typing ? GR_LEVELS.map((l, j) => `<th>${edDef('gr-l' + j, l, `단계 ${j + 1}`, 8)}</th>`).join('') : levels.map((l) => `<th>${esc(l)}</th>`).join('');
+    const tbody = typing
+      ? Array.from({ length: nr }, (_, i) => `<tr><td><b>${ed('gr-r' + i, '기준', 8, '', `기준 ${i + 1}`)}</b></td>${GR_LEVELS.map((_, j) => `<td>${ed(`gr-r${i}-${j}`, '', 8, '', `기준 ${i + 1} 단계 ${j + 1}`)}</td>`).join('')}</tr>`).join('')
+      : rubric.map((r) => `<tr><td class="${r.name ? '' : 'blank-cell'}"><b>${esc(r.name)}</b></td>${levels.map((_, i) => `<td>${esc((r.cells || [])[i] || '')}</td>`).join('')}</tr>`).join('');
     const p1 = page(`${header('🎯 전이 과제 안내지', unit)}
       <div class="guide" style="font-size:calc(4.6 * var(--u));line-height:1.6;padding:calc(4 * var(--u)) calc(5 * var(--u));background:#fff6d6;border:calc(.5 * var(--u)) solid #f0a500">${intro}</div>
       <div class="box" style="flex:0 0 auto">
-        ${[['🎯 목표 (Goal)', 'goal'], ['🧑‍🔬 역할 (Role)', 'role'], ['👥 청중 (Audience)', 'audience'], ['🗺️ 상황 (Situation)', 'situation'], ['🎁 결과물 (Product)', 'product'], ['📏 기준 (Standards)', 'standards']].map(([l, k]) => `<div class="grasps-row"><div class="gl">${l}</div><div class="gv">${v(k)}</div></div>`).join('')}
+        ${GR_ROWS.map(([l, k]) => `<div class="grasps-row"><div class="gl">${l}</div><div class="gv">${v(k)}</div></div>`).join('')}
       </div>
       <div class="box grow"><div class="bt">📊 이렇게 평가해요 (루브릭)</div>
-        <table style="margin-top:calc(2 * var(--u))"><thead><tr><th style="width:20%">기준</th>${levels.map((l) => `<th>${esc(l)}</th>`).join('')}</tr></thead>
-        <tbody>${rubric.map((r) => `<tr><td class="${r.name ? '' : 'blank-cell'}"><b>${esc(r.name)}</b></td>${levels.map((_, i) => `<td>${esc((r.cells || [])[i] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
-    const crit = rubric.filter((r) => r.name).map((r) => `나는 「${esc(r.name)}」을(를) 잘 해냈나요?`);
+        <table${typing ? ' class="fixed" style="margin-top:calc(2 * var(--u));flex:1"' : ' style="margin-top:calc(2 * var(--u))"'}><thead><tr><th style="width:20%">기준</th>${thead}</tr></thead>
+        <tbody>${tbody}</tbody></table></div>`);
+    /* 자기평가 첫 줄들은 루브릭 기준 이름을 따라가요 (직접 입력이면 쓰는 대로 바로 바뀌어요) */
+    const crit = typing
+      ? Array.from({ length: nr }, (_, i) => `<span class="mirror" data-of="gr-r${i}"${has('gr-r' + i) ? '' : ' hidden'}>나는 「<span>${esc(TYPED['gr-r' + i] || '')}</span>」을(를) 잘 해냈나요?</span>`)
+      : rubric.filter((r) => r.name).map((r) => `나는 「${esc(r.name)}」을(를) 잘 해냈나요?`);
     const items = [...crit, '과제의 목표와 청중을 생각하며 만들었나요?', `${T('gen')}을 새로운 상황에 써 보았나요?`, '친구의 의견을 듣고 결과물을 고쳐 보았나요?'];
     const p2 = page(`${header('✅ 전이 과제 자기평가', unit)}
       <div class="guide">솔직하게 체크해요. ★ 하나는 “아직”, ★★는 “조금”, ★★★는 “잘했어요”예요.</div>
       <table class="check"><thead><tr><th>스스로 물어봐요</th><th style="width:28%">별점</th></tr></thead><tbody>
-        ${items.map((t) => `<tr><td>${t}</td><td style="font-size:calc(6 * var(--u));letter-spacing:.2em;color:#c9a000">☆☆☆</td></tr>`).join('')}
+        ${items.map((t) => `<tr${typing && t.includes('class="mirror"') && t.includes(' hidden>') ? ' hidden' : ''}><td>${t}</td><td style="font-size:calc(6 * var(--u));letter-spacing:.2em;color:#c9a000">☆☆☆</td></tr>`).join('')}
       </tbody></table>
-      ${box('가장 잘한 점', '', '#12936a', 'flex:1')}
-      ${box('다음에 더 잘하고 싶은 점', '', '#c8631a', 'flex:1')}
-      ${box('친구에게 받은 도움말', '', '#2f7fd1', 'flex:1')}`, 'GRASPS(Wiggins & McTighe, 이해를 위한 교육과정 설계)를 바탕으로 만든 안내지');
+      ${box('가장 잘한 점', '', '#12936a', 'flex:1', 'gr-best')}
+      ${box('다음에 더 잘하고 싶은 점', '', '#c8631a', 'flex:1', 'gr-next')}
+      ${box('친구에게 받은 도움말', '', '#2f7fd1', 'flex:1', 'gr-help')}`, 'GRASPS(Wiggins & McTighe, 이해를 위한 교육과정 설계)를 바탕으로 만든 안내지');
     return [p1, p2];
   }
   function reflect(unit) {
+    const q = typing ? `<div class="guide ged">생각해 볼 질문: ${ed('r-q', '이 단원을 배우기 전과 후, 내 생각은 어떻게 달라졌나요?', 8)}</div>`
+      : `<div class="guide">${unit && unit.unitQuestion ? `생각해 볼 질문: <b>${esc(unit.unitQuestion)}</b>` : '이 단원(차시)을 배우기 전과 후, 내 생각은 어떻게 달라졌나요?'}</div>`;
     return [page(`${header('🔄 전에는… 이제는…', unit)}
-      <div class="guide">${unit && unit.unitQuestion ? `생각해 볼 질문: <b>${esc(unit.unitQuestion)}</b>` : '이 단원(차시)을 배우기 전과 후, 내 생각은 어떻게 달라졌나요?'}</div>
-      ${box('전에는 … 라고 생각했어요.', '처음에 가졌던 생각', '#9aa0bf', 'flex:1')}
-      ${box('이제는 … 라고 생각해요.', '바뀐 생각 (더 확실해진 생각도 좋아요)', '#12936a', 'flex:1')}
-      ${box('생각이 바뀐 까닭은 …', '어떤 활동, 자료, 친구 말 덕분인가요?', '#2f7fd1', 'flex:1')}
-      <div class="grid2" style="flex:0 0 calc(42 * var(--u))">${box('아직 궁금한 것', '', '#c0476b', 'height:100%')}${box('오늘의 나에게 별점', '★ ★ ★ ★ ★ 에 색칠해요', '#f0a500', 'height:100%')}</div>`, D.PZ_CREDIT)];
+      ${q}
+      ${box('전에는 … 라고 생각했어요.', '처음에 가졌던 생각', '#9aa0bf', 'flex:1', 'r-before')}
+      ${box('이제는 … 라고 생각해요.', '바뀐 생각 (더 확실해진 생각도 좋아요)', '#12936a', 'flex:1', 'r-now')}
+      ${box('생각이 바뀐 까닭은 …', '어떤 활동, 자료, 친구 말 덕분인가요?', '#2f7fd1', 'flex:1', 'r-why')}
+      <div class="grid2" style="flex:0 0 calc(42 * var(--u))">${box('아직 궁금한 것', '', '#c0476b', 'height:100%', 'r-wonder')}${box('오늘의 나에게 별점', '★ ★ ★ ★ ★ 에 색칠해요', '#f0a500', 'height:100%')}</div>`, D.PZ_CREDIT)];
   }
 
   const BUILD = { frayer, stw, kwl, sort, genframe, grasps, reflect };
+
+  /* 단원 내용으로 입력 칸을 채워요 (정렬은 그대로) */
+  function fillFromUnit(unit, kind) {
+    const T2 = { unit: unit.title + (unit.grade ? ' · ' + unit.grade : '') };
+    const g = unit.grasps || {};
+    if (kind === 'frayer') T2['f-c'] = state.concept || unit.keywords[0] || '';
+    else if (kind === 'kwl') T2['k-topic'] = unit.unitQuestion || unit.title;
+    else if (kind === 'genframe') unit.keywords.slice(0, 16).forEach((w, i) => { T2['g-w' + i] = w; });
+    else if (kind === 'reflect') { if (unit.unitQuestion) T2['r-q'] = unit.unitQuestion; }
+    else if (kind === 'grasps') {
+      GR_ROWS.forEach(([, k]) => { if (g[k]) T2['gr-' + k] = g[k]; });
+      if (g.role) T2['gr-intro'] = `여러분은 ${g.role}예요.${g.situation ? ' ' + g.situation : ''}${g.audience || g.product ? ` ${g.audience ? g.audience + '에게 ' : ''}${g.product ? g.product + '을(를) 만들어 보여 주세요.' : ''}` : ''}`;
+      (g.levels && g.levels.length ? g.levels : GR_LEVELS).slice(0, 4).forEach((l, j) => { T2['gr-l' + j] = l; });
+      (g.rubric || []).filter((r) => r.name.trim()).slice(0, 8).forEach((r, i) => {
+        T2['gr-r' + i] = r.name;
+        (r.cells || []).slice(0, 4).forEach((c, j) => { if (c) T2[`gr-r${i}-${j}`] = c; });
+      });
+    }
+    Object.keys(TYPED).forEach((k) => { if (k.endsWith('@a')) T2[k] = TYPED[k]; });
+    TYPED = T2; saveTyped(kind);
+  }
 
   const state = {
     kind: qs('kind') || 'frayer',
@@ -135,12 +193,14 @@
     concept: qs('concept') || '',
   };
   if (!BUILD[state.kind]) state.kind = 'frayer';
+  if (!['unit', 'type', 'blank'].includes(state.src)) state.src = 'blank';
 
   function renderControls() {
     const units = loadUnits();
     if (!units.some((u) => u.id === state.unitId)) state.unitId = units[0] ? units[0].id : '';
-    if (!units.length) state.src = 'blank';
+    if (!units.length && state.src === 'unit') state.src = 'blank';
     const unit = state.src === 'unit' ? getUnit(state.unitId) : null;
+    const typeMode = state.src === 'type';
     const c = $('#controls');
     c.innerHTML = `<div class="card">
       <h2 style="font-size:1.05rem">1. 어떤 활동지?</h2>
@@ -149,23 +209,38 @@
       <h2 style="font-size:1.05rem;margin-top:16px">2. 내용</h2>
       <div class="radio-list">
         <label><input type="radio" name="src" value="unit" ${state.src === 'unit' ? 'checked' : ''} ${units.length ? '' : 'disabled'}> <span>내 단원으로 채우기</span></label>
-        <label><input type="radio" name="src" value="blank" ${state.src === 'blank' ? 'checked' : ''}> <span>빈 양식</span></label>
+        <label><input type="radio" name="src" value="type" ${typeMode ? 'checked' : ''}> <span>✏️ 직접 입력하기</span></label>
+        <label><input type="radio" name="src" value="blank" ${state.src === 'blank' ? 'checked' : ''}> <span>빈 양식 (손으로 쓰기)</span></label>
       </div>
       ${units.length ? `<label for="unit-sel" class="small" style="margin-top:8px">단원</label><select id="unit-sel">${units.map((u) => `<option value="${esc(u.id)}" ${u.id === state.unitId ? 'selected' : ''}>${esc(u.title || '(제목 없음)')}</option>`).join('')}</select>` : ''}
-      ${state.kind === 'frayer' ? `<label for="concept" class="small" style="margin-top:8px">가운데 개념</label><input id="concept" type="text" list="kw-list" value="${esc(state.concept)}" placeholder="${unit && unit.keywords[0] ? esc(unit.keywords[0]) : '비우면 빈칸'}"><datalist id="kw-list">${(unit ? unit.keywords : []).map((w) => `<option value="${esc(w)}">`).join('')}</datalist>` : ''}
+      ${typeMode ? `<div class="note small" style="margin-top:10px">오른쪽 활동지의 칸을 눌러 바로 쓰세요. 칸을 누르면 위에 <b>정렬 단추</b>(왼쪽·가운데·오른쪽)가 나와요. 쓴 내용은 이 기기에만 저장되고, 인쇄하면 칸 표시는 사라져요.</div>
+      <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${units.length ? '<button class="btn sm" type="button" id="btn-fill">📥 고른 단원 내용으로 채우기</button>' : ''}<button class="btn sm ghost" type="button" id="btn-clear">🧹 모두 지우기</button></div>` : ''}
+      ${state.kind === 'frayer' && !typeMode ? `<label for="concept" class="small" style="margin-top:8px">가운데 개념</label><input id="concept" type="text" list="kw-list" value="${esc(state.concept)}" placeholder="${unit && unit.keywords[0] ? esc(unit.keywords[0]) : '비우면 빈칸'}"><datalist id="kw-list">${(unit ? unit.keywords : []).map((w) => `<option value="${esc(w)}">`).join('')}</datalist>` : ''}
       <button class="btn primary" type="button" id="btn-print" style="width:100%;margin-top:16px">🖨️ 인쇄하기 (A4)</button>
       <p class="tiny muted" style="margin-top:8px">인쇄 창에서 여백 「없음」, 배경 그래픽 「켜기」로 맞춰 주세요. 활동지의 이름 칸은 종이에만 써요. 이 앱은 학생 정보를 저장하지 않아요.</p>
     </div>`;
     $$('input[name=kind]', c).forEach((r) => r.addEventListener('change', () => { state.kind = r.value; renderControls(); draw(); }));
     $$('input[name=src]', c).forEach((r) => r.addEventListener('change', () => { state.src = r.value; renderControls(); draw(); }));
-    const us = $('#unit-sel', c); if (us) us.addEventListener('change', () => { state.unitId = us.value; state.src = 'unit'; renderControls(); draw(); });
+    const us = $('#unit-sel', c); if (us) us.addEventListener('change', () => { state.unitId = us.value; if (state.src !== 'type') state.src = 'unit'; renderControls(); draw(); });
     const ci = $('#concept', c); if (ci) ci.addEventListener('input', window.CI.debounce(() => { state.concept = ci.value.trim(); draw(); }, 300));
+    const bf = $('#btn-fill', c); if (bf) bf.addEventListener('click', () => {
+      const u = getUnit(state.unitId); if (!u) return;
+      if (window.CI_TYPE.hasText(TYPED) && !confirm('지금 입력한 내용을 단원 내용으로 바꿀까요?')) return;
+      fillFromUnit(u, state.kind); draw(); toast('단원 내용으로 채웠어요. 칸을 눌러 고쳐 쓰세요.');
+    });
+    const bc = $('#btn-clear', c); if (bc) bc.addEventListener('click', () => {
+      if (!confirm('이 활동지에 입력한 내용을 모두 지울까요?')) return;
+      TYPED = {}; saveTyped(state.kind); draw();
+    });
     $('#btn-print', c).addEventListener('click', () => window.print());
   }
 
   function draw() {
     const unit = state.src === 'unit' && state.unitId ? getUnit(state.unitId) : null;
     const el = $('#sheets');
+    typing = state.src === 'type';
+    TYPED = typing ? typedAll()[state.kind] || {} : {};
+    el.className = 'sheets A4' + (typing ? ' typing' : '');
     S.setPage('A4');
     el.innerHTML = BUILD[state.kind](unit, { concept: state.concept }).join('');
     S.applyRenderMode(el);
@@ -178,6 +253,23 @@
       history.replaceState(null, '', u);
     }
   }
+
+  /* 직접 입력: 쓰는 대로 저장하고, 넘치면 글자를 줄여요. 칸을 누르면 정렬 막대가 떠요 (typekit.js) */
+  window.CI_TYPE.wire($('#sheets'), {
+    get: () => TYPED,
+    save: () => saveTyped(state.kind),
+    boxSel: '.fill, .center, .gv, .ws td, .ws th, .bl, .wchip, .guide.ged, .bq.ged, .unitname',
+    fit: (el) => S.fitAll(el.parentElement),
+    onInput: (el, v) => {
+      $$(`.mirror[data-of="${el.dataset.k}"]`).forEach((m) => {
+        m.firstElementChild.textContent = v;
+        const show = !!v.trim();
+        m.hidden = !show; m.closest('tr').hidden = !show;
+      });
+    },
+    toast,
+  });
+
   if (qs('render') === '1') document.body.classList.add('render'); else renderControls();
   draw();
   window.addEventListener('resize', () => S.layout($('#sheets'), $('#preview')));

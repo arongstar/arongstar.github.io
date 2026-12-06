@@ -10,9 +10,8 @@
   const typedAll = () => { try { return JSON.parse(localStorage.getItem(TKEY) || '{}') || {}; } catch { return {}; } };
   let TYPED = {}; // 지금 고른 종류의 입력값 { 칸 이름: 글 }
   function saveTyped(kind) { const all = typedAll(); all[kind] = TYPED; try { localStorage.setItem(TKEY, JSON.stringify(all)); } catch { toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'); } }
-  const multi = (t) => esc(t || '').replace(/\n/g, '<br>');
-  /* 입력 칸: 바깥 상자(모양) 안에 넣는 글 칸. 넘치면 글자가 작아져요(fit). */
-  const ed = (key, ph, min = 10, cls = '') => `<div class="edit fit ${cls}" contenteditable="true" data-k="${esc(key)}" data-ph="${esc(ph)}" data-min="${min}" spellcheck="false" role="textbox" aria-multiline="true" aria-label="${esc(ph)}">${multi(TYPED[key])}</div>`;
+  /* 입력 칸: 바깥 상자(모양) 안에 넣는 글 칸. 넘치면 글자가 작아져요(fit). 정렬은 칸마다 저장돼요. */
+  const ed = (key, ph, min = 10, cls = '') => window.CI_TYPE.field(TYPED, key, ph, min, cls);
 
   const CAT = {
     title: { label: '단원명', icon: '📘', c: '#141838', soft: '#eef0ff' },
@@ -268,6 +267,7 @@
       qsl.forEach((q, i) => { T2[`q-${i}`] = q.text; T2[`qt-${i}`] = q.type; });
       state.counts.qcards = Math.min(24, Math.max(4, Math.ceil(qsl.length / 4) * 4));
     }
+    Object.keys(TYPED).forEach((k) => { if (k.endsWith("@a")) T2[k] = TYPED[k]; }); // 정렬은 그대로 둬요
     TYPED = T2; saveTyped(state.kind); saveCounts();
   }
 
@@ -326,7 +326,7 @@
     }));
     const bf = $('#btn-fill', c); if (bf) bf.addEventListener('click', () => {
       const u = getUnit(state.unitId); if (!u) return;
-      const has = Object.values(TYPED).some((v) => String(v || '').trim());
+      const has = window.CI_TYPE.hasText(TYPED);
       if (has && !confirm('지금 입력한 내용을 단원 내용으로 바꿀까요?')) return;
       fillFromUnit(u); renderControls(); draw(); toast('단원 내용으로 채웠어요. 칸을 눌러 고쳐 쓰세요.');
     });
@@ -357,26 +357,14 @@
     }
   }
 
-  /* 직접 입력: 쓰는 대로 저장하고, 넘치면 글자를 줄여요 */
+  /* 직접 입력: 쓰는 대로 저장하고, 넘치면 글자를 줄여요. 칸을 누르면 정렬 막대가 떠요 (typekit.js) */
   const sheetsEl = $('#sheets');
-  let plainOK = false;
-  try { const t = document.createElement('div'); t.contentEditable = 'plaintext-only'; plainOK = t.contentEditable === 'plaintext-only'; } catch { plainOK = false; }
-  const textOf = (el) => el.innerText.replace(/ /g, ' ').replace(/\n+$/, '');
-  sheetsEl.addEventListener('focusin', (e) => { const el = e.target.closest && e.target.closest('.edit'); if (el && plainOK && el.contentEditable !== 'plaintext-only') el.contentEditable = 'plaintext-only'; });
-  sheetsEl.addEventListener('input', (e) => {
-    const el = e.target.closest && e.target.closest('.edit');
-    if (!el) return;
-    const v = textOf(el);
-    if (!v.trim() && el.innerHTML !== '') el.innerHTML = '';
-    TYPED[el.dataset.k] = v; saveTyped(state.kind);
-    S.fitAll(el.parentElement);
-  });
-  sheetsEl.addEventListener('paste', (e) => {
-    const el = e.target.closest && e.target.closest('.edit');
-    if (!el) return;
-    e.preventDefault();
-    const t = (e.clipboardData || window.clipboardData).getData('text/plain');
-    document.execCommand('insertText', false, t);
+  window.CI_TYPE.wire(sheetsEl, {
+    get: () => TYPED,
+    save: () => saveTyped(state.kind),
+    boxSel: '.txt, .word, .qtext, .mfield, .lb, .uq, .meaning, .bigq, .more, .band',
+    fit: (el) => S.fitAll(el.parentElement),
+    toast,
   });
   sheetsEl.addEventListener('click', (e) => {
     const sw = e.target.closest('.qt-switch');
@@ -388,12 +376,7 @@
       const inf = qtInfo(next);
       sw.closest('.mini').style.setProperty('--c', inf.c);
       sw.firstElementChild.textContent = inf.name;
-      return;
     }
-    if (e.target.closest('.edit')) return;
-    const box = e.target.closest('.txt, .word, .qtext, .mfield, .lb, .uq, .meaning, .bigq, .more, .band');
-    const ed2 = box && box.querySelector('.edit');
-    if (ed2) { ed2.focus(); const r = document.createRange(); r.selectNodeContents(ed2); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
   });
 
   if (qs('render') !== '1') renderControls();

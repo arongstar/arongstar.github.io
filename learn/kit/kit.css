@@ -58,6 +58,7 @@ img { max-width: 100%; }
 .k-top .k-title img.e { width: 1.35em; height: 1.35em; flex: none; object-fit: contain; }
 img.art { width: 1.15em; height: 1.15em; object-fit: contain; display: inline-block; vertical-align: middle; -webkit-user-drag: none; }
 .k-title .e > img.art { width: 1.2em; height: 1.2em; }
+img.art.lead { width: 1.2em; height: 1.2em; margin-right: .3em; vertical-align: -.25em; }
 .k-icon {
   flex: none; width: 52px; height: 52px; border-radius: 16px;
   border: 2px solid var(--line); background: #fff; box-shadow: 0 3px 0 var(--line);

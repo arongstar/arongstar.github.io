@@ -52,13 +52,37 @@ function artifyOne(s) {
   if (!ART.has(k)) return;
   s.replaceChildren(el('img', { class: 'art', src: new URL(k + '.webp', ART_DIR).href, alt: '', draggable: 'false' }));
 }
+// 소제목: 글 맨 앞의 이모지 하나만 그림으로 바꿔요. 예) '🍎 1학년' → [그림] 1학년
+const HEAD_SEL = 'h2.k-h, h3.nb-sec, h2.q-text';
+const LEAD = /^\s*((?:\p{Extended_Pictographic}|[0-9#*]️?⃣)️?(?:‍\p{Extended_Pictographic}️?)*)\s*/u;
+function artifyHead(h) {
+  const t = h.firstChild;
+  if (t?.nodeType === 1 && t.tagName === 'SPAN' && !t.firstElementChild) { // <h3><span>🍎</span> 제목</h3>
+    const k = artSlug(t.textContent.trim());
+    if (ART.has(k)) t.replaceChildren(el('img', { class: 'art lead', src: new URL(k + '.webp', ART_DIR).href, alt: '', draggable: 'false' }));
+    return;
+  }
+  if (!t || t.nodeType !== 3) return;
+  const m = t.data.match(LEAD);
+  if (!m) return;
+  const k = artSlug(m[1]);
+  if (!ART.has(k)) return;
+  t.data = t.data.slice(m[0].length);
+  h.insertBefore(el('img', { class: 'art lead', src: new URL(k + '.webp', ART_DIR).href, alt: '', draggable: 'false' }), t);
+}
 export function artify(root = document) {
   if (root.matches?.(ART_SEL)) artifyOne(root);
+  if (root.matches?.(HEAD_SEL)) artifyHead(root);
   root.querySelectorAll?.(ART_SEL).forEach(artifyOne);
+  root.querySelectorAll?.(HEAD_SEL).forEach(artifyHead);
 }
 if (typeof MutationObserver !== 'undefined') {
-  new MutationObserver((recs) => { for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1) artify(n); })
-    .observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver((recs) => {
+    for (const r of recs) for (const n of r.addedNodes) {
+      if (n.nodeType === 1) artify(n);
+      else if (n.nodeType === 3 && n.parentElement?.matches(HEAD_SEL)) artifyHead(n.parentElement);
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
 }
 
 /* ── 기기 안 저장 ───────────────────────────── */

@@ -7,6 +7,14 @@
     <description>선생님이 직접 만든 교실 앱·교안·수업게임 모음</description>
     <language>ko-KR</language>
     <item>
+      <title>[새 앱] Arong Mirroring</title>
+      <link>https://arongstar.kr/apps/arong-mirroring/</link>
+      <guid isPermaLink="false">https://arongstar.kr/apps/arong-mirroring/#app-2026-12-08</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 앱</category>
+      <description>선생님 화면을 학생 기기에 띄우고, 학생 화면을 한눈에 모아 봐요. 「선생님 보세요」 잠금, 같은 사이트 열어 주기, 파일 주고받기까지 한 화면에서 해요. 수업 코드와 번호만으로 들어와요.</description>
+    </item>
+    <item>
       <title>[새 앱] 배움 놀이터</title>
       <link>https://arongstar.kr/apps/learn/</link>
       <guid isPermaLink="false">https://arongstar.kr/apps/learn/#app-2026-12-08</guid>
@@ -317,14 +325,6 @@
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 꾸러미</category>
       <description>새 학년 첫날 학년·동아리를 묻고 답하는 Lesson 1, 식당에서 음식을 주문하는 Lesson 2 게임에 Lesson 1~12를 여행하는 영어 RPG까지 묶었어요.</description>
-    </item>
-    <item>
-      <title>[새 꾸러미] 6학년 1학기 수학 — 분수의 나눗셈 던전</title>
-      <link>https://arongstar.kr/packs/math-6-1-fraction/</link>
-      <guid isPermaLink="false">https://arongstar.kr/packs/math-6-1-fraction/#pack-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 꾸러미</category>
-      <description>오늘 배운 차시(1~5차시)를 고르면 던전이 열려요. 수 카드로 식을 만들고, 보스의 틀린 풀이를 찾으며 차시 마무리를 해요.</description>
     </item>
   </channel>
 </rss>

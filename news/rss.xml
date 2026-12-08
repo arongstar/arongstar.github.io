@@ -15,6 +15,14 @@
       <description>한글(ㄱㄴㄷ부터 문장 쓰기), 수 세기(일이삼·하나둘셋 → 큰 수), 시계 보기, 맞춤법(1~6학년), 덧셈·뺄셈, 모양·규칙을 놀이처럼 익혀요. 모든 안내를 소리로 읽어 줘서 한글을 모르는 학생도 혼자 할 수 있어요.</description>
     </item>
     <item>
+      <title>[새 교실 도구] 성장 앨범</title>
+      <link>https://arongstar.kr/tools/album/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/album/#tool-2026-12-08</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>1~6학년 사진으로 졸업 선물 성장 앨범을 꾸미고, 편집소에 맡길 파일을 zip 하나로 받아요. 사진은 이 컴퓨터 밖으로 나가지 않아요.</description>
+    </item>
+    <item>
       <title>[새 교실 도구] 생기부 도우미</title>
       <link>https://arongstar.kr/tools/records/</link>
       <guid isPermaLink="false">https://arongstar.kr/tools/records/#tool-2026-12-07</guid>
@@ -317,14 +325,6 @@
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 꾸러미</category>
       <description>오늘 배운 차시(1~5차시)를 고르면 던전이 열려요. 수 카드로 식을 만들고, 보스의 틀린 풀이를 찾으며 차시 마무리를 해요.</description>
-    </item>
-    <item>
-      <title>[새 꾸러미] 6학년 1학기 과학 — 단원 정리 게임 4개</title>
-      <link>https://arongstar.kr/packs/sci-6-1/</link>
-      <guid isPermaLink="false">https://arongstar.kr/packs/sci-6-1/#pack-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 꾸러미</category>
-      <description>산과 염기, 물체의 운동, 식물의 구조와 기능, 지구의 운동. 단원을 마치는 날 모둠으로 탐험 게임을 하며 배운 것을 다시 꺼내요.</description>
     </item>
   </channel>
 </rss>

@@ -55,6 +55,9 @@ img { max-width: 100%; }
 }
 .k-top .k-title { font-family: var(--round); font-size: clamp(22px, 3.2vw, 32px); display: flex; align-items: center; gap: 8px; margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-top .k-title .e { font-size: 1.15em; }
+.k-top .k-title img.e { width: 1.35em; height: 1.35em; flex: none; object-fit: contain; }
+img.art { width: 1.15em; height: 1.15em; object-fit: contain; display: inline-block; vertical-align: middle; -webkit-user-drag: none; }
+.k-title .e > img.art { width: 1.2em; height: 1.2em; }
 .k-icon {
   flex: none; width: 52px; height: 52px; border-radius: 16px;
   border: 2px solid var(--line); background: #fff; box-shadow: 0 3px 0 var(--line);

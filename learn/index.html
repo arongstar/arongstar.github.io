@@ -71,7 +71,7 @@ const APPS = [
   { id: 'shapes', emoji: '🔷', img: 'kit/art/shapes.webp', name: '모양·규칙 놀이터', say: '모양 규칙 놀이터. 모양을 찾고 규칙을 만들어요.', desc: '모양 찾기, 규칙, 비교하기, 분류하기', grade: '1·2학년', bg: 'var(--mint)' },
   { id: 'spelling', emoji: '✏️', img: 'kit/art/spelling.webp', name: '맞춤법 놀이터', say: '맞춤법 놀이터. 헷갈리는 낱말을 바르게 써요.', desc: '학년별 헷갈리는 낱말·띄어쓰기', grade: '1~6학년', bg: 'var(--sky)' },
 ];
-topbar({ title: '배움 놀이터', emoji: '🌱', home: '../', help: '무엇을 배워 볼까요? 그림을 눌러 시작해요.' });
+topbar({ title: '배움 놀이터', emoji: '🌱', img: 'kit/art/sprout.webp',home: '../', help: '무엇을 배워 볼까요? 그림을 눌러 시작해요.' });
 const box = document.getElementById('apps');
 for (const a of APPS) {
   const card = el('a', { class: 'app', href: `${a.id}/`, 'aria-label': `${a.name} — ${a.desc} (${a.grade})` },

@@ -1,6 +1,7 @@
 // 배움 놀이터 공용 도구 — 소리 내어 읽기, 효과음, 칭찬, 별 모으기, 기기 안 저장.
 // 학생 이름·답을 서버로 보내지 않아요. 모든 기록은 이 기기(localStorage)에만 남아요.
 import { counter } from './ko.js';
+import { ART } from './art/e/list.js';
 // 사용: import { topbar, speak, sfx, toast, burst, store, stars, shuffle, el } from '../kit/kit.js';
 
 /* ── 작은 도우미 ───────────────────────────── */
@@ -37,6 +38,27 @@ export function el(tag, attrs = {}, ...kids) {
   }
   for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
   return n;
+}
+
+/* ── 클레이 그림 아이콘 ─────────────────────────
+   메뉴 카드(.k-tile)와 제목 띠의 이모지를 kit/art/e/<코드>.webp 그림으로 바꿔요.
+   그림이 없는 이모지는 그대로 둬요. 새 그림을 넣으면 art/e/list.js 에도 이름을 적어요. */
+const ART_DIR = new URL('./art/e/', import.meta.url);
+const ART_SEL = '.k-tile .e, .k-tile span.n, .k-title span.e';
+export const artSlug = (t) => [...t.replace(/️/g, '')].map((c) => c.codePointAt(0).toString(16)).join('-');
+function artifyOne(s) {
+  if (s.firstElementChild) return;
+  const k = artSlug(s.textContent.trim());
+  if (!ART.has(k)) return;
+  s.replaceChildren(el('img', { class: 'art', src: new URL(k + '.webp', ART_DIR).href, alt: '', draggable: 'false' }));
+}
+export function artify(root = document) {
+  if (root.matches?.(ART_SEL)) artifyOne(root);
+  root.querySelectorAll?.(ART_SEL).forEach(artifyOne);
+}
+if (typeof MutationObserver !== 'undefined') {
+  new MutationObserver((recs) => { for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1) artify(n); })
+    .observe(document.documentElement, { childList: true, subtree: true });
 }
 
 /* ── 기기 안 저장 ───────────────────────────── */
@@ -188,7 +210,9 @@ export function topbar(opts = {}) {
   const bar = el('header', { class: 'k-top' });
   if (opts.back) bar.append(el('button', { class: 'k-icon', type: 'button', 'aria-label': '뒤로', onclick: opts.back }, '⬅'));
   bar.append(el('a', { class: 'k-icon', href: opts.home ?? '../', 'aria-label': '배움 놀이터 처음으로' }, '🏠'));
-  bar.append(el('h1', { class: 'k-title' }, opts.emoji ? el('span', { class: 'e', 'aria-hidden': 'true' }, opts.emoji) : null, el('span', { class: 't' }, opts.title || '')));
+  const mark = opts.img ? el('img', { class: 'e', src: opts.img, alt: '', 'aria-hidden': 'true', width: 96, height: 96 })
+    : opts.emoji ? el('span', { class: 'e', 'aria-hidden': 'true' }, opts.emoji) : null;
+  bar.append(el('h1', { class: 'k-title' }, mark, el('span', { class: 't' }, opts.title || '')));
   bar.append(el('span', { class: 'k-stars', 'data-k-stars': '', title: '모은 별' }, `⭐ ${stars.count}`));
   if (opts.help) bar.append(sayButton(opts.help, '❓'));
   const snd = el('button', { class: 'k-icon', type: 'button', 'aria-label': '소리 켜기/끄기', 'aria-pressed': String(soundOn), onclick: () => {

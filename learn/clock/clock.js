@@ -156,8 +156,9 @@ export function createClock(opts = {}) {
       const d = wrap(target - (p.m + p.s / 60), 60);
       // 초는 그대로, 분만 바꿔요
       const nd = Math.round(wrap(target - p.m, 60));
-      if (Math.abs(d) < 0.01 && nd === 0) return;
-      setT(t + nd * 60, 'drag');
+      const drop = showSec ? 0 : p.s; // 초바늘이 없으면 긴바늘은 눈금에 딱 맞춰요
+      if (Math.abs(d) < 0.01 && nd === 0 && !drop) return;
+      setT(t + nd * 60 - drop, 'drag');
     } else if (hand === 'hour') {
       const frac = (p.m * 60 + p.s) / 3600; // 시침은 분만큼 더 가 있어요
       const target = mod(Math.round(ang / 30 - frac), 12);
@@ -201,13 +202,14 @@ export function createClock(opts = {}) {
   svg.addEventListener('lostpointercapture', end);
 
   /* ── 애니메이션 ── */
-  let anim = 0;
+  let anim = 0, animating = false;
   function animateTo(target, ms = 1200, { forward = true } = {}) {
     cancelAnimationFrame(anim);
     const from = t;
     let delta = target - from;
     if (forward) delta = mod(delta, DAY);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) ms = Math.min(ms, 200);
+    animating = true;
     return new Promise((res) => {
       const t0 = performance.now();
       const step = (now) => {
@@ -217,7 +219,7 @@ export function createClock(opts = {}) {
         render();
         listeners.forEach((f) => f(t, 'anim'));
         if (k < 1) anim = requestAnimationFrame(step);
-        else { t = mod(Math.round(from + delta), DAY); render(); res(t); }
+        else { animating = false; t = mod(Math.round(from + delta), DAY); render(); res(t); }
       };
       anim = requestAnimationFrame(step);
     });
@@ -254,7 +256,14 @@ export function createClock(opts = {}) {
     setDigital(b) { digital.hidden = !b; },
     get digitalShown() { return !digital.hidden; },
     animateTo,
-    stop() { cancelAnimationFrame(anim); },
+    /** 애니메이션을 멈춰요. 도중에 멈추면 바늘을 눈금에 맞춰요(초바늘이 없으면 분 눈금). */
+    stop() {
+      cancelAnimationFrame(anim);
+      if (!animating) return;
+      animating = false;
+      setT(showSec ? Math.round(t) : Math.round(t / 60) * 60, 'stop');
+    },
+    get showSeconds() { return showSec; },
     sector,
     /** 바깥 띠 숫자 0..k 까지 밝히기 (k = 0~11), null 이면 끔 */
     markRing(k, only = false) { ringLabels.forEach((g, i) => g.classList.toggle('on', k != null && (only ? i === k : i >= 1 && i <= k))); },
@@ -294,10 +303,11 @@ export function clockButtons(clock, o = {}) {
   if (o.hour !== false) row.append(group('hour', '짧은바늘', () => clock.t - 3600, () => clock.t + 3600, '짧은바늘을 한 시간 뒤로', '짧은바늘을 한 시간 앞으로'));
   if (o.minute) {
     const st = o.minute;
+    const base = (p) => clock.t - (clock.showSeconds ? 0 : p.s); // 초바늘이 없으면 초는 버려요
     row.append(group('minute', '긴바늘', (p) => {
       const m = p.m % st ? p.m - (p.m % st) : p.m - st;
-      return clock.t + (m - p.m) * 60;
-    }, (p) => clock.t + (st - (p.m % st)) * 60, `긴바늘을 ${st}분 뒤로`, `긴바늘을 ${st}분 앞으로`));
+      return base(p) + (m - p.m) * 60;
+    }, (p) => base(p) + (st - (p.m % st)) * 60, `긴바늘을 ${st}분 뒤로`, `긴바늘을 ${st}분 앞으로`));
   }
   if (o.second) {
     const st = o.second;

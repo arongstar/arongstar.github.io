@@ -16,7 +16,7 @@
 <style>
   body { background: linear-gradient(180deg, #e6f4ff 0%, #fff6e0 100%); background-attachment: fixed; }
   .hello { display: flex; align-items: center; gap: clamp(12px, 3vw, 28px); margin: 6px 0 22px; }
-  .hello .face { font-size: clamp(64px, 10vw, 110px); line-height: 1; }
+  .hello .face { flex: none; width: clamp(88px, 12vw, 136px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: #ddf0ff; border: 3px solid var(--line); box-shadow: 0 6px 0 var(--line); }
   .hello .k-h { margin: 0; }
   .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: clamp(14px, 2vw, 22px); }
   .app {
@@ -40,7 +40,7 @@
 <body>
 <main class="k-main" id="main">
   <div class="hello">
-    <div class="face" aria-hidden="true">🧒</div>
+    <img class="face" src="kit/teacher.webp" width="272" height="272" alt="" aria-hidden="true">
     <div>
       <p class="k-h">무엇을 배워 볼까요?</p>
       <p class="k-sub" style="margin:0">그림을 눌러 시작해요. 🔊 단추를 누르면 읽어 줘요.</p>

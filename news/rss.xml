@@ -7,6 +7,126 @@
     <description>선생님이 직접 만든 교실 앱·교안·수업게임 모음</description>
     <language>ko-KR</language>
     <item>
+      <title>[새 교실 도구] 누가기록 수첩</title>
+      <link>https://arongstar.kr/tools/notes/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/notes/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>학생 칸 → 꼬리표 두 번 눌러 관찰 기록을 남기고, 기록이 드문 학생을 챙기고, 학기 말에 생기부 도우미·엑셀·상담 자료로 옮겨요. 기록은 이 기기에만.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 학급 화폐</title>
+      <link>https://arongstar.kr/tools/bank/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/bank/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>학생 통장에 사유별로 한꺼번에 주고, 월급·교실 가게(장날)·저축 이자로 우리 반 경제를 돌려요. 칠판에는 학급 전체 돈만, 개인 잔액은 숨겨요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 1인 1역</title>
+      <link>https://arongstar.kr/tools/roles/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/roles/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>예시 역할 50여 개에서 골라, 희망과 지난 이력을 반영해 공정하게 배정해요. 칠판 체크·게시판 인쇄·매달 새로 돌리기까지.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 동료 평가</title>
+      <link>https://arongstar.kr/tools/peer/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/peer/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>모둠 활동 뒤 기기 한 대를 돌려 가며 친구와 나를 얼굴·별로 평가하고, 선생님만 요약을 봐요. 칭찬 카드·종이 평가지 인쇄, 평가 결과 정리기로 붙여 넣기까지.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 체력 기록판</title>
+      <link>https://arongstar.kr/tools/fitness/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/fitness/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>PAPS 기록을 번호 칸에 넣으면 공식 기준표로 등급이 바로 나오고, 나이스 입력용 표·줄넘기 급수판·성장 카드까지 만들어요. 키·몸무게는 칠판에 나오지 않아요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 체험학습 배정</title>
+      <link>https://arongstar.kr/tools/trip/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/trip/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>현장체험학습·수학여행의 버스 좌석, 숙소 방, 활동 조를 희망 친구·떨어뜨리기·멀미 앞자리 조건에 맞춰 한 번에 나눠요. 버스 모양 좌석표로 인쇄까지.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 받아쓰기</title>
+      <link>https://arongstar.kr/tools/dictation/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/dictation/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>급수표 문장을 소리로 또박또박 읽어 주고, 정답을 한 문제씩 크게 보여 줘요. 혼자 연습 채점, 링크로 나누기, 공책·정답지·가정 안내문 인쇄까지.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 마음 날씨</title>
+      <link>https://arongstar.kr/tools/mood/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/mood/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>아침에 학생이 번호를 누르고 오늘 마음 날씨를 골라요. 칠판엔 반 전체 하늘만, 학생별 기록은 잠금 건 선생님 화면에서만 봐요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 독서 마라톤</title>
+      <link>https://arongstar.kr/tools/reading/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/reading/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>반 친구들이 읽은 책만큼 우리 반이 지도 위 마라톤 길을 함께 달려요. 칠판엔 반의 위치만 보이고, 기록 카드·완주 인증서·종이 지도를 인쇄해요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 교실 보드게임</title>
+      <link>https://arongstar.kr/tools/boardgames/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/boardgames/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>전자칠판 한 대에서 두 사람·두 모둠이 겨루는 광고 없는 오목·오델로·사목·우물고누·참고누·합이 15. 컴퓨터와도 하고, 규칙은 그림으로 익혀요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 학급문고</title>
+      <link>https://arongstar.kr/tools/library/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/library/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>학급 책과 공·줄넘기 같은 교실 물건을 번호 누르기로 빌려주고 돌려받아요. 학생 셀프 화면, 번호 라벨 인쇄, 반납하면 독서 마라톤에 1권 더하기까지.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 파일 도우미</title>
+      <link>https://arongstar.kr/tools/files/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/files/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>파일 이름을 반 명단·번호·날짜로 한꺼번에 바꾸고, 사진 속 이름표·얼굴 가리기, 사진 줄이기·PDF로 묶기, PDF 합치기·쪽 뽑기까지. 파일은 이 컴퓨터 밖으로 나가지 않아요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 어림 놀이</title>
+      <link>https://arongstar.kr/tools/estimate/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/estimate/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>개수·칠한 비율·각도·길이·시간·1000 만들기를 어림하고, 정답과 얼마나 가까운지 그림으로 확인하는 수 감각 놀이. 반 전체·모둠 대결·혼자 연습.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 장단 놀이</title>
+      <link>https://arongstar.kr/tools/jangdan/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/jangdan/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>세마치·굿거리·자진모리 같은 국악 장단을 장구 소리와 정간보로 듣고, 화면 장구로 따라 치며 박자를 확인하고, 우리 장단을 만들어 모둠 합주해요.</description>
+    </item>
+    <item>
+      <title>[새 교실 도구] 학급 회의</title>
+      <link>https://arongstar.kr/tools/council/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/council/#tool-2026-12-11</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>칠판에 회의 순서와 학생 사회자 대본을 크게 띄우고, 발언 순서·시간, 찬반 의견, 표결을 함께 진행해요. 적은 것은 저절로 회의록이 되고 결정은 다음 회의로 이어져요.</description>
+    </item>
+    <item>
       <title>[새 앱] Arong Mirroring</title>
       <link>https://arongstar.kr/apps/arong-mirroring/</link>
       <guid isPermaLink="false">https://arongstar.kr/apps/arong-mirroring/#app-2026-12-08</guid>
@@ -108,7 +228,7 @@
       <guid isPermaLink="false">https://arongstar.kr/tools/timetable/#tool-2026-12-06</guid>
       <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
-      <description>과목 단추로 칸을 칠하듯 시간표를 채워요. 과목 색·전담 표시, 칠판에 크게 띄우기, A4·학생용 작은 시간표 인쇄까지.</description>
+      <description>과목 단추로 칸을 칠하듯 채우고, 칸을 눌러 장소·전담을 정해요. 주당 시수, 학기별·A/B주 시간표, 과목 그림 A4 게시용 인쇄와 알림장 글·그림 복사까지.</description>
     </item>
     <item>
       <title>[새 교실 도구] 수업 시계</title>
@@ -116,7 +236,7 @@
       <guid isPermaLink="false">https://arongstar.kr/tools/bell/#tool-2026-12-06</guid>
       <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
-      <description>지금 몇 교시인지, 수업·쉬는 시간이 얼마 남았는지 칠판에 크게 띄워요. 수업 시작·끝에 종소리, 1분 전 예비종도 울려요.</description>
+      <description>지금 몇 교시인지, 쉬는 시간이 몇 분 남았는지 칠판에 크게 띄워요. 종소리·정리 시간 알림, 다음 시간 준비물, 오늘만 단축 수업도 돼요.</description>
     </item>
     <item>
       <title>[새 교실 도구] 과제 확인판</title>
@@ -124,7 +244,7 @@
       <guid isPermaLink="false">https://arongstar.kr/tools/homework/#tool-2026-12-06</guid>
       <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
-      <description>번호 칸을 눌러 낸 학생을 표시하고, 칠판에는 아직 안 낸 번호만 크게 보여요. 과제별 기록을 모아 엑셀로 옮겨요.</description>
+      <description>번호 칸을 눌러 과제·가정통신문 회신을 낸 학생을 표시하고, 칠판에는 아직 안 낸 번호만 크게 보여요. 동의서는 참가·불참처럼 골라 받아 선생님만 모아 보고, 알림장 글도 만들어요.</description>
     </item>
     <item>
       <title>[새 교실 도구] 학부모 상담 주간 시간표</title>
@@ -140,7 +260,7 @@
       <guid isPermaLink="false">https://arongstar.kr/tools/weekly/#tool-2026-12-06</guid>
       <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
-      <description>우리 반 시간표가 저절로 들어간 한 주 표에 학습 내용·준비물·가정 안내를 적어 A4 한 장으로 인쇄해요. 알림장 글로도 복사돼요.</description>
+      <description>시간표가 저절로 들어간 한 주 표에 학습 내용·교과별 단원·준비물·행사를 적어 A4 한 장으로 인쇄해요. 지난주 것 가져오기·한글에 붙일 표 복사.</description>
     </item>
     <item>
       <title>[새 앱] AI 에이전트 공방</title>
@@ -156,7 +276,7 @@
       <guid isPermaLink="false">https://arongstar.kr/tools/awards/#tool-2026-12-05</guid>
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
-      <description>반 전원에게 겹치지 않는 상을 골고루 나눠 주고 한꺼번에 인쇄해요. 상 40가지·디자인 3가지.</description>
+      <description>반 전원에게 겹치지 않는 상을 골고루 나눠 주고, 글자 수에 맞춰 A4로 한꺼번에 인쇄해요. 상 103가지·디자인 7가지·내 도장, 칠판 시상식까지.</description>
     </item>
     <item>
       <title>[새 교실 도구] 초성 퀴즈</title>
@@ -172,7 +292,7 @@
       <guid isPermaLink="false">https://arongstar.kr/tools/marble/#tool-2026-12-05</guid>
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
-      <description>이름 구슬이 핀·비탈·회전 막대 코스를 굴러 먼저 도착한 사람을 뽑아요. 발표 순서 정하기도 돼요.</description>
+      <description>이름 구슬이 칠판 코스를 굴러 먼저 온 사람을 뽑아요. 순위는 출발할 때 공정하게 정해지고, 모둠 대표·순서 정하기·기록도 돼요.</description>
     </item>
     <item>
       <title>[새 교실 도구] 비밀 투표</title>
@@ -180,7 +300,7 @@
       <guid isPermaLink="false">https://arongstar.kr/tools/vote/#tool-2026-12-05</guid>
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
-      <description>기기 한 대로 한 명씩 돌아가며 투표해요. 누가 무엇을 골랐는지 남지 않고, 동점이면 결선 투표.</description>
+      <description>기기 한 대로 돌아가며 하는 비밀 투표예요. 하나·여러 개·점수·손들기로 묻고, 한 표씩 개표하며 동점이면 결선, 결과는 회의록으로 복사해요.</description>
     </item>
     <item>
       <title>[새 교실 도구] 마니또</title>
@@ -188,7 +308,7 @@
       <guid isPermaLink="false">https://arongstar.kr/tools/manito/#tool-2026-12-05</guid>
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
-      <description>반 전체가 한 바퀴로 이어지게 마니또를 정하고, 비밀 확인·접는 쪽지 인쇄·오늘의 미션·공개 날까지 한 곳에서.</description>
+      <description>지난번 짝을 피해 반 전체를 한 바퀴로 잇고, 한 기기로 비밀 확인 → 몰래 미션 → 추리하며 이어 공개하는 공개의 날 → 고마운 쪽지까지.</description>
     </item>
     <item>
       <title>[새 교실 도구] 반편성 도우미</title>
@@ -205,126 +325,6 @@
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
       <description>제한 시간 동안 제시어를 하나씩 크게 띄워요. 몸으로 말해요·그림으로 말해요에도 쓰고, 모둠 점수가 쌓여요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 칠판 퀴즈쇼</title>
-      <link>https://arongstar.kr/tools/quiz/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/quiz/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>OX·넌센스·객관식 문제를 한 문제씩 크게 띄워요. 우리 반 문제를 한 줄씩 적어 바로 퀴즈쇼로.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 방학 생활계획표</title>
-      <link>https://arongstar.kr/tools/plan/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/plan/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>원형(24시간) 하루 계획표를 만들어 A4로 인쇄해요. 손으로 채우는 빈 양식도 반 전체 수만큼 한 번에.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 롤링페이퍼</title>
-      <link>https://arongstar.kr/tools/rolling/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/rolling/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>반 전체 롤링페이퍼 양식을 한 번에 인쇄하고, 돌려 쓰는 시간은 화면 타이머로 맞춰요. 칸마다 쓸거리 힌트, 안 쓴 친구를 찾는 체크 줄까지.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 평가 결과 정리기</title>
-      <link>https://arongstar.kr/tools/grades/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/grades/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>엑셀 점수표를 붙여 넣으면 매우잘함·잘함·보통·노력요함으로 바꾸고, 항목별 분포와 도움이 필요한 학생을 바로 보여 줘요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 칭찬 구름</title>
-      <link>https://arongstar.kr/tools/praise/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/praise/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>오늘의 주인공에게 친구들이 칭찬 낱말을 보내요. 많이 받은 칭찬일수록 크게 자라는 구름이 되고, A4 카드로 인쇄해요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 쉬는 시간 오락실</title>
-      <link>https://arongstar.kr/tools/arcade/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/arcade/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>전자칠판에서 바로 하는 짧은 놀이 3가지. 반응 속도 대결, 1→25 숫자 찾기, 모둠 짝 맞추기.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 명렬표·체크표</title>
-      <link>https://arongstar.kr/tools/roll/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/roll/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>우리 반 명단으로 과제 확인표·날짜별 체크표·빈 명렬표를 A4 한 장에 꼭 맞게 인쇄해요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 빙고</title>
-      <link>https://arongstar.kr/tools/bingo/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/bingo/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>학생마다 다른 빙고 카드를 번호를 붙여 인쇄하고, 칠판에서 낱말을 하나씩 뽑아요. 「빙고!」를 외친 학생은 카드 번호로 바로 확인해요.</description>
-    </item>
-    <item>
-      <title>[알림] 「쉬운 화면」이 생겼어요</title>
-      <link>https://arongstar.kr/</link>
-      <guid isPermaLink="false">https://arongstar.kr/#notice-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>알림</category>
-      <description>오른쪽 위 [가] 단추에서 쉬운 화면을 켜면 글자와 단추가 커지고, 교실 도구마다 30초 사용법이 펼쳐져요. 첫 화면에서 바로 켤 수도 있어요.</description>
-    </item>
-    <item>
-      <title>[알림] 연수 후 4주 따라 하기</title>
-      <link>https://arongstar.kr/follow/</link>
-      <guid isPermaLink="false">https://arongstar.kr/follow/#notice-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>알림</category>
-      <description>한 주에 세 가지씩 교실에서 직접 써 보는 4주 과정이에요. 다 하면 완주 증서를 받을 수 있어요.</description>
-    </item>
-    <item>
-      <title>[알림] 업무 도우미 — AI 프롬프트 15개</title>
-      <link>https://arongstar.kr/prompts/</link>
-      <guid isPermaLink="false">https://arongstar.kr/prompts/#notice-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>알림</category>
-      <description>가정통신문·수업 준비·학급 운영·피드백·업무 문서를 AI로 빠르게 쓰는 프롬프트를 모았어요. 복사해서 노란 칸만 바꿔 쓰세요.</description>
-    </item>
-    <item>
-      <title>[새 꾸러미] AI와 학급 규칙 — 우리 반 AI 약속 만들기</title>
-      <link>https://arongstar.kr/packs/ai-class-rules/</link>
-      <guid isPermaLink="false">https://arongstar.kr/packs/ai-class-rules/#pack-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 꾸러미</category>
-      <description>「이럴 때 AI 써도 될까?」 상황 투표로 생각을 나누고, 모둠별로 약속을 만들어 우리 반 AI 약속을 정해요. 3월 학급 규칙 시간에 딱 맞아요.</description>
-    </item>
-    <item>
-      <title>[새 꾸러미] AI 탐정단 — AI 찾기부터 AI 약속까지</title>
-      <link>https://arongstar.kr/packs/ai-detectives/</link>
-      <guid isPermaLink="false">https://arongstar.kr/packs/ai-detectives/#pack-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 꾸러미</category>
-      <description>태블릿으로 미션을 풀며 생활 속 AI를 찾고, ○△×를 직접 가르쳐 보고, AI의 실수를 잡아낸 뒤 우리의 AI 약속을 만들어요.</description>
-    </item>
-    <item>
-      <title>[새 꾸러미] 학급 세우기 — 새 학기 첫 주 교실 도구 꾸러미</title>
-      <link>https://arongstar.kr/packs/class-setup/</link>
-      <guid isPermaLink="false">https://arongstar.kr/packs/class-setup/#pack-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 꾸러미</category>
-      <description>첫인사 칠판부터 자기소개 순서, 첫 모둠, 첫 자리, 소리 약속, 학급 온도계까지. 새 학기 첫 주에 필요한 교실 도구를 날짜 순서로 묶었어요.</description>
-    </item>
-    <item>
-      <title>[새 꾸러미] 6학년 영어 Lesson 1~2 — 새 학년 인사와 음식 주문</title>
-      <link>https://arongstar.kr/packs/eng-6-start/</link>
-      <guid isPermaLink="false">https://arongstar.kr/packs/eng-6-start/#pack-2026-12-04</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 꾸러미</category>
-      <description>새 학년 첫날 학년·동아리를 묻고 답하는 Lesson 1, 식당에서 음식을 주문하는 Lesson 2 게임에 Lesson 1~12를 여행하는 영어 RPG까지 묶었어요.</description>
     </item>
   </channel>
 </rss>

@@ -7,6 +7,14 @@
     <description>선생님이 직접 만든 교실 앱·교안·수업게임 모음</description>
     <language>ko-KR</language>
     <item>
+      <title>[새 교실 도구] 졸업 영상</title>
+      <link>https://arongstar.kr/tools/movie/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/movie/#tool-2026-12-12</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>사진을 넣으면 날짜순으로 나누고 컷·자막·음악까지 저절로 만들어요. 보면서 고쳐 MP4로 저장해요. 사진은 이 컴퓨터 밖으로 나가지 않아요.</description>
+    </item>
+    <item>
       <title>[새 교실 도구] 누가기록 수첩</title>
       <link>https://arongstar.kr/tools/notes/</link>
       <guid isPermaLink="false">https://arongstar.kr/tools/notes/#tool-2026-12-11</guid>
@@ -317,14 +325,6 @@
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
       <description>학년 명단을 붙여 넣으면 반 인원·남녀·점수 평균·지금 반을 고루 맞춰 나누고, 떨어뜨릴 학생 조건도 지켜요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 스피드 퀴즈</title>
-      <link>https://arongstar.kr/tools/speed/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/speed/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>제한 시간 동안 제시어를 하나씩 크게 띄워요. 몸으로 말해요·그림으로 말해요에도 쓰고, 모둠 점수가 쌓여요.</description>
     </item>
   </channel>
 </rss>

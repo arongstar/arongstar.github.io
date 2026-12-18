@@ -7,6 +7,14 @@
     <description>선생님이 직접 만든 교실 앱·교안·수업게임 모음</description>
     <language>ko-KR</language>
     <item>
+      <title>[새 교안] AI 에이전트 셋을 한 팀으로 — 클로드 코드가 이끄는 코덱스·안티그래비티 협업</title>
+      <link>https://arongstar.kr/-/lessons/agent-team/</link>
+      <guid isPermaLink="false">https://arongstar.kr/-/lessons/agent-team/#lesson-2026-12-18</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교안</category>
+      <description>회사가 다른 AI 에이전트 셋을 한 팀으로 묶어요. 클로드 코드가 담임처럼 일을 나누고, 코덱스와 안티그래비티가 만들고 서로 검토하면, 클로드 코드가 직접 확인해 보고해요. 세팅은 프롬프트 한 장으로 클로드에게 맡겨요.</description>
+    </item>
+    <item>
       <title>[새 교실 도구] 졸업 영상</title>
       <link>https://arongstar.kr/tools/movie/</link>
       <guid isPermaLink="false">https://arongstar.kr/tools/movie/#tool-2026-12-12</guid>
@@ -317,14 +325,6 @@
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
       <description>지난번 짝을 피해 반 전체를 한 바퀴로 잇고, 한 기기로 비밀 확인 → 몰래 미션 → 추리하며 이어 공개하는 공개의 날 → 고마운 쪽지까지.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 반편성 도우미</title>
-      <link>https://arongstar.kr/tools/classmix/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/classmix/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>학년 명단을 붙여 넣으면 반 인원·남녀·점수 평균·지금 반을 고루 맞춰 나누고, 떨어뜨릴 학생 조건도 지켜요.</description>
     </item>
   </channel>
 </rss>

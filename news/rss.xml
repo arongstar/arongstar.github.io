@@ -15,6 +15,14 @@
       <description>회사가 다른 AI 에이전트 셋을 한 팀으로 묶어요. 클로드 코드가 담임처럼 일을 나누고, 코덱스와 안티그래비티가 만들고 서로 검토하면, 클로드 코드가 직접 확인해 보고해요. 세팅은 프롬프트 한 장으로 클로드에게 맡겨요.</description>
     </item>
     <item>
+      <title>[새 교실 도구] 주사위</title>
+      <link>https://arongstar.kr/tools/dice/</link>
+      <guid isPermaLink="false">https://arongstar.kr/tools/dice/#tool-2026-12-18</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 교실 도구</category>
+      <description>주사위를 1~6개 한꺼번에 던져요. 기본·4~20면체·색깔·사칙연산·초성·육하원칙·감정 주사위에 우리 반이 만든 주사위까지. 합계·같은 수·고정도 돼요.</description>
+    </item>
+    <item>
       <title>[새 교실 도구] 졸업 영상</title>
       <link>https://arongstar.kr/tools/movie/</link>
       <guid isPermaLink="false">https://arongstar.kr/tools/movie/#tool-2026-12-12</guid>
@@ -317,14 +325,6 @@
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
       <description>기기 한 대로 돌아가며 하는 비밀 투표예요. 하나·여러 개·점수·손들기로 묻고, 한 표씩 개표하며 동점이면 결선, 결과는 회의록으로 복사해요.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 마니또</title>
-      <link>https://arongstar.kr/tools/manito/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/manito/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>지난번 짝을 피해 반 전체를 한 바퀴로 잇고, 한 기기로 비밀 확인 → 몰래 미션 → 추리하며 이어 공개하는 공개의 날 → 고마운 쪽지까지.</description>
     </item>
   </channel>
 </rss>

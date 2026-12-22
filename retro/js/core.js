@@ -45,6 +45,8 @@
     hit: [[180, 0.06]], shoot: [[880, 0.04], [440, 0.05]], boom: [[110, 0.16]],
     clear: [[523, 0.07], [659, 0.07], [784, 0.1]], lose: [[330, 0.12], [247, 0.12], [165, 0.25]],
     win: [[523, 0.1], [659, 0.1], [784, 0.1], [1047, 0.25]],
+    gold: [[784, 0.05], [988, 0.05], [1175, 0.1]], power: [[330, 0.05], [440, 0.05], [587, 0.05], [784, 0.12]],
+    drop: [[262, 0.03], [131, 0.06]], flip: [[587, 0.025], [698, 0.03]], pop: [[659, 0.04], [880, 0.05]], bad: [[196, 0.08], [165, 0.12]],
   };
   Arcade.sfx = (name) => {
     if (!Arcade.store.get('sound', false) || !NOTES[name]) return;
@@ -111,6 +113,39 @@
       }
     });
     return `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`;
+  };
+
+  /* ---------- 화면 효과: 튀는 조각, 떠오르는 글자, 흔들림 ----------
+     const fx = Arcade.fx(); 매 프레임 fx.step(dt), 판을 그린 뒤 fx.draw(g). 규칙에는 영향을 주지 않는다 */
+  Arcade.fx = () => {
+    const calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let bits = []; let words = []; let shake = 0; let power = 0;
+    return {
+      burst(x, y, color, n = 10, speed = 140) {
+        for (let i = 0; i < (calm ? Math.min(n, 4) : n) && bits.length < 160; i++) {
+          const a = Math.random() * Math.PI * 2; const v = speed * (0.4 + Math.random() * 0.6);
+          bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, color: Array.isArray(color) ? color[i % color.length] : color, size: 3 + Math.floor(Math.random() * 3), age: 0, life: 0.35 + Math.random() * 0.3 });
+        }
+      },
+      text(x, y, value, color = C.yellow, size = 20) { words.push({ x, y, value: String(value), color, size, age: 0 }); if (words.length > 12) words.shift(); },
+      shake(amount = 5, time = 0.2) { if (!calm) { power = amount; shake = time; } },
+      /* 판을 그리기 전에 g.translate(...fx.offset()) */
+      offset() { return shake > 0 ? [Math.round((Math.random() - 0.5) * 2 * power), Math.round((Math.random() - 0.5) * 2 * power)] : [0, 0]; },
+      step(dt) {
+        shake -= dt;
+        bits.forEach((b) => { b.age += dt; b.vy += 320 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }); bits = bits.filter((b) => b.age < b.life);
+        words.forEach((w) => { w.age += dt; }); words = words.filter((w) => w.age < 0.8);
+      },
+      draw(g) {
+        g.save();
+        for (const b of bits) { g.globalAlpha = Math.min(1, (b.life - b.age) * 5); g.fillStyle = b.color; g.fillRect(Math.round(b.x), Math.round(b.y), b.size, b.size); }
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+        for (const w of words) { g.globalAlpha = Math.min(1, (0.8 - w.age) * 4); g.font = `bold ${w.size}px Galmuri11, sans-serif`; const y = w.y - (calm ? 0 : w.age * 40); g.strokeStyle = C.ink; g.lineWidth = 5; g.strokeText(w.value, w.x, y); g.fillStyle = w.color; g.fillText(w.value, w.x, y); }
+        g.restore();
+      },
+      busy: () => bits.length > 0 || words.length > 0 || shake > 0,
+      clear() { bits = []; words = []; shake = 0; },
+    };
   };
 
   Arcade.shuffle = (list, rng = Math.random) => {

@@ -1,5 +1,5 @@
 /* 한 번 열면 인터넷이 끊겨도 된다. 파일을 바꾸면 VERSION을 올린다 */
-const VERSION = 'retro-arcade-2';
+const VERSION = 'retro-arcade-3';
 const GAMES = ['snake', 'blocks', 'gomoku', 'runner', 'solitaire', 'maze', 'breakout', 'reversi', 'whack', '2048', 'pong', 'sokoban', 'frog', 'connect4', 'invaders', 'mines', 'memory', 'meteor', 'sliding', 'tictactoe'];
 const NEED = ['./', 'index.html', 'css/style.css', 'js/core.js', 'js/app.js', ...GAMES.map((id) => `js/games/${id}.js`)];
 const NICE = ['manifest.webmanifest', 'images/icon.png', 'fonts/Galmuri11.woff2', 'fonts/Galmuri11-Bold.woff2', ...GAMES.map((id) => `images/${id}.webp`)]; // 없어도 게임은 된다

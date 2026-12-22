@@ -11,7 +11,7 @@
   function create(rng = Math.random) {
     let elapsed = 0, velocity = 0, held = false, next = 2.5;
     const s = {
-      x: 68, w: 56, h: 70, y: 0, distance: 0, speed: 190, score: 0, dead: false,
+      x: 68, w: 56, h: 70, y: 0, distance: 0, speed: 190, score: 0, lives: 3, safe: 0, dead: false,
       obstacles: [{ ...types[0], x: W }],
       jump() {
         if (s.dead || s.y || velocity) return false;
@@ -21,7 +21,7 @@
       step(dt) {
         // 빠른 속도에서도 충돌을 건너뛰지 않도록 나눠 움직인다.
         while (dt > 0 && !s.dead) {
-          const t = Math.min(dt, 1 / 120); dt -= t; elapsed += t;
+          const t = Math.min(dt, 1 / 120); dt -= t; elapsed += t; s.safe -= t;
           const ramp = Math.min(1, Math.max(0, (elapsed - 20) / 55));
           s.speed = 190 + Math.min(elapsed, 20) + 200 * ramp;
           const dx = s.speed * t;
@@ -33,7 +33,10 @@
           }
           for (const o of s.obstacles) {
             o.x -= dx;
-            if (o.x < s.x + s.w && o.x + o.w > s.x && s.y < o.h) s.dead = true;
+            if (s.safe <= 0 && !o.hit && o.x < s.x + s.w && o.x + o.w > s.x && s.y < o.h) {
+              o.hit = true; s.lives--; s.safe = 1.6; // 부딪힌 뒤 잠깐은 다시 다치지 않는다
+              if (!s.lives) { s.dead = true; break; }
+            }
           }
           while (s.obstacles.length && s.obstacles[0].x + s.obstacles[0].w < 0) s.obstacles.shift();
           next -= t;
@@ -52,11 +55,12 @@
   Arcade.register({
     id: 'runner', title: '장애물 달리기', kind: 'action', players: 1, best: 'max', pad: 'jump',
     desc: '자전거로 장애물을 넘어요',
-    how: '화면이나 스페이스를 눌러 뛰어요. 길게 누르면 더 높이 뛰어요. 물웅덩이와 상자, 교통콘을 뛰어넘어요!',
+    how: '화면이나 스페이스를 눌러 뛰어요. 길게 누르면 더 높이 뛰어요. 물웅덩이와 상자, 교통콘에 세 번 부딪히면 끝나요!',
     mount(ctx) {
       const { el, g } = ctx.canvas(W, H);
-      const s = create(), held = new Set();
-      let dust = 0, lastScore = -1, cleared = 0;
+      const s = create(), held = new Set(), fx = Arcade.fx();
+      let dust = 0, lastScore = -1, cleared = 0, lives = s.lives;
+      const hud = () => ctx.info('목숨 ' + ('♥'.repeat(s.lives) || '0'));
       function press(id, down) {
         if (down) {
           held.add(id);
@@ -177,25 +181,31 @@
         rect(C.ink, -10, -64, 29, 3); rect(C.chalk, -5, -70, 8, 3);
         g.restore();
       }
-      ctx.info('목숨 ♥');
+      hud();
       ctx.loop((dt) => {
         const airborne = s.y > 0;
         s.step(dt); dust -= dt;
         if (airborne && !s.y) dust = 0.2;
         if (lastScore !== s.score) { ctx.score(s.score); lastScore = s.score; }
+        fx.step(dt);
+        if (lives !== s.lives) {
+          lives = s.lives; hud(); fx.shake(5, 0.2); fx.burst(s.x + s.w, ground - 24, [C.yellow, C.chalk, C.red], 14);
+          if (!s.dead) { ctx.sfx('bad'); fx.text(s.x + 40, 150, '아야!', C.red, 24); }
+        }
+        g.save(); g.translate(...fx.offset());
         scene();
         for (const o of s.obstacles) {
           obstacle(o);
-          if (!o.passed && o.x + o.w <= s.x) { o.passed = true; cleared++; ctx.sfx('eat'); }
+          if (!o.passed && o.x + o.w <= s.x) { o.passed = true; if (!o.hit) { cleared++; ctx.sfx('eat'); } }
           const lead = (o.x - s.x - s.w) / s.speed;
           if (s.speed < 210 && !s.y && lead > 0 && lead < 0.40) {
             g.font = 'bold 20px Galmuri11, sans-serif'; g.textAlign = 'center';
             rect(C.ink, 58, 144, 76, 30); g.fillStyle = C.yellow; g.fillText('뛰어요!', 96, 166);
           }
         }
-        bike();
+        if (s.safe <= 0 || Math.floor(s.safe * 10) % 2 === 0) bike();
+        fx.draw(g); g.restore();
         if (s.dead) {
-          ctx.info('목숨 0');
           ctx.over({ title: '장애물에 걸렸어요', score: s.score, text: '장애물을 ' + cleared + '개 넘었어요!' });
         }
       });

@@ -40,47 +40,117 @@
   }
   Arcade.logic.mines = { create, SIZES };
 
+  Arcade.sprites.mineFlag = [
+    '......kk..', '....kkrk..', '..kkrrrk..', 'kkrrorrk..', '..kkrrrk..',
+    '....kkyk..', '......yk..', '......yk..', '....kkkkk.', '...kkkkkkk',
+  ];
   Arcade.register({
     id: 'mines', title: '지뢰 찾기', kind: 'puzzle', players: 1, cursor: true, best: 'min', unit: '초',
-    desc: '숫자를 보고 지뢰를 피해요', how: '숫자는 주변 8칸에 있는 지뢰 수예요. 깃발은 오른쪽 클릭, 길게 누르기, F 키 또는 깃발 버튼으로 꽂아요.',
+    desc: '숫자를 보고 지뢰를 피해요', how: '숫자는 주변 8칸에 있는 지뢰 수예요. 그만큼 깃발을 꽂고 숫자를 누르면 주변 칸이 한꺼번에 열려요. 깃발은 오른쪽 클릭, 길게 누르기, F 키 또는 깃발 버튼으로 꽂아요.',
     options: [{ key: 'size', label: '크기', values: [['easy', '9×9'], ['normal', '12×12'], ['hard', '16×16']], initial: 'easy' }],
     mount(ctx) {
       const [w, h, count] = SIZES[ctx.opts.size]; const s = create(w, h, count);
       const root = ctx.panel(w / h, 'mines'); let time = 0; let flagMode = false; let hold = null; let held = false; let ended = false;
       root.style.setProperty('--cols', w);
       const cells = Array.from({ length: w * h }, (_, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; root.append(b); return b; });
-      const tool = ctx.tool('⚑ 깃발 모드', () => { flagMode = !flagMode; tool.setAttribute('aria-pressed', flagMode); });
+      const tool = ctx.tool('깃발 모드', () => { if (ended) return; flagMode = !flagMode; tool.setAttribute('aria-pressed', flagMode); });
       tool.setAttribute('aria-pressed', 'false');
       const hud = () => ctx.info(`남은 지뢰 ${s.left()} · ${Math.floor(time)}초`);
-      const paint = () => cells.forEach((b, i) => {
-        const show = s.open[i] || (s.state === 'lose' && s.mines.has(i)); const mine = show && s.mines.has(i); const n = show && !mine ? s.near(i) : 0;
-        b.className = [show ? 'open' : '', mine ? 'mine' : '', s.boom === i ? 'boom' : '', n ? 'n' + n : ''].join(' ').trim();
-        b.textContent = mine ? '✹' : n || (!show && s.flag[i] ? '⚑' : '');
-        b.setAttribute('aria-label', `${Math.floor(i / w) + 1}줄 ${i % w + 1}칸 ${mine ? '지뢰' : show ? (n || '빈칸') : s.flag[i] ? '깃발' : '닫힘'}`);
-      });
+      const fx = Arcade.fx();
+      const C = Arcade.colors;
+      const layer = document.createElement('canvas');
+      layer.width = layer.height = 450;
+      layer.setAttribute('aria-hidden', 'true');
+      root.append(layer);
+      const g = layer.getContext('2d');
+      const bomb = Arcade.spriteSVG('mines');
+      const pennant = Arcade.spriteSVG('mineFlag');
+      const paint = (i, delay = 0) => {
+        const b = cells[i];
+        const mine = s.state === 'lose' && s.mines.has(i);
+        const wrong = s.state === 'lose' && s.flag[i] && !mine;
+        const n = s.open[i] && !mine ? s.near(i) : 0;
+        b.style.setProperty('--delay', delay + 'ms');
+        b.className = mine ? (i === s.boom ? 'open mine boom' : 'open mine')
+          : s.open[i] ? 'open' + (n ? ' n' + n : '')
+          : wrong ? 'wrong' : s.flag[i] ? 'flag' : '';
+        b.innerHTML = mine ? bomb : s.flag[i] ? pennant : n || '';
+        const label = mine ? '지뢰' : wrong ? '틀린 깃발' : s.flag[i] ? '깃발' : s.open[i] ? n || '빈칸' : '닫힘';
+        b.setAttribute('aria-label', `${Math.floor(i / w) + 1}줄 ${i % w + 1}칸 ${label}`);
+      };
       const act = (i, flag) => {
-        if (ended) return;
-        if (flag) { if (s.open[i]) return; s.toggleFlag(i); } else s.reveal(i);
-        ctx.sfx('tick'); paint(); hud();
-        if (s.state === 'play') return;
-        ended = true; const win = s.state === 'win'; const secs = Math.max(1, Math.floor(time + 0.001)); if (!win) ctx.sfx('boom');
-        ctx.later(() => ctx.over({ win, title: win ? '지뢰를 모두 피했어요!' : '지뢰를 밟았어요', score: win ? secs : undefined, text: win ? '' : '다시 도전해 봐요' }), win ? 300 : 1100);
+        if (ended || root.closest('[inert]')) return;
+        if (flag) {
+          if (s.open[i]) return;
+          s.toggleFlag(i);
+          paint(i);
+          ctx.sfx(s.flag[i] ? 'drop' : 'tick');
+          hud();
+          return;
+        }
+        const before = s.open.slice();
+        s.reveal(i);
+        const distance = (j) => Math.hypot(j % w - i % w, Math.floor(j / w) - Math.floor(i / w));
+        s.open.forEach((open, j) => {
+          if (open && !before[j]) paint(j, Math.min(320, distance(j) * 30));
+        });
+        if (s.state === 'play') { ctx.sfx('tick'); return; }
+        ended = true;
+        const win = s.state === 'win';
+        const secs = Math.max(1, Math.floor(time + 0.001));
+        const order = [...s.mines].sort((a, b) => distance(a) - distance(b));
+        if (win) {
+          ctx.sfx('gold');
+          order.forEach((j, k) => {
+            s.flag[j] = true;
+            paint(j, k * 350 / count);
+          });
+          fx.burst(225, 220, [C.mint, C.yellow, C.chalk], 46, 280);
+          fx.text(225, 210, '성공!', C.yellow, 32);
+        } else {
+          ctx.sfx('boom');
+          fx.shake(4, 0.16);
+          fx.burst((s.boom % w + 0.5) * 450 / w, (Math.floor(s.boom / w) + 0.5) * 450 / h, [C.red, C.orange, C.yellow], 26);
+          s.flag.forEach((marked, j) => { if (marked && !s.mines.has(j)) paint(j); });
+          order.forEach((j, k) => {
+            if (j !== s.boom) ctx.later(() => paint(j), (k + 1) * 800 / count);
+          });
+        }
+        hud();
+        ctx.later(() => ctx.over({ win, title: win ? '지뢰를 모두 피했어요!' : '지뢰를 밟았어요', score: win ? secs : undefined, text: win ? '' : '다시 도전해 봐요' }), win ? 900 : 1550);
       };
       const idx = (e) => { const b = e.target.closest('button'); return b ? +b.dataset.i : -1; };
-      const drop = () => { clearTimeout(hold); hold = null; };
+      const drop = () => { hold = null; };
       root.addEventListener('pointerdown', (e) => {
-        held = false; const i = idx(e); if (i < 0 || e.pointerType === 'mouse') return;
-        drop(); hold = setTimeout(() => { held = true; if (!s.open[i]) act(i, true); }, 380);
+        held = false;
+        const i = idx(e);
+        if (ended || i < 0 || e.pointerType === 'mouse') return;
+        const token = hold = {};
+        ctx.later(() => {
+          if (hold !== token) return;
+          held = true;
+          act(i, true);
+        }, 380);
       });
       for (const type of ['pointerup', 'pointercancel', 'pointerleave']) root.addEventListener(type, drop);
       root.addEventListener('click', (e) => { const i = idx(e); if (i >= 0 && !held) act(i, flagMode); held = false; });
       root.addEventListener('contextmenu', (e) => { e.preventDefault(); const i = idx(e); if (i >= 0 && !held && !hold) act(i, true); });
-      paint(); hud();
-      let shown = -1;
-      ctx.loop((dt, real) => { if (s.mines && !ended) time += real; if (Math.floor(time) !== shown) { shown = Math.floor(time); hud(); } });
+      cells.forEach((_, i) => paint(i));
+      hud();
+      let shown = 0;
+      ctx.loop((dt, real) => {
+        if (s.mines && !ended) time += real;
+        if (Math.floor(time) !== shown) { shown = Math.floor(time); hud(); }
+        if (!fx.busy()) return;
+        fx.step(dt);
+        const [x, y] = fx.offset();
+        root.style.transform = `translate(${x}px, ${y}px)`;
+        g.clearRect(0, 0, 450, 450);
+        fx.draw(g);
+      });
       return {
         key(name, down) {
-          if (!down) return;
+          if (!down || ended) return;
           const i = Arcade.moveFocus(cells, w, name);
           if (i >= 0 && (name === 'a' || name === 'b')) act(i, name === 'b' || flagMode);
         },

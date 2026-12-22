@@ -78,16 +78,55 @@ fieldset input:focus-visible + span { outline: 3px solid #0b6f9e; outline-offset
 .panel { display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: 1fr; container-type: size; }
 .panel button { min-width: 0; min-height: 0; padding: 0; border: 0; cursor: pointer; touch-action: none; }
 .panel button:focus-visible { outline-offset: -3px; z-index: 1; }
-.mines { gap: 2px; padding: 2px; background: var(--ink); }
-.mines button { display: grid; place-items: center; overflow: hidden; background: var(--line); color: var(--yellow); font-size: calc(58cqw / var(--cols)); line-height: 1; box-shadow: inset 0 3px 0 #4a947c; }
-.mines button.open { background: #e6e4d1; color: var(--ink); box-shadow: none; }
+.panel.mines, .panel.cards { position: relative; }
+.panel.mines canvas, .panel.cards canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.mines { padding: 1px; background: var(--ink); --rim: inset 2px 2px #539d84, inset -2px -2px var(--deep); }
+.mines button { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--line); border: 1px solid var(--ink); font-weight: bold; font-size: calc(58cqw / var(--cols)); line-height: 1; box-shadow: var(--rim); }
+.mines button.open { background: #e6e4d1; color: var(--ink); box-shadow: inset 1px 1px #bdccbd; }
 .mines .n1 { color: #1c5fb8 !important; } .mines .n2 { color: #1d7340 !important; } .mines .n3 { color: #c22f1d !important; } .mines .n4 { color: #6335b5 !important; }
 .mines button.boom { background: var(--red); }
-.cards { gap: 2.2cqw; }
-.cards button { display: grid; place-items: center; background: var(--red); border-radius: 6px; box-shadow: inset 0 0 0 4px var(--chalk); }
-.cards button i { width: 36%; aspect-ratio: 1; background: var(--yellow); transform: rotate(45deg); }
-.cards button.open { background: var(--chalk); } .cards button.done { background: #a9c9b8; }
-.cards svg { width: 66%; max-height: 80%; }
+.mines svg { position: absolute; width: 86%; height: 86%; inset: 7%; pointer-events: none; }
+.mines .open::after { content: ""; position: absolute; inset: 0; background: var(--line); box-shadow: var(--rim); animation: mines-open 140ms var(--delay) both; }
+.mines .flag svg { animation: mines-plant 180ms var(--delay) backwards; }
+.mines .wrong { background: var(--red); }
+.mines .wrong svg { opacity: .45; }
+.mines .wrong::before, .mines .wrong::after { content: ""; position: absolute; width: 85%; height: 15%; background: var(--chalk); transform: rotate(45deg); z-index: 1; }
+.mines .wrong::after { transform: rotate(-45deg); }
+.mines button:not(.open):active { box-shadow: inset 2px 2px var(--deep); }
+@keyframes mines-open { to { transform: scale(0); } }
+@keyframes mines-plant { from { transform: translateY(-100%); } }
+@media (max-width: 480px) {
+  .mines { --rim: inset 1px 1px #539d84, inset -1px -1px var(--deep); }
+  .mines button { border-width: 0 1px 1px 0; font-size: calc(62cqw / var(--cols)); }
+}
+.cards { gap: 1.4%; padding: 2px; }
+.cards button { position: relative; background: transparent; perspective: 540px; }
+.cards button span, .cards i, .cards strong { position: absolute; inset: 0; display: grid; place-items: center; }
+.cards button span { transform-style: preserve-3d; transition: transform 220ms ease-in-out; pointer-events: none; }
+.cards button.open span { transform: rotateY(180deg); }
+.cards i, .cards strong { backface-visibility: hidden; border: 2px solid var(--ink); border-radius: 8%; box-shadow: inset 0 0 0 3px var(--chalk), inset 0 -6px var(--deep), 0 2px var(--ink); }
+.cards i { background: #336690; }
+.cards i::before { content: ""; position: absolute; inset: 11%; border: 2px dashed var(--sky); }
+.cards i::after { content: ""; width: 34%; aspect-ratio: 1; transform: rotate(45deg); background: var(--yellow); border: 2px solid var(--ink); box-shadow: inset 3px 3px var(--chalk), inset -3px -3px #ff9f45, inset 0 0 0 6px var(--yellow), inset 0 0 0 10px var(--red); }
+.cards strong { transform: rotateY(180deg); background: var(--chalk); box-shadow: inset 0 -4px #bdccbd, 0 2px var(--ink); }
+.cards svg { position: absolute; inset: 14%; width: 72%; height: 72%; }
+.cards .red { --team: var(--red); }
+.cards .blue { --team: var(--sky); }
+.cards .done strong { background: var(--soft); box-shadow: inset 0 0 0 max(3px, 1cqw) var(--team, #7be495); }
+.cards .scores { grid-area: 1 / 1 / 2 / -1; display: flex; gap: 2%; color: var(--chalk); font-weight: bold; }
+.cards .scores span { flex: 1; display: grid; place-items: center; background: var(--ink); border-bottom: 4px solid var(--team); font-size: clamp(12px, 4cqw, 21px); }
+.cards .scores .active { background: var(--team); color: var(--ink); font-size: clamp(14px, 5.2cqw, 28px); border-color: var(--chalk); }
+.cards button.done { animation: cards-hop 360ms 180ms; }
+.cards button.miss { animation: cards-miss 280ms 200ms; }
+.cards button.miss strong { box-shadow: inset 0 0 0 3px var(--red); }
+.cards button:focus-visible { outline-offset: 0; outline-color: var(--yellow); }
+@keyframes cards-hop { 35% { transform: translateY(-6%) scale(1.08); } 70% { transform: scale(.97); } }
+@keyframes cards-miss { 20%, 60% { transform: translateX(-4%); } 40%, 80% { transform: translateX(4%); } }
+@media (prefers-reduced-motion: reduce) {
+  .cards button span { transition: none; }
+  .cards button.done, .cards button.miss, .mines .flag svg, .mines .open::after { animation: none; }
+  .mines .open::after { display: none; }
+}
 @media (max-width: 430px) { #games { grid-template-columns: 1fr 1fr; gap: 12px; } .card { padding: 6px 6px 10px; } .card strong { font-size: 17px; } #play .chip { padding: 0 9px; font-size: 14px; } #title { font-size: 16px; } #play > header { gap: 4px; grid-template-columns: auto 1fr auto; } .full { display: none; } #play > header > div { gap: 4px; } }
 /* 가로로 든 휴대폰: 버튼을 옆으로 */
 @media (max-height: 480px) and (orientation: landscape) {

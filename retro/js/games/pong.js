@@ -30,7 +30,7 @@
     ],
     mount(ctx) {
       const { g, at, el } = ctx.canvas(W, H);
-      const two = ctx.opts.mode === 'two'; const ai = { easy: 150, normal: 220, hard: 310 }[ctx.opts.level];
+      const two = ctx.opts.mode === 'two'; const ai = { easy: 112, normal: 204, hard: 290 }[ctx.opts.level];
       const fx = Arcade.fx();
       const ball = {}, down = new Set(), owner = new Map(), trail = [];
       let ly = H / 2, ry = H / 2, a = 0, b = 0, wait = 0, serveDelay = 0, elapsed = 0;

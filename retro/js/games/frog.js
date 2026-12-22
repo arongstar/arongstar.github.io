@@ -10,7 +10,7 @@
     const lanes = Array.from({ length: 13 }, (_, y) => {
       if (y % 6 === 0) return { type: y ? 'safe' : 'goal', speed: 0, items: [] };
       const river = y < 6;
-      const speed = (y % 2 ? 1 : -1) * (river ? 0.38 + y * 0.04 : 0.86 + (11 - y) * 0.13);
+      const speed = (y % 2 ? 1 : -1) * (river ? 0.38 + y * 0.04 : 0.66 + (11 - y) * 0.1);
       const w = river ? (y % 2 ? 3.9 : 3.5) : (y === 8 || y === 10 ? 2.3 : 1.45);
       const count = river ? 3 : 2;
       const center = 5.5 + (river ? 0 : 3.75) - speed * (river ? 3.8 : (13 - y) * 0.36) + (rng() - 0.5) * 0.65;
@@ -20,7 +20,7 @@
     const base = lanes.map(l => l.speed);
     const s = { x: 5, y: 12, lives: 3, score: 0, dead: false, lanes, hop, step };
     function pace() {
-      const factor = 1 + Math.min(0.9, Math.max(0, elapsed - 20) / 90) + Math.min(0.8, s.score / 1000);
+      const factor = 1 + Math.min(0.9, Math.max(0, elapsed - 35) / 90) + Math.min(0.8, s.score / 1000);
       lanes.forEach((l, i) => { l.speed = base[i] * factor; });
     }
     function check() {

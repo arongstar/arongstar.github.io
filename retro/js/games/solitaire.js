@@ -69,7 +69,32 @@
     const won = () => found.every(a => a.length === 13);
     return { stock, waste, found, tab, draw, can, move, auto, undo, won };
   }
-  Arcade.logic.solitaire = { create };
+  /* 눈에 보이는 수만 차례로 둬 보고, 풀리면 처음으로 되돌린다 */
+  function easyWin(s) {
+    const tab = i => ({ p: 'tab', i });
+    const step = () => {
+      const heads = s.tab.map((a, i) => ({ p: 'tab', i, n: a.length - 1 })).filter(a => a.n >= 0);
+      for (const a of [...heads, { p: 'waste' }]) for (let f = 0; f < 4; f++) if (s.move(a, { p: 'found', i: f })) return true;
+      for (let i = 0; i < 7; i++) {
+        const n = s.tab[i].findIndex(c => c.up);
+        if (n < 0 || (!n && s.tab[i][0].r === 13)) continue;
+        for (let j = 0; j < 7; j++) if ((n || s.tab[j].length) && s.move({ p: 'tab', i, n }, tab(j))) return true;
+      }
+      return s.tab.some((_, j) => s.move({ p: 'waste' }, tab(j)));
+    };
+    for (let idle = 0, n = 0; !s.won() && idle < 50 && n < 600; n++) {
+      if (step()) idle = 0; else { idle++; if (!s.draw()) break; }
+    }
+    const ok = s.won();
+    while (s.undo()) { /* 처음 상태로 */ }
+    return ok;
+  }
+  function deal(rng = Math.random) {
+    let s = create(rng);
+    for (let k = 0; k < 60 && !easyWin(s); k++) s = create(rng);
+    return s;
+  }
+  Arcade.logic.solitaire = { create, deal };
 
   const suits = [
     ['000010000','000111000','001111100','011111110','111111111','111111111','011101110','000010000','000111000'],
@@ -83,7 +108,7 @@
     desc: '무늬별로 카드를 모아요',
     how: '위에는 같은 무늬를 A부터 K까지, 아래에는 빨강과 검정을 번갈아 한 수씩 작게 놓아요. 빈 줄은 K로 시작하고 왼쪽 위에서 한 장씩 뽑아요. 카드를 눌러 자동으로 옮기거나, 직접 끌거나 방향키와 스페이스로 골라 놓아요.',
     mount(ctx) {
-      const s = create();
+      const s = deal();
       const W = 420, H = 525, step = 60, w = 54, h = 78, base = 104;
       const { g, el, at } = ctx.canvas(W, H);
       // 밝은 카드 위에서는 빨강을 한 톤 낮춰 숫자가 또렷하게 보이게 한다.

@@ -127,7 +127,7 @@
         const c = beans[hen.y][hen.x]; if (c !== '.' && c !== 'o') return;
         beans[hen.y][hen.x] = ' '; left--; score += c === 'o' ? 50 : 10;
         if (c === 'o') {
-          hot = Math.max(3, 7 - n * 0.6); combo = 0;
+          hot = Math.max(3, 8.6 - n * 0.8); combo = 0;
           cats.forEach((cat) => { cat.brave = false; });
           ctx.sfx('power'); fx.burst(x, y, [C.orange, C.red], 12, 82);
         } else {
@@ -283,10 +283,10 @@
         cats.forEach((c) => {
           if (c.wait > 0) { c.wait -= dt; return; }
           const scared = hot > 0 && !c.brave;
-          const speed = Math.min(3 + elapsed / 12, 4.7 + n * 0.3, 6.3);
+          const speed = Math.min(2.7 + elapsed / 24, 4 + n * 0.35, 6.3);
           walk(c, (scared ? Math.min(speed, 3.4) : speed) * dt, (a) => {
             const home = map[a.y][a.x] === 'G';
-            const patrol = elapsed < 20 && !scared;
+            const patrol = elapsed < 25 && !scared;
             const goal = patrol ? [[1, 1], [17, 1], [17, 19]][c.i] : target(c);
             a.dir = choose(a, home ? [9, 7] : goal, scared && !home, map);
             return true;

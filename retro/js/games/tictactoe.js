@@ -34,7 +34,7 @@
   function think(b, who, level = 'easy', rng = Math.random) {
     const free = [4, 0, 2, 6, 8, 1, 3, 5, 7].filter((i) => !b[i]);
     if (!free.length || line(b)) return -1;
-    if (level === 'easy' && rng() < 0.65) return free[Math.floor(rng() * free.length)];
+    if (rng() < ({ easy: 0.65, normal: 0.3 }[level] || 0)) return free[Math.floor(rng() * free.length)];
     const board = b.slice();
     let top = -10; let moves = [];
     for (const i of free) {
@@ -54,7 +54,7 @@
     how: '가위표부터 빈칸을 번갈아 눌러요. 가로, 세로, 대각선으로 세 칸을 먼저 이으면 이겨요. 방향키로 고르고 스페이스로 놓아도 돼요.',
     options: [
       { key: 'mode', label: '누구랑', values: [['ai', '컴퓨터랑'], ['two', '둘이서']], initial: 'ai' },
-      { key: 'level', label: '컴퓨터 실력', values: [['easy', '쉬움'], ['hard', '어려움']], initial: 'easy', when: (o) => o.mode === 'ai' },
+      { key: 'level', label: '컴퓨터 실력', values: [['easy', '쉬움'], ['normal', '보통'], ['hard', '어려움']], initial: 'easy', when: (o) => o.mode === 'ai' },
     ],
     mount(ctx) {
       const U = 160; const S = 3 * U;

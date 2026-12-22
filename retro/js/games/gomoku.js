@@ -125,7 +125,19 @@
   function think(b, who, level = 'normal', rng = Math.random) {
     let best = -1; let top = -1; const blur = level === 'easy' ? 0.9 : 0.05;
     if (!b.some(Boolean)) return Math.floor(N * N / 2);
-    if (level === 'hard') return hardMove(b, who);
+    // 가끔 한눈을 팔아 학생이 이길 틈을 준다. 쉬움이 아니면 다섯이 될 자리는, 어려움은 셋이 놓인 줄도 놓치지 않는다.
+    const alarm = level === 'hard' ? VALUE[3] : VALUE[4];
+    const urgent = () => b.some((v, i) => !v && (worth(b, i, who) >= alarm || worth(b, i, 3 - who) >= alarm));
+    const slip = rng() < { easy: 0.27, normal: 0.13, hard: 0.45 }[level] && (level === 'easy' || !urgent());
+    if (level === 'hard' && !slip) return hardMove(b, who);
+    if (slip) {
+      const near = b.flatMap((v, i) => {
+        if (v) return [];
+        const x = i % N; const y = Math.floor(i / N);
+        return [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => get(b, x + dx, y + dy) > 0)) ? [i] : [];
+      });
+      if (near.length) return near[Math.floor(rng() * near.length)];
+    }
     for (let i = 0; i < N * N; i++) {
       if (b[i]) continue;
       const v = (worth(b, i, who) * 1.15 + worth(b, i, 3 - who)) * (1 - rng() * blur);

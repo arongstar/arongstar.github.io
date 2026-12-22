@@ -68,12 +68,13 @@
   function think(b, who, level = 'normal', rng = Math.random) {
     const legal = moves(b, who);
     if (!legal.length) return -1;
-    if (level === 'easy') return legal[Math.floor(rng() * legal.length)];
+    if (level === 'easy' || (level === 'normal' && rng() < 0.15)) return legal[Math.floor(rng() * legal.length)];
+    const deep = level === 'hard' && rng() < 0.85; // 가끔 얕게 봐서 이길 틈을 준다
     let pick = -1; let best = -Infinity;
     for (const i of legal) {
       const next = play(b, i, who);
       let score = flips(b, i, who).length + (corners.includes(i) ? 64 : 0);
-      if (level === 'hard') {
+      if (deep) {
         const replies = moves(next, 3 - who);
         score = replies.length ? Infinity : value(next, who) + 20;
         for (const j of replies) {

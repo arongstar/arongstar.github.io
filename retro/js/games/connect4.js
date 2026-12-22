@@ -76,7 +76,7 @@
     if (!moves.length) return -1;
     const board = b.slice();
     for (const side of [who, 3 - who]) {
-      if (side !== who && level === 'easy') break;
+      if (side !== who && level === 'easy' && rng() < 0.6) break;
       for (const x of moves) {
         const i = drop(board, x, side);
         const win = winLine(board, i);
@@ -84,11 +84,13 @@
         if (win) return x;
       }
     }
-    if (level === 'easy') return moves[Math.floor(rng() * moves.length)];
+    // 학생이 이길 틈이 생기도록 쉬움은 늘, 보통은 가끔 아무 데나 두고, 어려움은 가끔 얕게 본다.
+    if (level === 'easy' || (level === 'normal' && rng() < 0.12)) return moves[Math.floor(rng() * moves.length)];
+    const deep = level === 'hard' && rng() < 0.7;
     let best = -Infinity; let choice = -1;
     for (const x of moves) {
       const i = drop(board, x, who);
-      const score = level === 'hard' ? -search(board, 3 - who, 4, -Infinity, -best) : evaluate(board, who) + rng() * 8;
+      const score = deep ? -search(board, 3 - who, 4, -Infinity, -best) : evaluate(board, who) + rng() * 8;
       board[i] = 0;
       if (score > best) { best = score; choice = x; }
     }

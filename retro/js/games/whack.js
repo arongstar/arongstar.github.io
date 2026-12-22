@@ -13,7 +13,7 @@
       // 한 묶음마다 금두더지와 토끼가 꼭 한 번씩 나온다.
       if (!bag.length) bag = Arcade.shuffle(['mole', 'mole', 'mole', 'mole', 'gold', 'bunny'], rng);
       const ramp = Math.max(0, 1 - s.time / 10);
-      const life = 2.25 - difficulty * 0.32 - ramp * 0.85;
+      const life = [2.25, 1.85, 1.35][difficulty] - ramp * [0.7, 0.8, 0.6][difficulty];
       last = free[Math.floor(rng() * free.length)];
       s.holes[last] = { kind: bag.pop(), life, duration: life };
     }
@@ -31,7 +31,7 @@
           });
           if (next <= 0) {
             spawn();
-            next = 1.26 - 0.19 * difficulty - 0.46 * Math.max(0, 1 - s.time / 10);
+            next = [1.26, 1.02, 0.78][difficulty] - [0.4, 0.42, 0.32][difficulty] * Math.max(0, 1 - s.time / 10);
           }
         }
       },

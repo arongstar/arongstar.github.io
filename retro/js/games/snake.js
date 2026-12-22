@@ -68,7 +68,7 @@
       const N = 17; const U = 24;
       const s = create(N); const { g } = ctx.canvas(N * U, N * U);
       const fx = Arcade.fx();
-      const base = { slow: 0.24, normal: 0.18, fast: 0.11 }[ctx.opts.speed];
+      const base = { slow: 0.24, normal: 0.18, fast: 0.125 }[ctx.opts.speed];
       let time = 0, progress = 0, motion = 1, meal = -10, finish = null;
       let path = s.body;
       const center = v => v * U + U / 2;
@@ -174,7 +174,7 @@
           }
           return;
         }
-        const pace = Math.max(base * 0.62, base - Math.max(0, time - 20) * 0.0007);
+        const pace = Math.max(base * (ctx.opts.speed === 'fast' ? 0.75 : 0.62), base - Math.max(0, time - 20) * 0.0007);
         motion = Math.min(1, motion + dt / pace);
         const [x, y] = s.body[0], [dx, dy] = DIRS[s.dir];
         const wall = x + dx < 0 || x + dx >= N || y + dy < 0 || y + dy >= N;

@@ -7,6 +7,14 @@
     <description>선생님이 직접 만든 교실 앱·교안·수업게임 모음</description>
     <language>ko-KR</language>
     <item>
+      <title>[새 앱] 레트로 오락실</title>
+      <link>https://arongstar.kr/apps/retro/</link>
+      <guid isPermaLink="false">https://arongstar.kr/apps/retro/#app-2026-12-22</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <category>새 앱</category>
+      <description>뱀 게임, 블록 쌓기, 오목, 솔리테어, 두더지 잡기까지 고전게임 20가지를 모았어요. 로그인도 설치도 없이 링크만 열면 바로 해요.</description>
+    </item>
+    <item>
       <title>[새 교안] AI 브라우저 · AI 비서 지도 — 묻던 AI에서 맡기는 AI로</title>
       <link>https://arongstar.kr/-/lessons/ai-assistant-landscape/</link>
       <guid isPermaLink="false">https://arongstar.kr/-/lessons/ai-assistant-landscape/#lesson-2026-12-21</guid>
@@ -317,14 +325,6 @@
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <category>새 교실 도구</category>
       <description>낱말 초성을 칠판에 크게 띄워요. 힌트·한 글자 열기·제한 시간·모둠 점수까지.</description>
-    </item>
-    <item>
-      <title>[새 교실 도구] 구슬 경주 뽑기</title>
-      <link>https://arongstar.kr/tools/marble/</link>
-      <guid isPermaLink="false">https://arongstar.kr/tools/marble/#tool-2026-12-05</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <category>새 교실 도구</category>
-      <description>이름 구슬이 칠판 코스를 굴러 먼저 온 사람을 뽑아요. 순위는 출발할 때 공정하게 정해지고, 모둠 대표·순서 정하기·기록도 돼요.</description>
     </item>
   </channel>
 </rss>

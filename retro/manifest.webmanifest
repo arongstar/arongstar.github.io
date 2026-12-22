@@ -1,0 +1,2 @@
+{ "name": "레트로 오락실", "short_name": "오락실", "lang": "ko", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#1f5c4a", "theme_color": "#1f5c4a",
+  "icons": [{ "src": "images/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }] }
